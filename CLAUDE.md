@@ -65,6 +65,14 @@ right with a light blue strip, the start screen in coloured sections with About 
 **Store update 1.1.0 prepared 2026-11-23** (plan 12.12; 1.0.0.0 is live, hidden; 1.0.1 was never submitted and is superseded):
 `artifacts\store\PLCPlus_1.1.0.0_x64_bundle.msixupload` with the real identity, nine new screenshots, the listing and testers' notes in
 `docs/release/STORE-SUBMISSION.md`, softwareplus.ai/plcplus deployed. WACK PASS 23/24; submitted 2026-11-23; **live on the Microsoft Store 2026-11-24** (tagged `v1.1.0`).
+**The readiness round, 2026-12-01** (Ron's D1–D10 in `..\PLUSBOOK-READINESS.md`; plan "The readiness round — 1.2.0"): the next version is
+**1.2.0**, on **Learning Core 1.40.0** with `Eaglin.Learning.Wpf` (Check for a new version and Send feedback from the core); the window
+rules **W.8–W.14 built in the code** (the plan had claimed W.8–W.10): Hide menu (F2), Ask the AI (optional) on its own tab, Send feedback
+about this page, Fold the modules, the Print tab, the courses each module's outcomes meet, ScreenFit at 1280 × 720; **the five free Tools**
+(D8: the free ladder editor, the number converter, the truth table and logic rung, Ohm's law, Check a report; `src/Learning.Shell/Tools/`);
+**the outcome map** (D9: Florida's ETS1542C, ETS2542C, ETS1542, ETS2544C; `tools/make_outcomes.py`, `docs/sources/guides/`; ETS1540's
+guide requested); softwareplus.ai/plcplus updated and deployed; 379 tests. **No Store package yet**: Ron builds it after he confirms.
+Modules 9, 10 and 12 stay **in development** and are written next (D3). ⚠️ Ron: hand-test 19, the mapping (`docs/REVIEW-LIST.md`).
 
 **The goal now (Ron, 2026-11-05, D24): the instructors' release.** PLC+ 1.0 on the Microsoft Store, hidden (direct link only), for
 the PLC instructors who give feedback; modules 1–8 and 11 written; a testing guide at softwareplus.ai/plcplus/testing/. Plan phases
@@ -75,6 +83,8 @@ the PLC instructors who give feedback; modules 1–8 and 11 written; a testing g
 | File | What it is |
 |---|---|
 | `docs/DEVELOPMENT-PLAN.md` | **The work breakdown**: phases, tasks, marks, open questions. Start here |
+| `docs/REVIEW-LIST.md` | Everything waiting for Ron, in one list. Keep it current with every ⚠️ |
+| `docs/OUTCOMES.md` | The outcomes and their mapping to Florida's PLC course guides (`python tools/make_outcomes.py` writes it and `outcome-map.json`) |
 | `docs/PLAN.md` | Decisions with Ron and why, the architecture, how the engine and grader work |
 | `docs/SPECIFICATION.pdf` | Ron's specification: requirement IDs FR-1…13, NFR-1…9 |
 | `docs/MANUAL-TESTING.md` | Ron's hand-tests and the hand-test build command |
@@ -88,7 +98,8 @@ the PLC instructors who give feedback; modules 1–8 and 11 written; a testing g
 PLCPlus.slnx
 (Learning Core)          the shared learning engine and the PDF report: the packages Eaglin.Learning.Core and Eaglin.Learning.Reports.Pdf
                          from C:\nuget-local, built from ..\LearningCore (plan 13.1; its own tests are there)
-src/Learning.Shell/      the WPF program, PLCPlus.exe (ViewModels/: the window's state, MVVM; ReportScreens.cs: hand in and check reports)
+src/Learning.Shell/      the WPF program, PLCPlus.exe (ViewModels/: the window's state, MVVM; ReportScreens.cs: hand in and check reports;
+                         Tools/: the free Tools on the Learning Core's ToolShelf)
 src/Plc.Engine/          program model (JSON), PlcRuntime (scan cycle), validator, instruction contract
 src/Plc.Dialects.Iec/    Generic IEC 61131-3 instructions
 src/Plc.Scenes/          simulated machines (JSON scenes, components)
@@ -100,7 +111,9 @@ tests/Plc.Engine.Tests/  engine, instructions, scenes, grading
 tests/golden/            reference programs R01–R11 (+ .trace.txt), written by tools/make-golden-cases.py
 tools/make-phase2-content.py  wrote the six scenes, challenges and example programs (the JSON is the source now)
 tests/Plc.Editors.Tests/       the editor, including building a program and passing a challenge
-tests/Learning.Shell.Tests/     the window itself on a WPF thread (WindowRoomTests: the window's room, In development, Send feedback)
+tests/Learning.Shell.Tests/     the window itself on a WPF thread (WindowRoomTests: the window's room; ReadinessTests: W.8–W.14 and the Tools).
+                         Memory is shared with other sessions: run it a class at a time (--filter FullyQualifiedName~ReadinessTests)
+tools/make_outcomes.py   docs/OUTCOMES.md and content/plcplus-foundations/outcome-map.json (W.13), from the content and the guides' mapping
 tools/capture-window.ps1 photographs the window (PrintWindow) and presses buttons by UI Automation
 packaging/               AppxManifest.xml, pack.ps1, make-msixupload.ps1, run-wack.ps1, make-store-assets.ps1 (from Author+)
 store/                   images/ (listing art, drawn by make-store-assets.ps1), screenshots/ (seven, 1424 × 836)

@@ -15,8 +15,8 @@ content does not have.
 | Course | Title | What it is |
 |---|---|---|
 | [ETS1542C](https://floridacourserepo.com/courses/ets1542c/guide) | Introduction to Programmable Logic Controllers | lecture and lab, 3 credits, 60 contact hours; offered at 9 colleges |
-| [ETS2542C](https://floridacourserepo.com/courses/ets2542c/guide) | Programmable Logic Controllers | lecture and lab, 3 credits, 60 contact hours; offered at 6 colleges |
 | [ETS1542](https://floridacourserepo.com/courses/ets1542/guide) | Introduction to Programmable Logic Controllers | lecture, 3 credits, 45 contact hours; offered at 5 colleges |
+| [ETS2542C](https://floridacourserepo.com/courses/ets2542c/guide) | Programmable Logic Controllers | lecture and lab, 3 credits, 60 contact hours; offered at 6 colleges |
 | [ETS2544C](https://floridacourserepo.com/courses/ets2544c/guide) | Programmable Logic Controllers II | lecture and lab, 2 credits, 60 contact hours; offered at 3 colleges |
 
 Other Florida PLC courses: ETS1540 and ETS1540C *Industrial Applications Using PLCs and Robotics* (4 and 3 colleges) — ETS1540 has no guide yet, so one was **requested 2026-12-01** (the site's request queue); ETS3543 and ETS4543C are upper-division courses at one or two colleges; EET2525C at one. ETS1542 and ETS1542C are the same course without and with its lab (ETS1542 says ETS2542 is equivalent in SCNS).
@@ -57,6 +57,32 @@ Lecture and lab, 3 credits, 60 contact hours; offered at 9 colleges. The guide's
 | 5 | Configure basic industrial communication networks such as DeviceNet, EtherNet/IP, or Modbus. | `plc.m12.o1` Explain HMI concepts and basic industrial networking. |
 | 6 | Apply PLC programming techniques to control Variable Frequency Drives (VFDs) for motor speed regulation. | **left to the course** (see the end of this page) |
 
+## ETS1542 Introduction to Programmable Logic Controllers
+
+Lecture, 3 credits, 45 contact hours; offered at 5 colleges. The guide's outcomes are bulleted; they are numbered here in its order, some shortened.
+
+### Required outcomes
+
+| # | ETS1542 outcome | Book outcomes that meet it |
+|---|---|---|
+| 1 | Explain what a PLC is, why it replaced relay panels, and how the scan cycle decides what the machine does. | `plc.m3.o1` Explain how a relay and a contactor work: a coil that, when energized, opens or closes contacts.<br>`plc.m3.o2` Read a relay ladder diagram: its rails and rungs, its contacts and coils, and what each rung does.<br>`plc.m4.o4` Explain the scan cycle (read the inputs, run the program top to bottom, write the outputs) and what follows from it. |
+| 2 | Identify PLC hardware (power supply, processor, discrete I/O modules, communication ports) and read a wiring diagram for field devices. | `plc.m4.o1` Name the parts of a PLC (power supply, processor, memory, input and output modules, rack, programming software) and say what each does.<br>`plc.m4.o2` Explain how discrete input and output modules connect field devices to tags, including sinking and sourcing and the kinds of output.<br>`plc.m4.o3` Describe the common sensors (limit switch, float switch, proximity sensor and photo eye) and how they are wired to fail safe. |
+| 3 | Write, enter, download and monitor ladder logic using examine-if-closed, examine-if-open and output instructions, including seal-in and interlock rungs. | `plc.m3.o3` Explain how a seal-in (holding) circuit keeps a motor running after Start is let go, and why Stop is wired normally closed.<br>`plc.m3.o4` Explain an interlock: why two outputs that must never be on together each check the other.<br>`plc.m5.o1` Write rungs with normally open and normally closed contacts in series (AND) and in parallel (OR) to drive coils.<br>`plc.m5.o2` Write a seal-in rung that starts and stops a motor, with a Stop button wired normally closed.<br>`plc.m5.o3` Use limit switches and an interlock so that a motion stops at its limit and two outputs are never on together.<br>`plc.m5.o4` Use set and reset coils to latch a memory tag, and control a process with it. |
+| 4 | Program timers and counters to solve timing and counting problems. | `plc.m6.o1` Use on-delay, off-delay and pulse timers (TON, TOF, TP) to time events.<br>`plc.m6.o2` Use a retentive timer (TONR; RTO on Allen-Bradley) to add up time over several runs, and explain when a timer must keep its time through a stop.<br>`plc.m6.o3` Count events with up, down and up/down counters (CTU, CTD, CTUD).<br>`plc.m6.o4` Cascade timers and counters to time or count beyond one instruction. |
+| 5 | Control a motor with a PLC (start/stop, forward/reverse) and sequence a series of events. | `plc.m5.o2` Write a seal-in rung that starts and stops a motor, with a Stop button wired normally closed.<br>`plc.m5.o3` Use limit switches and an interlock so that a motion stops at its limit and two outputs are never on together.<br>`plc.m8.o1` Program a machine as a sequence of steps, one memory bit per step, each step moving on only when a sensor says the step before has finished. |
+| 6 | Organise a PLC project: tags or addresses, program files and documentation. | `plc.m4.o5` Explain tags and addresses, how a tag names an input, an output or a memory value, and its data type.<br>`plc.m7.o2` Choose a data type (BOOL, INT, DINT, REAL, TIME) for a value, and use an array with an index, checking the index before it is used. |
+| 7 | Set up Ethernet communication between a PLC, a programming computer and an HMI. | `plc.m12.o1` Explain HMI concepts and basic industrial networking. |
+| 8 | Troubleshoot a PLC system using status indicators, online monitoring and a meter, and work safely around energised equipment. | `plc.m1.o4` Describe safe working practice at a control panel, including the steps of lockout/tagout in order.<br>`plc.m11.o1` Follow a troubleshooting method, and use diagnostic tools (live values on the rungs, the wiring list, stepping one scan, forcing, the replay of a failed test) to find where a fault is.<br>`plc.m11.o2` Find the fault in a machine with a wiring or device failure (a broken wire, a short, two wires crossed, a stuck sensor, or an output device that does not work), and tell it apart from a program fault. |
+
+### Optional outcomes
+
+| # | ETS1542 outcome | Book outcomes that meet it |
+|---|---|---|
+| 1 | Use number systems (binary, hexadecimal, BCD) and Boolean logic in PLC addressing. | `plc.m2.o1` Convert whole numbers between decimal, binary and hexadecimal, and read a PLC word (an input module, an INT tag) as its bits.<br>`plc.m2.o2` Read and write a number in BCD (binary-coded decimal), as thumbwheel switches and displays use it.<br>`plc.m2.o3` Describe AND, OR and NOT, and the contacts that make each: in series, in parallel, and normally closed.<br>`plc.m2.o4` Write the truth table of an expression with up to four inputs, using the order of operations, brackets and XOR, and turn a sentence into an expression. |
+| 2 | Use compare, move and math instructions. | `plc.m7.o1` Compare numbers with EQ, NE, GT, GE, LT and LE (EQU, NEQ, GRT, GEQ, LES, LEQ on Allen-Bradley) to make decisions in a program.<br>`plc.m7.o3` Calculate with ADD, SUB, MUL, DIV and MOD, and explain whole-number division, overflow and dividing by zero.<br>`plc.m7.o4` Copy values with MOVE (MOV) to set presets, displays and recipes. |
+| 3 | Wire sinking and sourcing inputs and outputs. | `plc.m4.o2` Explain how discrete input and output modules connect field devices to tags, including sinking and sourcing and the kinds of output. |
+| 4 | Read or write simple programs in a second IEC 61131-3 language such as FBD or ST. | `plc.m10.o1` Write logic in Structured Text.<br>`plc.m10.o2` Organize a program into function blocks and routines. |
+
 ## ETS2542C Programmable Logic Controllers
 
 Lecture and lab, 3 credits, 60 contact hours; offered at 6 colleges. The guide's outcomes are bulleted; they are numbered here in its order, some shortened.
@@ -84,32 +110,6 @@ Lecture and lab, 3 credits, 60 contact hours; offered at 6 colleges. The guide's
 | 4 | Demonstrate basic PLC communications using a data highway or Ethernet network connection. | `plc.m12.o1` Explain HMI concepts and basic industrial networking. |
 | 5 | Integrate PLC control with electro-mechanical devices such as solenoid valves, proximity sensors, and photo sensors. | `plc.m4.o3` Describe the common sensors (limit switch, float switch, proximity sensor and photo eye) and how they are wired to fail safe.<br>`plc.m5.o4` Use set and reset coils to latch a memory tag, and control a process with it.<br>`plc.m5.o5` Use an edge contact to act once when a signal changes, and remember an event until it is acted on. |
 | 6 | Interpret process control system documentation including wiring diagrams and I/O lists. | `plc.m3.o2` Read a relay ladder diagram: its rails and rungs, its contacts and coils, and what each rung does.<br>`plc.m4.o5` Explain tags and addresses, how a tag names an input, an output or a memory value, and its data type. |
-
-## ETS1542 Introduction to Programmable Logic Controllers
-
-Lecture, 3 credits, 45 contact hours; offered at 5 colleges. The guide's outcomes are bulleted; they are numbered here in its order, some shortened.
-
-### Required outcomes
-
-| # | ETS1542 outcome | Book outcomes that meet it |
-|---|---|---|
-| 1 | Explain what a PLC is, why it replaced relay panels, and how the scan cycle decides what the machine does. | `plc.m3.o1` Explain how a relay and a contactor work: a coil that, when energized, opens or closes contacts.<br>`plc.m3.o2` Read a relay ladder diagram: its rails and rungs, its contacts and coils, and what each rung does.<br>`plc.m4.o4` Explain the scan cycle (read the inputs, run the program top to bottom, write the outputs) and what follows from it. |
-| 2 | Identify PLC hardware (power supply, processor, discrete I/O modules, communication ports) and read a wiring diagram for field devices. | `plc.m4.o1` Name the parts of a PLC (power supply, processor, memory, input and output modules, rack, programming software) and say what each does.<br>`plc.m4.o2` Explain how discrete input and output modules connect field devices to tags, including sinking and sourcing and the kinds of output.<br>`plc.m4.o3` Describe the common sensors (limit switch, float switch, proximity sensor and photo eye) and how they are wired to fail safe. |
-| 3 | Write, enter, download and monitor ladder logic using examine-if-closed, examine-if-open and output instructions, including seal-in and interlock rungs. | `plc.m3.o3` Explain how a seal-in (holding) circuit keeps a motor running after Start is let go, and why Stop is wired normally closed.<br>`plc.m3.o4` Explain an interlock: why two outputs that must never be on together each check the other.<br>`plc.m5.o1` Write rungs with normally open and normally closed contacts in series (AND) and in parallel (OR) to drive coils.<br>`plc.m5.o2` Write a seal-in rung that starts and stops a motor, with a Stop button wired normally closed.<br>`plc.m5.o3` Use limit switches and an interlock so that a motion stops at its limit and two outputs are never on together.<br>`plc.m5.o4` Use set and reset coils to latch a memory tag, and control a process with it. |
-| 4 | Program timers and counters to solve timing and counting problems. | `plc.m6.o1` Use on-delay, off-delay and pulse timers (TON, TOF, TP) to time events.<br>`plc.m6.o2` Use a retentive timer (TONR; RTO on Allen-Bradley) to add up time over several runs, and explain when a timer must keep its time through a stop.<br>`plc.m6.o3` Count events with up, down and up/down counters (CTU, CTD, CTUD).<br>`plc.m6.o4` Cascade timers and counters to time or count beyond one instruction. |
-| 5 | Control a motor with a PLC (start/stop, forward/reverse) and sequence a series of events. | `plc.m5.o2` Write a seal-in rung that starts and stops a motor, with a Stop button wired normally closed.<br>`plc.m5.o3` Use limit switches and an interlock so that a motion stops at its limit and two outputs are never on together.<br>`plc.m8.o1` Program a machine as a sequence of steps, one memory bit per step, each step moving on only when a sensor says the step before has finished. |
-| 6 | Organise a PLC project: tags or addresses, program files and documentation. | `plc.m4.o5` Explain tags and addresses, how a tag names an input, an output or a memory value, and its data type.<br>`plc.m7.o2` Choose a data type (BOOL, INT, DINT, REAL, TIME) for a value, and use an array with an index, checking the index before it is used. |
-| 7 | Set up Ethernet communication between a PLC, a programming computer and an HMI. | `plc.m12.o1` Explain HMI concepts and basic industrial networking. |
-| 8 | Troubleshoot a PLC system using status indicators, online monitoring and a meter, and work safely around energised equipment. | `plc.m1.o4` Describe safe working practice at a control panel, including the steps of lockout/tagout in order.<br>`plc.m11.o1` Follow a troubleshooting method, and use diagnostic tools (live values on the rungs, the wiring list, stepping one scan, forcing, the replay of a failed test) to find where a fault is.<br>`plc.m11.o2` Find the fault in a machine with a wiring or device failure (a broken wire, a short, two wires crossed, a stuck sensor, or an output device that does not work), and tell it apart from a program fault. |
-
-### Optional outcomes
-
-| # | ETS1542 outcome | Book outcomes that meet it |
-|---|---|---|
-| 1 | Use number systems (binary, hexadecimal, BCD) and Boolean logic in PLC addressing. | `plc.m2.o1` Convert whole numbers between decimal, binary and hexadecimal, and read a PLC word (an input module, an INT tag) as its bits.<br>`plc.m2.o2` Read and write a number in BCD (binary-coded decimal), as thumbwheel switches and displays use it.<br>`plc.m2.o3` Describe AND, OR and NOT, and the contacts that make each: in series, in parallel, and normally closed.<br>`plc.m2.o4` Write the truth table of an expression with up to four inputs, using the order of operations, brackets and XOR, and turn a sentence into an expression. |
-| 2 | Use compare, move and math instructions. | `plc.m7.o1` Compare numbers with EQ, NE, GT, GE, LT and LE (EQU, NEQ, GRT, GEQ, LES, LEQ on Allen-Bradley) to make decisions in a program.<br>`plc.m7.o3` Calculate with ADD, SUB, MUL, DIV and MOD, and explain whole-number division, overflow and dividing by zero.<br>`plc.m7.o4` Copy values with MOVE (MOV) to set presets, displays and recipes. |
-| 3 | Wire sinking and sourcing inputs and outputs. | `plc.m4.o2` Explain how discrete input and output modules connect field devices to tags, including sinking and sourcing and the kinds of output. |
-| 4 | Read or write simple programs in a second IEC 61131-3 language such as FBD or ST. | `plc.m10.o1` Write logic in Structured Text.<br>`plc.m10.o2` Organize a program into function blocks and routines. |
 
 ## ETS2544C Programmable Logic Controllers II
 

@@ -245,12 +245,12 @@ public sealed class NotesPanel : UserControl
         body.Children.Add(new TextBlock
         {
             Text = "Something wrong, unclear or missing on this page? Tell Dr. Ron Eaglin, who wrote the book. The feedback form opens in " +
-                   "your browser; your name and email are up to you, and nothing from your progress file is sent.",
+                   "your browser; leaving your email is optional, and nothing from your progress file is sent.",
             TextWrapping = TextWrapping.Wrap, FontSize = 12.5, Foreground = (Brush)FindResource("MutedTextBrush"), Margin = new Thickness(0, 0, 0, 4),
         });
         _aboutPage.ToolTip = "Ticked, the form is told which page this is (its module and item number), so your comment reaches the right place quickly";
         body.Children.Add(_aboutPage);
-        var send = new Button { Content = "Send _feedback…", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0),
+        var send = new Button { Content = "Send feedback…", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0),
                                 ToolTip = "Opens the feedback form on softwareplus.ai in your browser" };
         send.Click += (_, _) =>
         {
@@ -335,7 +335,7 @@ public sealed class NotesPanel : UserControl
         var askingHere = _asking is not null && _askingItem == item;
         _question.IsEnabled = ready && _asking is null && waiting is null;
         _ask.IsEnabled = ready && (askingHere || (_asking is null && waiting is null));
-        _ask.Content = askingHere ? "_Stop" : "_Ask the AI";
+        _ask.Content = askingHere ? "Stop" : "Ask the AI";
         _ask.ToolTip = !ready ? "Set up the AI first: AI settings… (the button beside this one)"
             : askingHere ? "Stops waiting for the answer; nothing is kept and your question goes back in the box"
             : _asking is not null ? $"The AI is still answering your question on {_askingItem?.Number}; ask again when it has answered"

@@ -13,6 +13,49 @@ Record each step as ✅ / ❌ with a note. A ❌ or a note goes back into `docs/
 
 ---
 
+## Hand-test 19 — the readiness round: the free Tools, the window rules W.8–W.14, the outcome map (plan RR, 13.17, W.8–W.14), 2026-12-01
+
+**On `main`**, `manual-test\PLCPlus.exe` (rebuilt 2026-12-01 as version **1.2.0**, on Learning Core 1.40.0, with the command at the top).
+Use a test learner (New learner with any name and PIN; Learner files ▸ Remove takes it off again). No Store package yet: this round
+decides whether the book is ready for one.
+
+1. **The Tools without signing in (D8).** On the start screen open **Course Tools (no login required)**: five buttons — Ladder editor,
+   Number converter, Truth table and rung, Ohm's law and circuits, Check a report (for instructors). Open each: does each open in a window of
+   its own, say what it is for, and close with Esc? Is anything on them unclear to a first-time user?
+2. **The free ladder editor.** Choose a machine (the motor station is chosen first; try the traffic light and the tank too). Build a
+   seal-in (click the contact, type Start, Enter …) and hold Start: does the motor run? There is no Check and no task. **Start again ▾**
+   offers the machine's working program to copy. Choose another machine and come back: your program is still there. Close the window
+   with a changed program: it asks first. **Save the program as…** and **Save as a picture…** save files where you choose.
+3. **The other tools.** Number converter: 8 bits, 16 bits and BCD, clicking bits and typing a decimal number (in BCD, 1234 sets the digits 1 2 3 4). Truth table: type
+   `(Start OR Motor) AND NOT Stop`, press Show, switch the inputs; type something wrong (`A AND (B`) — is the message helpful? Ohm's law:
+   one resistor, series, parallel, AC and DC.
+4. **Tools inside the book.** Sign in. **PlusBook Tools** at the top of the path now ends with **⚒ Tools**: the Tools page lists the
+   five with a button each; **Go ▸ Tools** opens it too. Open the ladder editor, change its program, then **Learner ▸ Switch learner**:
+   it asks about the program before the next learner comes.
+5. **Hide menu (W.8) and Fold the modules (W.11).** The lavender **◂ Hide menu** bar at the top of the path hides it; the page takes the
+   room and a lavender **Menu (F2)** strip stays at the left edge; press it (or F2) to bring the path back. With both menu and help
+   hidden, the item has the whole window. Switch learner and sign in again: still hidden? The green block's button now says **Fold the
+   modules** (and Go ▸ Fold the modules): PlusBook Tools and every module fold to one row.
+6. **Ask the AI (optional) on its own tab (W.9).** Open 5.2: after **My notes** is a tab **Ask the AI (optional)** (Ctrl+8). Without an AI
+   key it says PLC+ works fully without it, with AI settings…. With a key: the question box is a paragraph high (Shift+Enter starts a new
+   line; Enter asks); Save to my notes puts the answer on My notes, marked as the AI's. AI ▸ Ask the AI about this item opens this tab.
+7. **Send feedback about this page (W.10).** On 5.2's My notes tab, beside Write a note: **Send feedback about this page**, with **Say
+   which page: 5.2 …** ticked. Press **Send feedback…**: the form opens in your browser; its address ends `&module=5.2`. (Close it
+   without sending.) Untick the box: the address has no module. Help ▸ Send feedback is the whole book's, as before.
+8. **The Print tab (W.12).** On 5.2, the last tab is **Print** (Ctrl+9): Module 5 as text — its outcomes and the courses they meet, every
+   lesson, each item's examples and machine, each exercise as it is set (never its answer), the Reference pages; the module check is left
+   out. **Print this module…** to Microsoft Print to PDF: does the PDF read well? **Save as text…** too. Module 9 (in development) has no items
+   yet, so it has nothing to print; its page says it is in development.
+9. **The courses each module's outcomes meet (W.13, D9).** Open Module 6's first page (choose Module 6 in the path): under *What you will
+   be able to do*, **The courses these outcomes meet** has a column for each course its outcomes meet (ETS1542C (with lab), ETS2542C,
+   ETS1542 (lecture), ETS2544C) and a row per outcome. Is the mapping right for the course you know? (`docs/OUTCOMES.md` has it all,
+   with the gaps left to the course.) Modules 9, 10 and 12 show what they will meet.
+10. **1280 × 720 (W.14).** If you can, set the display to 1920 × 1080 at 150 % (or 1366 × 768): the window, About, Check a report and
+    each tool fit on the screen with nothing cut off; a pop-out kept from a bigger screen comes back on this one. A narrow window folds
+    help, then the path; F1 and the Menu strip bring them back.
+11. **Everything else as before.** A lesson, an Example machine, an Exercise with Check my program, a module check's questions, a report
+    (Hand in a report ▸ save a PDF), My notes, the Glossary and Read aloud all work as in rounds 12–18.
+
 ## Hand-test 18 — the window's room, In development and Send feedback (plan W.1–W.7, F.1), 2026-11-23
 
 **On `main`**, `manual-test\PLCPlus.exe` (rebuilt 2026-11-23 as version 1.1.0, the Store update, with the command at the top). Use a test folder of learners, as in

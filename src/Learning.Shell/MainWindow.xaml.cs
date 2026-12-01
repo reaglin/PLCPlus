@@ -762,7 +762,12 @@ public partial class MainWindow : Window
             md.AppendLine().AppendLine("*★ mastered: its items are complete and its questions were right. ↺ review suggested: the work is done, but an answer in the module check was wrong, or a passed exercise later failed; it says what to do. ◐ in progress. ○ not started.*");
         }
         // W.13 (Ron, 2026-11-30; Learning Core 1.40.0): what these outcomes meet in Florida's PLC course guides (docs/OUTCOMES.md).
-        if (_package.OutcomeMarkdown(m) is { Length: > 0 } courses) md.AppendLine().AppendLine(courses);
+        if (_package.OutcomeMarkdown(m) is { Length: > 0 } courses)
+        {
+            if (m.Status == ModuleStatus.ComingLater)
+                md.AppendLine().AppendLine($"*Module {m.Number} is in development: these are the course outcomes it will meet when it is written.*");
+            md.AppendLine().AppendLine(courses);
+        }
         md.AppendLine().AppendLine("## Topics").AppendLine();
         md.AppendLine(string.Join(" · ", m.Topics)).AppendLine();
         if (m.Items.Count > 0)
@@ -1529,7 +1534,7 @@ public partial class MainWindow : Window
             : _item is null && _module?.Status == ModuleStatus.ComingLater
             ? ("This screen: a module in development", "A module still being written: what it will teach. It is in the path so you can see where it fits; its items come in a later version of PLC+. Go ▸ Continue where I left off takes you to your next item.")
             : _item is null
-            ? ("This screen: a module", "A module's first page: what to finish first, what you will be able to do and the courses those outcomes meet (Florida's PLC course guides, a column for each course; ETS1542 is the lecture, ETS1542C the same course with its lab), its topics and its items. Press the button under the title to start, or choose an item on the left.")
+            ? ("This screen: a module", "A module's first page: what to finish first, what you will be able to do and the courses those outcomes meet (Florida's PLC course guides, a column for each course; ETS1542 is the lecture, ETS1542C the same course with its lab), its topics and its items. Press the button under the title to start, or choose an item on the left. To print the whole module, open any of its items and choose the Print tab (Ctrl+9).")
             : ItemTabs.SelectedItem == ExampleTab && ExamplePageShowing is not null
                 ? ("This screen: Example", "An example to try, with a picture of it: move the sliders, click the switches, or hold the buttons, and watch what changes. The words above it say what to try and what to watch for. " +
                    (_exampleTitles.Count > 1 ? "This item has more than one: choose Example 1, Example 2 … at the top. " : "") + "Nothing here counts toward your progress. Pop out gives it a window of its own; 🔊 Read aloud reads it.")
@@ -1651,16 +1656,20 @@ public partial class MainWindow : Window
     {
         var w = ActualWidth;
         if (w <= 0) return;
+        var folded = "";
         if (w < 1000 && HelpPanel.Visibility == Visibility.Visible && !_narrowFolded.help)
         {
             HelpPanel.Visibility = Visibility.Collapsed;
             _narrowFolded.help = true;
+            folded = "help is hidden to the right (the Help strip, or F1, brings it back)";
         }
         if (w < 760 && PathPanel.Visibility == Visibility.Visible && !_narrowFolded.path)
         {
             SetPathOpen(false);
             _narrowFolded.path = true;
+            folded += (folded.Length > 0 ? ", and " : "") + "PlusBook Learning is hidden to the left (the Menu strip, or F2, brings it back)";
         }
+        if (folded.Length > 0 && _session is not null) SetStatus($"The window is narrow, so {folded}, to give the page room.");
         if (w >= 1000) _narrowFolded.help = false;
         if (w >= 760) _narrowFolded.path = false;
         var room = Math.Max(200, w - (PathPanel.Visibility == Visibility.Visible ? PathColumn.ActualWidth + 5 : 0) - (HelpPanel.Visibility == Visibility.Visible ? HelpPanel.ActualWidth : 0) - 40);

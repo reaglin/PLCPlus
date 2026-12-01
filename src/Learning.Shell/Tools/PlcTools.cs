@@ -25,19 +25,19 @@ internal static class PlcTools
         new("ladder", "The free ladder editor",
             "Write any ladder program on one of the book's machines (the motor, the traffic light, the garage door, the tank, the sorter …) " +
             "and run it: the machine works as on the Exercise tab, but there is no task and no test. Save the program or a picture of it.",
-            "Open the _ladder editor", "_Ladder editor", () => new FreeLadderWindow()),
+            "Open the _ladder editor", "Ladder _editor", () => new FreeLadderWindow()),
         new("numbers", "The number converter",
             "Switch bits on and off and see the number in decimal, binary and hexadecimal: 8 bits, a 16-bit word, or BCD as thumbwheels " +
             "and displays use it.",
-            "Open the _number converter", "_Number converter", () => new NumberToolWindow()),
-        new("logic", "The truth table and logic rung",
+            "Open the _number converter", "Number conve_rter", () => new NumberToolWindow()),
+        new("logic", "The truth table and rung",
             "Type a logic expression with AND, OR, NOT and XOR (up to four inputs): see its truth table, and the same logic as a ladder " +
             "rung that you can switch input by input.",
-            "Open the _truth table", "_Truth table and rung", () => new LogicToolWindow()),
+            "Open the _truth table and rung", "Truth table and r_ung", () => new LogicToolWindow()),
         new("ohm", "Ohm's law and circuits",
             "A battery and resistors drawn as a circuit: change the voltage or a resistance and see the current and the power, in a " +
             "single resistor, in series or in parallel; and where AC and DC are used in a control panel.",
-            "Open _Ohm's law", "_Ohm's law circuit", () => new OhmToolWindow()),
+            "Open _Ohm's law and circuits", "O_hm's law and circuits", () => new OhmToolWindow()),
         new("report", "Check a report (for instructors)",
             "For instructors: checks that a learner's PLC+ progress report (the PDF) or result line is genuine and was not changed after " +
             "it was saved, and makes a class code. Nothing is sent anywhere.",
@@ -54,7 +54,7 @@ internal class ToolWindow : Window
 
     protected ToolWindow(string title, string heading, string lead, double width, double height)
     {
-        Title = title + " — PLC+";
+        Title = "PLC+ — " + title;
         Width = width;
         Height = height;
         MinWidth = 520;
@@ -88,8 +88,15 @@ internal class ToolWindow : Window
         dock.Children.Add(bar);
         dock.Children.Add(Body());
         Content = dock;
+        // Local help (checklist 1.2): F1, or the link under the lead, opens the Tools' help on softwareplus.ai.
+        var help = new TextBlock { Margin = new Thickness(0, 0, 0, 8) };
+        var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run("Help on the web (F1)")) { ToolTip = "Opens the help for PLC+'s Tools on softwareplus.ai in your web browser" };
+        link.Click += (_, _) => WebLinks.Open(this, WebLinks.Help + "#tools", "Help for the Tools");
+        help.Inlines.Add(link);
+        top.Children.Insert(2, help);
         KeyDown += (_, e) =>
         {
+            if (e.Key == System.Windows.Input.Key.F1) { e.Handled = true; WebLinks.Open(this, WebLinks.Help + "#tools", "Help for the Tools"); return; }
             if (e.Key == System.Windows.Input.Key.Escape && !e.Handled && System.Windows.Input.Keyboard.FocusedElement is not TextBox) { e.Handled = true; Close(); }
         };
     }
@@ -152,7 +159,7 @@ internal sealed class LogicToolWindow : ToolWindow
     private readonly TextBox _expression = new() { Width = 360, Padding = new Thickness(4, 3, 4, 3), Margin = new Thickness(0, 0, 8, 0) };
 
     public LogicToolWindow()
-        : base("The truth table and logic rung", "The truth table and logic rung",
+        : base("The truth table and rung", "The truth table and rung",
             "Type a logic expression with names for the inputs and AND, OR, NOT and XOR (brackets too; up to four inputs), then press " +
             "Show. You get its truth table and the same logic as a ladder rung: AND is contacts in series, OR is paths side by side, " +
             "NOT is a normally closed contact. Switch the inputs to see where power passes. Nothing here counts toward your progress.", 1000, 760)
@@ -189,8 +196,17 @@ internal sealed class LogicToolWindow : ToolWindow
         }
         catch (ContentException ex)
         {
-            Said.Text = ex.Message.Replace("The truth table", "The expression", StringComparison.Ordinal) +
+            Said.Text = "That expression could not be read: " + ex.Message.Replace("The truth table", "the expression", StringComparison.Ordinal) +
                         " Write names joined by AND, OR, XOR and NOT, with brackets where needed, such as (A OR B) AND NOT C.";
+            // The old table must not stay on screen as if it were this expression's (UX review 2026-12-01).
+            var problem = new TextBlock
+            {
+                Text = Said.Text + " The table and the rung come back when the expression can be read.",
+                TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 0),
+                Foreground = new SolidColorBrush(Color.FromRgb(0xA4, 0x1E, 0x1E)),
+            };
+            AutomationProperties.SetLiveSetting(problem, AutomationLiveSetting.Assertive);
+            Host.Content = problem;
         }
     }
 }
@@ -231,7 +247,8 @@ internal sealed class FreeLadderWindow : ToolWindow, global::Learning.Wpf.ILearn
     private readonly Dictionary<string, string> _kept = [];
     private PlcContent? _content;
     private List<(string Title, ChallengeEntry Machine)> _list = [];
-    private bool _changed, _closingAsked, _closed;
+    private readonly HashSet<string> _unsaved = [];
+    private bool _closingAsked, _closed;
 
     public FreeLadderWindow()
         : base("The free ladder editor", "The free ladder editor",
@@ -251,12 +268,19 @@ internal sealed class FreeLadderWindow : ToolWindow, global::Learning.Wpf.ILearn
             b.Click += (_, _) => act();
             Choices.Children.Add(b);
         }
-        Add("_Open a program…", "Opens a program saved from PLC+ (.plcprogram) in place of the one on screen (Undo brings it back)", () => _workspace.OpenProgram());
-        Add("Save the program _as…", "Saves the program on screen to a file you choose (.plcprogram)", () => { _workspace.SaveProgram(); _changed = false; });
+        Add("Ope_n a program…", "Opens a program saved from PLC+ (.plcprogram) in place of the one on screen (Undo brings it back)", () => _workspace.OpenProgram());
+        Add("Sa_ve the program as…", "Saves the program on screen to a file you choose (.plcprogram)", () =>
+        {
+            if (_workspace.SaveProgram() && _machines.SelectedIndex >= 0) _unsaved.Remove(_list[_machines.SelectedIndex].Title);
+        });
         Add("Save as a _picture…", "Saves the rungs as a picture (PNG), for a report or a handout", () => _workspace.SavePicture());
 
         _workspace.LoadWork = key => _kept.GetValueOrDefault(key);
-        _workspace.SaveWork = (key, json) => { _kept[key] = json; _changed = true; };
+        _workspace.SaveWork = (key, json) =>
+        {
+            _kept[key] = json;
+            if (_machines.SelectedIndex >= 0) _unsaved.Add(_list[_machines.SelectedIndex].Title);
+        };
         _workspace.StatusChanged += text => Said.Text = text;
         _scroll.Content = _workspace;
         _scroll.SizeChanged += (_, _) => _workspace.Height = Math.Max(720, _scroll.ActualHeight - 8);
@@ -281,11 +305,17 @@ internal sealed class FreeLadderWindow : ToolWindow, global::Learning.Wpf.ILearn
         Closing += (_, e) =>
         {
             _workspace.CommitPendingEdit();
-            if (_closingAsked || !_changed) return;
-            if (MessageBox.Show(this, "Close the free ladder editor? Your programs here are not kept after it closes. To keep one, press No, then Save the program as….",
-                    "PLC+ — The free ladder editor", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) e.Cancel = true;
+            if (_closingAsked || _unsaved.Count == 0) return;
+            var which = string.Join(", ", _unsaved);
+            if (!ChoiceWindow.Ask(this, "PLC+ — The free ladder editor", "Close without saving your programs?",
+                    $"Your program{(_unsaved.Count == 1 ? "" : "s")} on {which} {(_unsaved.Count == 1 ? "is" : "are")} not saved, and the free ladder editor keeps nothing after it closes.",
+                    "Close without saving", "Closes the editor; the unsaved programs are lost",
+                    "Go back and save", "Keeps the editor open: choose the machine, then Save the program as…")) e.Cancel = true;
         };
     }
+
+    /// <summary>The machines whose program was changed and not saved to a file.</summary>
+    internal IReadOnlyCollection<string> Unsaved => _unsaved;
 
     /// <summary>The machines a learner can choose, by name (one per machine of the book).</summary>
     internal IReadOnlyList<string> Machines => [.. _list.Select(x => x.Title)];

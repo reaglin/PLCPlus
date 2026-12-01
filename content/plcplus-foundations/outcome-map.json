@@ -7,14 +7,14 @@
    "guide": "https://floridacourserepo.com/courses/ets1542c/guide"
   },
   {
-   "code": "ETS2542C",
-   "title": "Programmable Logic Controllers",
-   "guide": "https://floridacourserepo.com/courses/ets2542c/guide"
-  },
-  {
    "code": "ETS1542",
    "title": "Introduction to Programmable Logic Controllers",
    "guide": "https://floridacourserepo.com/courses/ets1542/guide"
+  },
+  {
+   "code": "ETS2542C",
+   "title": "Programmable Logic Controllers",
+   "guide": "https://floridacourserepo.com/courses/ets2542c/guide"
   },
   {
    "code": "ETS2544C",
@@ -59,12 +59,12 @@
     "outcome": "plc.m2.o1",
     "meets": [
      {
-      "course": "ETS2542C",
-      "what": "8: Boolean logic and number systems"
+      "course": "ETS1542",
+      "what": "optional outcome 1: Number systems and Boolean logic"
      },
      {
-      "course": "ETS1542",
-      "what": "optional 1: Number systems and Boolean logic"
+      "course": "ETS2542C",
+      "what": "8: Boolean logic and number systems"
      }
     ]
    },
@@ -72,12 +72,12 @@
     "outcome": "plc.m2.o2",
     "meets": [
      {
-      "course": "ETS2542C",
-      "what": "8: Boolean logic and number systems"
+      "course": "ETS1542",
+      "what": "optional outcome 1: Number systems and Boolean logic"
      },
      {
-      "course": "ETS1542",
-      "what": "optional 1: Number systems and Boolean logic"
+      "course": "ETS2542C",
+      "what": "8: Boolean logic and number systems"
      }
     ]
    },
@@ -89,12 +89,12 @@
       "what": "3: Ladder logic with XIC, XIO and OTE"
      },
      {
-      "course": "ETS2542C",
-      "what": "8: Boolean logic and number systems"
+      "course": "ETS1542",
+      "what": "optional outcome 1: Number systems and Boolean logic"
      },
      {
-      "course": "ETS1542",
-      "what": "optional 1: Number systems and Boolean logic"
+      "course": "ETS2542C",
+      "what": "8: Boolean logic and number systems"
      }
     ]
    },
@@ -102,12 +102,12 @@
     "outcome": "plc.m2.o4",
     "meets": [
      {
-      "course": "ETS2542C",
-      "what": "8: Boolean logic and number systems"
+      "course": "ETS1542",
+      "what": "optional outcome 1: Number systems and Boolean logic"
      },
      {
-      "course": "ETS1542",
-      "what": "optional 1: Number systems and Boolean logic"
+      "course": "ETS2542C",
+      "what": "8: Boolean logic and number systems"
      }
     ]
    }
@@ -117,12 +117,12 @@
     "outcome": "plc.m3.o1",
     "meets": [
      {
-      "course": "ETS2542C",
-      "what": "5: Wiring discrete I/O devices"
-     },
-     {
       "course": "ETS1542",
       "what": "1: What a PLC is, relays and the scan cycle"
+     },
+     {
+      "course": "ETS2542C",
+      "what": "5: Wiring discrete I/O devices"
      }
     ]
    },
@@ -134,16 +134,16 @@
       "what": "3: Ladder logic with XIC, XIO and OTE"
      },
      {
+      "course": "ETS1542",
+      "what": "1: What a PLC is, relays and the scan cycle"
+     },
+     {
       "course": "ETS2542C",
       "what": "3: Ladder logic with XIC, XIO and OTE"
      },
      {
       "course": "ETS2542C",
-      "what": "optional 6: Wiring diagrams and I/O lists"
-     },
-     {
-      "course": "ETS1542",
-      "what": "1: What a PLC is, relays and the scan cycle"
+      "what": "optional outcome 6: Wiring diagrams and I/O lists"
      }
     ]
    },
@@ -179,12 +179,12 @@
       "what": "2: PLC hardware components"
      },
      {
-      "course": "ETS2542C",
-      "what": "1: PLC hardware components"
-     },
-     {
       "course": "ETS1542",
       "what": "2: PLC hardware and wiring diagrams"
+     },
+     {
+      "course": "ETS2542C",
+      "what": "1: PLC hardware components"
      }
     ]
    },
@@ -200,20 +200,20 @@
       "what": "4: Discrete I/O devices"
      },
      {
+      "course": "ETS1542",
+      "what": "2: PLC hardware and wiring diagrams"
+     },
+     {
+      "course": "ETS1542",
+      "what": "optional outcome 3: Sinking and sourcing"
+     },
+     {
       "course": "ETS2542C",
       "what": "1: PLC hardware components"
      },
      {
       "course": "ETS2542C",
       "what": "5: Wiring discrete I/O devices"
-     },
-     {
-      "course": "ETS1542",
-      "what": "2: PLC hardware and wiring diagrams"
-     },
-     {
-      "course": "ETS1542",
-      "what": "optional 3: Sinking and sourcing"
      },
      {
       "course": "ETS2544C",
@@ -229,16 +229,16 @@
       "what": "4: Discrete I/O devices"
      },
      {
+      "course": "ETS1542",
+      "what": "2: PLC hardware and wiring diagrams"
+     },
+     {
       "course": "ETS2542C",
       "what": "5: Wiring discrete I/O devices"
      },
      {
       "course": "ETS2542C",
-      "what": "optional 5: Valves and sensors"
-     },
-     {
-      "course": "ETS1542",
-      "what": "2: PLC hardware and wiring diagrams"
+      "what": "optional outcome 5: Valves and sensors"
      }
     ]
    },
@@ -250,12 +250,12 @@
       "what": "1: PLC theory, memory and the scan cycle"
      },
      {
-      "course": "ETS2542C",
-      "what": "2: The scan cycle"
-     },
-     {
       "course": "ETS1542",
       "what": "1: What a PLC is, relays and the scan cycle"
+     },
+     {
+      "course": "ETS2542C",
+      "what": "2: The scan cycle"
      }
     ]
    },
@@ -267,12 +267,12 @@
       "what": "1: PLC theory, memory and the scan cycle"
      },
      {
-      "course": "ETS2542C",
-      "what": "optional 6: Wiring diagrams and I/O lists"
-     },
-     {
       "course": "ETS1542",
       "what": "6: Tags, addresses and documentation"
+     },
+     {
+      "course": "ETS2542C",
+      "what": "optional outcome 6: Wiring diagrams and I/O lists"
      }
     ]
    }
@@ -290,16 +290,16 @@
       "what": "6: Enter, edit and monitor programs (simulated PLC)"
      },
      {
+      "course": "ETS1542",
+      "what": "3: Ladder logic, seal-in and interlocks"
+     },
+     {
       "course": "ETS2542C",
       "what": "3: Ladder logic with XIC, XIO and OTE"
      },
      {
       "course": "ETS2542C",
       "what": "6: Create, monitor and edit programs (simulated PLC)"
-     },
-     {
-      "course": "ETS1542",
-      "what": "3: Ladder logic, seal-in and interlocks"
      }
     ]
    },
@@ -311,16 +311,16 @@
       "what": "3: Ladder logic with XIC, XIO and OTE"
      },
      {
-      "course": "ETS2542C",
-      "what": "3: Ladder logic with XIC, XIO and OTE"
-     },
-     {
       "course": "ETS1542",
       "what": "3: Ladder logic, seal-in and interlocks"
      },
      {
       "course": "ETS1542",
       "what": "5: Motor control and sequencing"
+     },
+     {
+      "course": "ETS2542C",
+      "what": "3: Ladder logic with XIC, XIO and OTE"
      }
     ]
    },
@@ -345,16 +345,16 @@
       "what": "3: Ladder logic with XIC, XIO and OTE"
      },
      {
+      "course": "ETS1542",
+      "what": "3: Ladder logic, seal-in and interlocks"
+     },
+     {
       "course": "ETS2542C",
       "what": "3: Ladder logic with XIC, XIO and OTE"
      },
      {
       "course": "ETS2542C",
-      "what": "optional 5: Valves and sensors"
-     },
-     {
-      "course": "ETS1542",
-      "what": "3: Ladder logic, seal-in and interlocks"
+      "what": "optional outcome 5: Valves and sensors"
      }
     ]
    },
@@ -363,7 +363,7 @@
     "meets": [
      {
       "course": "ETS2542C",
-      "what": "optional 5: Valves and sensors"
+      "what": "optional outcome 5: Valves and sensors"
      }
     ]
    }
@@ -377,11 +377,11 @@
       "what": "5: Timers and counters"
      },
      {
-      "course": "ETS2542C",
+      "course": "ETS1542",
       "what": "4: Timers and counters"
      },
      {
-      "course": "ETS1542",
+      "course": "ETS2542C",
       "what": "4: Timers and counters"
      }
     ]
@@ -394,11 +394,11 @@
       "what": "5: Timers and counters"
      },
      {
-      "course": "ETS2542C",
+      "course": "ETS1542",
       "what": "4: Timers and counters"
      },
      {
-      "course": "ETS1542",
+      "course": "ETS2542C",
       "what": "4: Timers and counters"
      }
     ]
@@ -411,11 +411,11 @@
       "what": "5: Timers and counters"
      },
      {
-      "course": "ETS2542C",
+      "course": "ETS1542",
       "what": "4: Timers and counters"
      },
      {
-      "course": "ETS1542",
+      "course": "ETS2542C",
       "what": "4: Timers and counters"
      }
     ]
@@ -428,11 +428,11 @@
       "what": "5: Timers and counters"
      },
      {
-      "course": "ETS2542C",
+      "course": "ETS1542",
       "what": "4: Timers and counters"
      },
      {
-      "course": "ETS1542",
+      "course": "ETS2542C",
       "what": "4: Timers and counters"
      }
     ]
@@ -444,15 +444,15 @@
     "meets": [
      {
       "course": "ETS1542C",
-      "what": "optional 1: Move, compare and math"
-     },
-     {
-      "course": "ETS2542C",
-      "what": "optional 1: Move, compare and math"
+      "what": "optional outcome 1: Move, compare and math"
      },
      {
       "course": "ETS1542",
-      "what": "optional 2: Compare, move and math"
+      "what": "optional outcome 2: Compare, move and math"
+     },
+     {
+      "course": "ETS2542C",
+      "what": "optional outcome 1: Move, compare and math"
      },
      {
       "course": "ETS2544C",
@@ -464,12 +464,12 @@
     "outcome": "plc.m7.o2",
     "meets": [
      {
-      "course": "ETS2542C",
-      "what": "optional 1: Move, compare and math"
-     },
-     {
       "course": "ETS1542",
       "what": "6: Tags, addresses and documentation"
+     },
+     {
+      "course": "ETS2542C",
+      "what": "optional outcome 1: Move, compare and math"
      },
      {
       "course": "ETS2544C",
@@ -482,15 +482,15 @@
     "meets": [
      {
       "course": "ETS1542C",
-      "what": "optional 1: Move, compare and math"
-     },
-     {
-      "course": "ETS2542C",
-      "what": "optional 1: Move, compare and math"
+      "what": "optional outcome 1: Move, compare and math"
      },
      {
       "course": "ETS1542",
-      "what": "optional 2: Compare, move and math"
+      "what": "optional outcome 2: Compare, move and math"
+     },
+     {
+      "course": "ETS2542C",
+      "what": "optional outcome 1: Move, compare and math"
      },
      {
       "course": "ETS2544C",
@@ -503,15 +503,15 @@
     "meets": [
      {
       "course": "ETS1542C",
-      "what": "optional 1: Move, compare and math"
-     },
-     {
-      "course": "ETS2542C",
-      "what": "optional 1: Move, compare and math"
+      "what": "optional outcome 1: Move, compare and math"
      },
      {
       "course": "ETS1542",
-      "what": "optional 2: Compare, move and math"
+      "what": "optional outcome 2: Compare, move and math"
+     },
+     {
+      "course": "ETS2542C",
+      "what": "optional outcome 1: Move, compare and math"
      },
      {
       "course": "ETS2544C",
@@ -525,12 +525,12 @@
     "outcome": "plc.m8.o1",
     "meets": [
      {
-      "course": "ETS2542C",
-      "what": "optional 2: Sequencers"
-     },
-     {
       "course": "ETS1542",
       "what": "5: Motor control and sequencing"
+     },
+     {
+      "course": "ETS2542C",
+      "what": "optional outcome 2: Sequencers"
      }
     ]
    },
@@ -548,7 +548,7 @@
     "meets": [
      {
       "course": "ETS2542C",
-      "what": "optional 2: Sequencers"
+      "what": "optional outcome 2: Sequencers"
      }
     ]
    }
@@ -559,11 +559,11 @@
     "meets": [
      {
       "course": "ETS1542C",
-      "what": "optional 2: Analog I/O"
+      "what": "optional outcome 2: Analog I/O"
      },
      {
       "course": "ETS2542C",
-      "what": "optional 3: Analog I/O"
+      "what": "optional outcome 3: Analog I/O"
      },
      {
       "course": "ETS2544C",
@@ -576,7 +576,7 @@
     "meets": [
      {
       "course": "ETS2544C",
-      "what": "optional 1: PID loops"
+      "what": "optional outcome 1: PID loops"
      }
     ]
    }
@@ -587,11 +587,11 @@
     "meets": [
      {
       "course": "ETS1542C",
-      "what": "optional 3: Structured Text or FBD"
+      "what": "optional outcome 3: Structured Text or FBD"
      },
      {
       "course": "ETS1542",
-      "what": "optional 4: A second IEC language"
+      "what": "optional outcome 4: A second IEC language"
      }
     ]
    },
@@ -600,11 +600,11 @@
     "meets": [
      {
       "course": "ETS1542C",
-      "what": "optional 3: Structured Text or FBD"
+      "what": "optional outcome 3: Structured Text or FBD"
      },
      {
       "course": "ETS1542",
-      "what": "optional 4: A second IEC language"
+      "what": "optional outcome 4: A second IEC language"
      },
      {
       "course": "ETS2544C",
@@ -626,6 +626,10 @@
       "what": "7: Systematic troubleshooting"
      },
      {
+      "course": "ETS1542",
+      "what": "8: Troubleshooting and working safely"
+     },
+     {
       "course": "ETS2542C",
       "what": "6: Create, monitor and edit programs (simulated PLC)"
      },
@@ -634,16 +638,12 @@
       "what": "7: Troubleshooting ladder programs"
      },
      {
-      "course": "ETS1542",
-      "what": "8: Troubleshooting and working safely"
-     },
-     {
       "course": "ETS2544C",
       "what": "7: Troubleshooting and diagnostics"
      },
      {
       "course": "ETS2544C",
-      "what": "optional 4: Simulation before deployment"
+      "what": "optional outcome 4: Simulation before deployment"
      }
     ]
    },
@@ -655,12 +655,12 @@
       "what": "7: Systematic troubleshooting"
      },
      {
-      "course": "ETS2542C",
-      "what": "7: Troubleshooting ladder programs"
-     },
-     {
       "course": "ETS1542",
       "what": "8: Troubleshooting and working safely"
+     },
+     {
+      "course": "ETS2542C",
+      "what": "7: Troubleshooting ladder programs"
      },
      {
       "course": "ETS2544C",
@@ -692,19 +692,19 @@
     "meets": [
      {
       "course": "ETS1542C",
-      "what": "optional 4: An HMI"
+      "what": "optional outcome 4: An HMI"
      },
      {
       "course": "ETS1542C",
-      "what": "optional 5: Industrial networks"
-     },
-     {
-      "course": "ETS2542C",
-      "what": "optional 4: Communications"
+      "what": "optional outcome 5: Industrial networks"
      },
      {
       "course": "ETS1542",
       "what": "7: Ethernet to an HMI"
+     },
+     {
+      "course": "ETS2542C",
+      "what": "optional outcome 4: Communications"
      },
      {
       "course": "ETS2544C",

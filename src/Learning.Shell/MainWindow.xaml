@@ -96,7 +96,7 @@
                           ToolTip="Every note you have written on the lessons, with a search box. Only you see them" />
                 <MenuItem Header="_Tools" Click="ShowTools_Click"
                           ToolTip="The free Tools: the ladder editor, the number converter, the truth table and logic rung, Ohm&apos;s law, and Check a report, each in a window of its own. Nothing here counts toward your progress" />
-                <MenuItem Header="_Show or hide the menu" InputGestureText="F2" Command="{x:Static local:MainWindow.ToggleMenu}"
+                <MenuItem Header="Show or hi_de the menu (PlusBook Learning)" InputGestureText="F2" Command="{x:Static local:MainWindow.ToggleMenu}"
                           ToolTip="Hides PlusBook Learning (the menu on the left) so the page has more room; the lavender Menu strip at the left edge (or F2) shows it again" />
                 <MenuItem Header="Fold the mod_ules" Click="FoldParts_Click"
                           ToolTip="Folds the path to show PlusBook Tools and the modules, one row each; open a module with the arrow beside it (or the → key)" />
@@ -113,9 +113,10 @@
                 <MenuItem Header="L_aboratory tab" InputGestureText="Ctrl+4" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="3" />
                 <MenuItem Header="Re_view tab" InputGestureText="Ctrl+5" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="4" />
                 <MenuItem Header="_Reference tab" InputGestureText="Ctrl+6" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="5" />
-                <MenuItem Header="My notes _tab" InputGestureText="Ctrl+7" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="6" />
-                <MenuItem x:Name="AiTabMenuItem" Header="As_k the AI tab (optional)" InputGestureText="Ctrl+8" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="7" />
-                <MenuItem Header="_Print tab" InputGestureText="Ctrl+9" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="8"
+                <MenuItem Header="My notes ta_b" InputGestureText="Ctrl+7" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="6" />
+                <MenuItem x:Name="AiTabMenuItem" Header="As_k the AI tab (optional)" InputGestureText="Ctrl+8" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="7"
+                          ToolTip="Optional: ask an AI about this item; PLC+ works fully without it (Ctrl+8)" />
+                <MenuItem Header="Pr_int tab" InputGestureText="Ctrl+9" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="8"
                           ToolTip="The whole module as text, to print or save (Ctrl+9)" />
                 <Separator />
                 <MenuItem x:Name="CourseTextItem" Header="My course _website" Click="CourseText_Click"
@@ -335,7 +336,7 @@
                                ToolTip="In the modules written so far. Go ▸ My progress has the detail" />
                     <TextBlock x:Name="PathTime" Text="{Binding TimeText}" Style="{StaticResource Lead}" Margin="0,2,0,0" Foreground="{DynamicResource InkBrush}"
                                ToolTip="Time counts while you are using PLC+ (a key or the mouse in the last two minutes), not while it sits idle" />
-                    <TextBlock x:Name="PathKey" Text="+ PlusBook Tools · ★ mastered · ✓ complete · ↺ review · ◐ started · ○ not started · – in development (Modules 9, 10 and 12)" Style="{StaticResource Lead}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap" />
+                    <TextBlock x:Name="PathKey" Text="+ PlusBook Tools · ⚒ Tools · ★ mastered · ✓ complete · ↺ review · ◐ started · ○ not started · – in development (Modules 9, 10 and 12)" Style="{StaticResource Lead}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap" />
                     <!-- Plan W.1: PLC+ is one part, so it has no part rows. W.11 (Ron, 2026-11-25): Collapse Menu says what it does; with no
                          parts it folds the modules, so it is "Fold the modules" (Hide menu, above, hides the whole path). -->
                     <Button x:Name="FoldPartsButton" Content="Fold the modules" Click="FoldParts_Click" Margin="0,6,0,0" HorizontalAlignment="Left"

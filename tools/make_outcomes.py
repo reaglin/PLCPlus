@@ -91,6 +91,28 @@ GUIDES = [
         ('Configure basic industrial communication networks such as DeviceNet, EtherNet/IP, or Modbus.', 'Industrial networks', ['plc.m12.o1']),
         ('Apply PLC programming techniques to control Variable Frequency Drives (VFDs) for motor speed regulation.', 'VFDs', []),
     ]),
+    ('ETS1542', 'Introduction to Programmable Logic Controllers', 'lecture, 3 credits, 45 contact hours; offered at 5 colleges', [
+        ('Explain what a PLC is, why it replaced relay panels, and how the scan cycle decides what the machine does.',
+         'What a PLC is, relays and the scan cycle', ['plc.m3.o1', 'plc.m3.o2', 'plc.m4.o4']),
+        ('Identify PLC hardware (power supply, processor, discrete I/O modules, communication ports) and read a wiring diagram for field devices.',
+         'PLC hardware and wiring diagrams', ['plc.m4.o1', 'plc.m4.o2', 'plc.m4.o3']),
+        ('Write, enter, download and monitor ladder logic using examine-if-closed, examine-if-open and output instructions, including seal-in and interlock rungs.',
+         'Ladder logic, seal-in and interlocks', ['plc.m3.o3', 'plc.m3.o4', 'plc.m5.o1', 'plc.m5.o2', 'plc.m5.o3', 'plc.m5.o4']),
+        ('Program timers and counters to solve timing and counting problems.',
+         'Timers and counters', ['plc.m6.o1', 'plc.m6.o2', 'plc.m6.o3', 'plc.m6.o4']),
+        ('Control a motor with a PLC (start/stop, forward/reverse) and sequence a series of events.',
+         'Motor control and sequencing', ['plc.m5.o2', 'plc.m5.o3', 'plc.m8.o1']),
+        ('Organise a PLC project: tags or addresses, program files and documentation.', 'Tags, addresses and documentation', ['plc.m4.o5', 'plc.m7.o2']),
+        ('Set up Ethernet communication between a PLC, a programming computer and an HMI.', 'Ethernet to an HMI', ['plc.m12.o1']),
+        ('Troubleshoot a PLC system using status indicators, online monitoring and a meter, and work safely around energised equipment.',
+         'Troubleshooting and working safely', ['plc.m1.o4', 'plc.m11.o1', 'plc.m11.o2']),
+    ], [
+        ('Use number systems (binary, hexadecimal, BCD) and Boolean logic in PLC addressing.',
+         'Number systems and Boolean logic', ['plc.m2.o1', 'plc.m2.o2', 'plc.m2.o3', 'plc.m2.o4']),
+        ('Use compare, move and math instructions.', 'Compare, move and math', ['plc.m7.o1', 'plc.m7.o3', 'plc.m7.o4']),
+        ('Wire sinking and sourcing inputs and outputs.', 'Sinking and sourcing', ['plc.m4.o2']),
+        ('Read or write simple programs in a second IEC 61131-3 language such as FBD or ST.', 'A second IEC language', ['plc.m10.o1', 'plc.m10.o2']),
+    ]),
     ('ETS2542C', 'Programmable Logic Controllers', 'lecture and lab, 3 credits, 60 contact hours; offered at 6 colleges', [
         ('Identify and describe the major hardware components of a PLC system, including the CPU, power supply, I/O modules, and programming terminal.',
          'PLC hardware components', ['plc.m4.o1', 'plc.m4.o2']),
@@ -118,28 +140,6 @@ GUIDES = [
          'Valves and sensors', ['plc.m4.o3', 'plc.m5.o4', 'plc.m5.o5']),
         ('Interpret process control system documentation including wiring diagrams and I/O lists.',
          'Wiring diagrams and I/O lists', ['plc.m3.o2', 'plc.m4.o5']),
-    ]),
-    ('ETS1542', 'Introduction to Programmable Logic Controllers', 'lecture, 3 credits, 45 contact hours; offered at 5 colleges', [
-        ('Explain what a PLC is, why it replaced relay panels, and how the scan cycle decides what the machine does.',
-         'What a PLC is, relays and the scan cycle', ['plc.m3.o1', 'plc.m3.o2', 'plc.m4.o4']),
-        ('Identify PLC hardware (power supply, processor, discrete I/O modules, communication ports) and read a wiring diagram for field devices.',
-         'PLC hardware and wiring diagrams', ['plc.m4.o1', 'plc.m4.o2', 'plc.m4.o3']),
-        ('Write, enter, download and monitor ladder logic using examine-if-closed, examine-if-open and output instructions, including seal-in and interlock rungs.',
-         'Ladder logic, seal-in and interlocks', ['plc.m3.o3', 'plc.m3.o4', 'plc.m5.o1', 'plc.m5.o2', 'plc.m5.o3', 'plc.m5.o4']),
-        ('Program timers and counters to solve timing and counting problems.',
-         'Timers and counters', ['plc.m6.o1', 'plc.m6.o2', 'plc.m6.o3', 'plc.m6.o4']),
-        ('Control a motor with a PLC (start/stop, forward/reverse) and sequence a series of events.',
-         'Motor control and sequencing', ['plc.m5.o2', 'plc.m5.o3', 'plc.m8.o1']),
-        ('Organise a PLC project: tags or addresses, program files and documentation.', 'Tags, addresses and documentation', ['plc.m4.o5', 'plc.m7.o2']),
-        ('Set up Ethernet communication between a PLC, a programming computer and an HMI.', 'Ethernet to an HMI', ['plc.m12.o1']),
-        ('Troubleshoot a PLC system using status indicators, online monitoring and a meter, and work safely around energised equipment.',
-         'Troubleshooting and working safely', ['plc.m1.o4', 'plc.m11.o1', 'plc.m11.o2']),
-    ], [
-        ('Use number systems (binary, hexadecimal, BCD) and Boolean logic in PLC addressing.',
-         'Number systems and Boolean logic', ['plc.m2.o1', 'plc.m2.o2', 'plc.m2.o3', 'plc.m2.o4']),
-        ('Use compare, move and math instructions.', 'Compare, move and math', ['plc.m7.o1', 'plc.m7.o3', 'plc.m7.o4']),
-        ('Wire sinking and sourcing inputs and outputs.', 'Sinking and sourcing', ['plc.m4.o2']),
-        ('Read or write simple programs in a second IEC 61131-3 language such as FBD or ST.', 'A second IEC language', ['plc.m10.o1', 'plc.m10.o2']),
     ]),
     ('ETS2544C', 'Programmable Logic Controllers II', 'lecture and lab, 2 credits, 60 contact hours; offered at 3 colleges', [
         ('Design and implement advanced ladder logic programs incorporating data manipulation, math, and comparison instructions.',
@@ -269,7 +269,7 @@ print(f'Wrote docs/OUTCOMES.md: {outcome_count} outcomes; untaught {len(untaught
 
 meets = {}
 for code, _, _, req, opt in GUIDES:
-    for kind, lst in (('', req), ('optional ', opt)):
+    for kind, lst in (('', req), ('optional outcome ', opt)):
         for k, (_, label, ids) in enumerate(lst, 1):
             for o in ids:
                 entry = {'course': code, 'what': f'{kind}{k}: {label}'}

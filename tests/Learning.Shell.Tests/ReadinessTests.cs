@@ -124,7 +124,7 @@ public sealed class ReadinessTests
                 Assert.NotNull(about);
                 Assert.Equal("Say which page: 5.2 " + Item(vm, "5.2").Title, about!.Content);
                 Assert.True(about.IsChecked);
-                Assert.NotNull(Find<Button>(window.ItemNotes, b => (b.Content as string) == "Send _feedback…"));
+                Assert.NotNull(Find<Button>(window.ItemNotes, b => (b.Content as string) == "Send feedback…"));
                 Assert.EndsWith("&module=5.2", WebLinks.FeedbackAbout("5.2"));
                 Assert.Matches(@"^https://softwareplus\.ai/feedback/\?program=plcplus&version=\d+\.\d+\.\d+&module=5\.2$", WebLinks.FeedbackAbout("5.2"));
                 Assert.Equal(WebLinks.Feedback, WebLinks.FeedbackAbout(null));
@@ -151,7 +151,7 @@ public sealed class ReadinessTests
                 Assert.True(window.PrintView.Printable);
                 var md = window.PrintView.Markdown;
                 foreach (var i in item.Module.Items.Where(i => i.Kind != ItemKind.Assess)) Assert.Contains(i.Title, md);
-                Assert.Contains("ETS1542C", md);                          // W.13's table prints too
+                Assert.Contains("ETS1542C", md);   // W.13's table prints too
                 var check = item.Module.Items.Single(i => i.Kind == ItemKind.Assess);
                 Assert.DoesNotContain(check.Title + "\n", md);
                 Assert.All(check.Quiz!.Questions, q => Assert.DoesNotContain(q.Prompt, md));
@@ -228,6 +228,7 @@ public sealed class ReadinessTests
                                 Assert.True(ladder.Workspace.Free && ladder.Workspace.IsExercise);
                                 Assert.Equal(Visibility.Collapsed, ladder.Workspace.GraderPanel.Visibility);   // no task, no tests
                                 Assert.StartsWith("Your own program on:", ladder.Workspace.TitleText.Text);
+                                Assert.Empty(ladder.Unsaved);   // nothing changed, so closing asks nothing
                                 break;
                             case LogicToolWindow logic:
                                 logic.Expression = "(A OR B) AND NOT C";

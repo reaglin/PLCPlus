@@ -81,7 +81,10 @@ public partial class MachineWorkspace
         LadderScroller.IsTabStop = true;
         AutomationPropertiesHelper.SetName(LadderScroller, "Ladder editor: arrow keys select, letters add elements (O contact, C closed contact, Q coil, B branch, I box)");
         // The note is short here: the rungs need the room. The rest is in the ladder's tooltip.
-        ProgramNote.Text = "My program: every change runs straight away.";
+        ProgramNote.Text = Free ? "Your program: every change runs straight away." : "My program: every change runs straight away.";
+        StartAgainButton.ToolTip = Free
+            ? "Replaces your program with an empty one, or with a copy of one of this machine's programs to change. Undo brings yours back."
+            : "Replaces My program with an empty program, or with a copy of the mistake to fix. Undo brings yours back.";
         LadderScroller.ToolTip = "Your own program. Every change runs straight away: the PLC and the machine restart with it. " + (Free ? "It is kept while this tool is open; Save the program as… keeps it in a file." : "It is kept on this computer for this exercise.");
         PowerUp();
         UpdateEditorPanels();
@@ -526,7 +529,7 @@ public partial class MachineWorkspace
             case Key.C when ctrl: Do("Copy"); break;
             case Key.V when ctrl: Do("Paste"); break;
             case Key.Enter when ctrl: Do("NewRung"); break;
-            case Key.Enter or Key.F2: FocusFirstProperty(); break;
+            case Key.Enter: FocusFirstProperty(); break;
             case Key.Delete: Do("Delete"); break;
             case Key.O or Key.C or Key.P or Key.N or Key.Q or Key.S or Key.R or Key.B when !ctrl && !alt:
                 Do(key.ToString(), before: shift); break;
@@ -622,25 +625,27 @@ public partial class MachineWorkspace
         Report(_editor.ReplaceProgram(project, $"Opened {Path.GetFileName(dialog.FileName)}"));
     }
 
-    /// <summary>File ▸ Save My program as.</summary>
-    public void SaveProgram()
+    /// <summary>File ▸ Save My program as. True only when the file was written.</summary>
+    public bool SaveProgram()
     {
         CommitPending();
-        if (_editor is null) return;
+        if (_editor is null) return false;
         var dialog = new SaveFileDialog
         {
             Title = "Save My program", Filter = "PLC+ programs (*.plcprogram)|*.plcprogram",
             FileName = SafeName(SaveName ?? _current?.Challenge.Title ?? "My program") + ".plcprogram", InitialDirectory = DocumentsFolder(),
         };
-        if (dialog.ShowDialog(HostWindow) != true) return;
+        if (dialog.ShowDialog(HostWindow) != true) { SetStatus("Nothing was saved."); return false; }
         try
         {
             File.WriteAllText(dialog.FileName, _editedJson);
-            SetStatus($"Saved My program to {dialog.FileName}.");
+            SetStatus($"Saved {(Free ? "your program" : "My program")} to {dialog.FileName}.");
+            return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             MessageBox.Show(HostWindow, $"PLC+ could not save there. The folder may be read-only, or the file open in another program. Choose another folder or name.\n\nDetails for support: {ex.Message}", "PLC+ — Save My program", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
         }
     }
 

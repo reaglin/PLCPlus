@@ -199,7 +199,17 @@ internal static partial class TryWidgets
         lines.Children.Add(hex);
         if (bcd) lines.Children.Add(bcdLine);
         AutomationProperties.SetLiveSetting(dec, AutomationLiveSetting.Polite);
-        var typed = new TextBox { Width = 90, FontSize = 15, VerticalContentAlignment = VerticalAlignment.Center, ToolTip = $"Type a number from 0 to {(1 << bits) - 1} and press Enter: its bits switch on" };
+        var largest = bcd ? 9999 : (1 << bits) - 1;
+        var typed = new TextBox { Width = 90, FontSize = 15, VerticalContentAlignment = VerticalAlignment.Center,
+            ToolTip = bcd ? "Type a decimal number from 0 to 9999 and press Enter: each digit becomes its own group of four bits"
+                          : $"Type a decimal number from 0 to {largest} and press Enter: its bits switch on" };
+        // BCD: the value the bits read as on a display (null when a group is above 9); typing works in these digits.
+        static int? BcdReading(int v)
+        {
+            var d = Enumerable.Range(0, 4).Select(g => v >> (12 - 4 * g) & 0xF).ToList();
+            return d.All(x => x <= 9) ? d.Aggregate(0, (a, x) => a * 10 + x) : null;
+        }
+        static int ToBcd(int n) => Enumerable.Range(0, 4).Sum(g => (n / (int)Math.Pow(10, g) % 10) << (4 * g));
         AutomationProperties.SetName(typed, "Type a decimal number");
         var busy = false;
         void Show()
@@ -233,7 +243,7 @@ internal static partial class TryWidgets
                     : $"BCD:     not a BCD number: a group of four bits is {string.Join(", ", digits.Where(d => d > 9))}, and a BCD digit is only 0 to 9";
                 bcdLine.Foreground = digits.All(d => d <= 9) ? Brushes.Black : new SolidColorBrush(Color.FromRgb(0xB3, 0x26, 0x1E));
             }
-            typed.Text = value.ToString(CultureInfo.InvariantCulture);
+            typed.Text = bcd ? BcdReading(value)?.ToString(CultureInfo.InvariantCulture) ?? "" : value.ToString(CultureInfo.InvariantCulture);
         }
         for (var i = 0; i < bits; i++)
         {
@@ -251,17 +261,18 @@ internal static partial class TryWidgets
         void Commit()
         {
             var t = typed.Text.Trim();
-            if (t == value.ToString(CultureInfo.InvariantCulture)) { wrong.Text = ""; return; }
-            if (int.TryParse(t, NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n < 1 << bits) { value = n; wrong.Text = ""; }
+            var shown = bcd ? BcdReading(value)?.ToString(CultureInfo.InvariantCulture) ?? "" : value.ToString(CultureInfo.InvariantCulture);
+            if (t == shown) { wrong.Text = ""; return; }
+            if (int.TryParse(t, NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n <= largest) { value = bcd ? ToBcd(n) : n; wrong.Text = ""; }
             else wrong.Text = int.TryParse(t, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var big) && big >= 0
-                ? $"{big} does not fit in {bits} bits: the largest is {(1 << bits) - 1}."
-                : $"\"{t}\" is not a whole number from 0 to {(1 << bits) - 1}.";
+                ? (bcd ? $"{big} has more than four digits: four BCD digits go up to 9999." : $"{big} does not fit in {bits} bits: the largest is {largest}.")
+                : $"\"{t}\" is not a decimal whole number from 0 to {largest} (type it in decimal: the bits show it in binary).";
             Show();
         }
         typed.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Enter) Commit(); };
         typed.LostKeyboardFocus += (_, _) => Commit();
         var typeRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 4) };
-        typeRow.Children.Add(Text("Or type a number and press Enter: ", 13, brush: Muted));
+        typeRow.Children.Add(Text(bcd ? "Or type a decimal number (0 to 9999) and press Enter, each digit becoming four bits: " : $"Or type a decimal number (0 to {largest}) and press Enter: ", 13, brush: Muted));
         typeRow.Children.Add(typed);
         var clear = new Button { Content = "All off", Margin = new Thickness(8, 0, 0, 0), ToolTip = "Switches every bit off (0)" };
         clear.Click += (_, _) => { value = 0; Show(); };
