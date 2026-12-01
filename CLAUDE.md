@@ -80,6 +80,10 @@ deadband alarms, on/off, PID and tuning with trends), **10** Structured Text and
 parts in `src/Plc.Scenes/AnalogComponents.cs`; 27 machines from `tools/make-advanced-modules.py` (its source: edit it and run it again); a new
 outcome plc.m12.o4; **ETS1540** mapped as a fifth course; UX and PLC-accuracy reviews fixed; Learning Core 1.40.1; 563 tests.
 ⚠️ Ron: hand-test 20.
+**2.0.0 prepared for the Store 2026-12-01** (the 1.2.0 became 2.0.0 for the core changes, `..\PLUSBOOK-2.0-PACKAGE.md`; plan "The 2.0.0 package"):
+`artifacts\store\PLCPlus_2.0.0.0_x64_bundle.msixupload` (69.6 MB, identity `DeanEaglin.PLC`), the whole book free with no add-ons, ten new
+screenshots (`StoreShotsTests`), the listing in `docs/release/STORE-SUBMISSION.md`, softwareplus.ai/plcplus saying 2.0. ⚠️ Ron: WACK and upload;
+then Claude the rest of the submission.
 
 **The goal now (Ron, 2026-11-05, D24): the instructors' release.** PLC+ 1.0 on the Microsoft Store, hidden (direct link only), for
 the PLC instructors who give feedback; modules 1–8 and 11 written; a testing guide at softwareplus.ai/plcplus/testing/. Plan phases
@@ -124,7 +128,7 @@ tools/make_outcomes.py   docs/OUTCOMES.md and content/plcplus-foundations/outcom
 tools/make-advanced-modules.py  modules 9, 10 and 12's scenes, challenges, programs, Example programs and questions (the source: edit and rerun)
 tools/capture-window.ps1 photographs the window (PrintWindow) and presses buttons by UI Automation
 packaging/               AppxManifest.xml, pack.ps1, make-msixupload.ps1, run-wack.ps1, make-store-assets.ps1 (from Author+)
-store/                   images/ (listing art, drawn by make-store-assets.ps1), screenshots/ (seven, 1424 × 836)
+store/                   images/ (listing art, drawn by make-store-assets.ps1), screenshots/ (ten, 1427 × 864, from `StoreShotsTests`)
 docs/release/            STORE-SUBMISSION.md (Partner Center field by field), LAB-INSTALL.md
 ```
 

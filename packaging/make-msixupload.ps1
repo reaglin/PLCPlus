@@ -86,7 +86,7 @@ function Get-PackageFamilyName {
     param([Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][string]$PublisherId)
 
     $bytes = [System.Text.Encoding]::Unicode.GetBytes($PublisherId)
-    $hash  = [System.Security.Cryptography.SHA256]::HashData($bytes)[0..7]
+    $hash  = [System.Security.Cryptography.SHA256]::Create().ComputeHash($bytes)[0..7]
 
     $bits = -join ($hash | ForEach-Object { [Convert]::ToString($_, 2).PadLeft(8, '0') })
     $bits = $bits.PadRight(65, '0')                      # 13 groups of 5 bits

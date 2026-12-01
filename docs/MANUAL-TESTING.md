@@ -15,7 +15,7 @@ Record each step as ✅ / ❌ with a note. A ❌ or a note goes back into `docs/
 
 ## Hand-test 20 — modules 9, 10 and 12 (plan RR.9–RR.14), 2026-12-01
 
-**On `main`**, `manual-test\PLCPlus.exe` (rebuilt 2026-12-01, version 1.2.0, on Learning Core 1.40.1). Use a test learner. Every module
+**On `main`**, `manual-test\PLCPlus.exe` (rebuilt 2026-12-01, version **2.0.0** — the Store package's code, on Learning Core 1.40.1). Use a test learner. Every module
 is now written: nothing in the path says In development.
 
 1. **The path.** Modules 9, 10 and 12 open with their items; their first pages show the courses their outcomes meet, now with a fifth
