@@ -588,7 +588,7 @@
     "meets": [
      {
       "course": "ETS2544C",
-      "what": "2: FBD and SFC"
+      "what": "2: FBD and SFC (partly: SFC read, function blocks in ST; no FBD editor)"
      },
      {
       "course": "ETS1540",
@@ -612,7 +612,7 @@
     "meets": [
      {
       "course": "ETS1542C",
-      "what": "optional outcome 2: Analog I/O"
+      "what": "optional outcome 2: Analog I/O (partly: 4–20 mA inputs; 0–10 V and analog outputs in the lab)"
      },
      {
       "course": "ETS2542C",
@@ -621,6 +621,10 @@
      {
       "course": "ETS2544C",
       "what": "3: Analog and discrete I/O, scaling"
+     },
+     {
+      "course": "ETS2544C",
+      "what": "4: HMI screens (partly: status and alarm logic; screens built in the lab)"
      },
      {
       "course": "ETS1540",
@@ -665,7 +669,7 @@
      },
      {
       "course": "ETS2544C",
-      "what": "2: FBD and SFC"
+      "what": "2: FBD and SFC (partly: SFC read, function blocks in ST; no FBD editor)"
      }
     ]
    }
@@ -765,15 +769,15 @@
     "meets": [
      {
       "course": "ETS1542C",
-      "what": "optional outcome 4: An HMI"
+      "what": "optional outcome 4: An HMI (partly: the PLC side)"
      },
      {
       "course": "ETS1542C",
-      "what": "optional outcome 5: Industrial networks"
+      "what": "optional outcome 5: Industrial networks (partly: described, configured in the lab)"
      },
      {
       "course": "ETS1542",
-      "what": "7: Ethernet to an HMI"
+      "what": "7: Ethernet to an HMI (partly: described, set up in the lab)"
      },
      {
       "course": "ETS2542C",
@@ -781,7 +785,7 @@
      },
      {
       "course": "ETS2544C",
-      "what": "4: HMI screens"
+      "what": "4: HMI screens (partly: status and alarm logic; screens built in the lab)"
      },
      {
       "course": "ETS2544C",
@@ -789,7 +793,7 @@
      },
      {
       "course": "ETS1540",
-      "what": "optional outcome 4: An HMI screen"
+      "what": "optional outcome 4: An HMI screen (partly: the PLC side)"
      }
     ]
    },
@@ -818,6 +822,10 @@
       "what": "5: Material flow: moving and sorting product"
      }
     ]
+   },
+   {
+    "outcome": "plc.m12.o4",
+    "meets": []
    }
   ]
  }

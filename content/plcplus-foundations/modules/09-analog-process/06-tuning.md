@@ -28,15 +28,15 @@ Badly tuned loops show their faults on the trend:
 |---|---|
 | settles short of the set point and stays there | no integral: add TI |
 | creeps up very slowly | KP too small, or TI too long |
-| swings above and below, slowly dying out or not at all | KP too big |
-| big overshoot, then a long slow swing | TI too short (the integral is too fast) |
+| swings quickly above and below (a short period, near the loop's natural one), dying out slowly or not at all | KP too big |
+| big overshoot, then long, slow swings | TI too short (the integral is too fast) |
 | the output jitters with noise | TD too big; turn D off |
 
 [[see-example: 1]]
 
 ## A practical way to tune
 
-1. **Know the process.** Put the loop in manual, step the output (say from 30 to 40 %), and watch the PV. How long before it starts to move (the **dead time**)? How long to get most of the way (roughly the **time constant**)? Which way does it go?
+1. **Know the process.** Put the loop in manual, step the output (say from 30 to 40 %), and watch the PV. How long before it starts to move (the **dead time**)? How long, from the end of the dead time, to get 63 % of the way (the **time constant**)? Which way does it go?
 2. **Start with P.** A small KP, TI off. Raise KP until the PV responds briskly with at most a small overshoot. There will be an offset.
 3. **Add I.** Set TI to about the process's time constant. The offset goes away. If it overshoots too much or swings, make TI longer or KP smaller.
 4. **Test it** with a set-point change and a disturbance, not only one start-up.
@@ -52,6 +52,6 @@ Tune with someone who knows the process. Agree beforehand on the limits the PV m
 
 ## How to do it
 
-**First, the Example tab:** a dryer's air heater with four tunings in **Program**. *Well tuned* rises and settles in about 20 s. Try the others and compare their trends: *P only* settles short, *Too much gain* swings slowly and never settles, *Integral too fast* overshoots and keeps swinging. Open the damper on the well-tuned loop to see it recover.
+**First, the Example tab:** a dryer's air heater with four tunings in **Program**. *Well tuned* rises and settles in about 20 s. Try the others and compare their trends: *P only* settles short, *Too much gain* swings quickly, a few seconds a cycle, and never settles; *Integral too fast* overshoots far and swings in long, slow waves. Open the damper on the well-tuned loop to see it recover.
 
-**Then the Exercise tab:** a curing oven whose loop oscillates. Change only KP, TI and TD in its PID box so that from a cold start it settles within 3 °C of 120 °C within 40 s and never goes more than 10 °C over, and recovers when the door opens. The oven's time constant is about 8 s. Press **Check my program**; if it fails, the trend and **Replay the failed test** show why.
+**Then the Exercise tab:** a curing oven whose loop oscillates. Change only KP, TI and TD in its PID box so that from a cold start it settles within 3 °C of 120 °C within 40 s and never goes more than 10 °C over, and recovers when the door opens. The oven's time constant is about 8 s. Each change starts the oven again from cold, and a run takes up to a minute: to see a whole run quickly, press **Check my program**, then **Replay the failed test** (long tests play at four times the speed).

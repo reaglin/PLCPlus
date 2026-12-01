@@ -167,4 +167,46 @@ public sealed class AdvancedModulesTests
             finally { window.Close(); }
         });
     }
+
+    /// <summary>Pictures of the new screens for a person to look at (PLCPLUS_SHOTS=folder); does nothing otherwise.</summary>
+    [Fact]
+    public void Pictures_of_the_new_screens()
+    {
+        var folder = Environment.GetEnvironmentVariable("PLCPLUS_SHOTS");
+        if (string.IsNullOrEmpty(folder)) return;
+        Directory.CreateDirectory(folder);
+        WpfHost.Run(() =>
+        {
+            var (window, vm) = Open();
+            try
+            {
+                void Shot(string number, TabItem tab, FrameworkElement what, string name, int runMs = 0)
+                {
+                    vm.Select(vm.Package.AllItems.First(i => i.Number == number));
+                    WpfHost.Pump();
+                    window.ItemTabs.SelectedItem = tab;
+                    WpfHost.Pump();
+                    var until = DateTime.Now.AddMilliseconds(runMs);
+                    while (DateTime.Now < until) WpfHost.Pump();
+                    what.UpdateLayout();
+                    var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap(Math.Max(1, (int)what.ActualWidth), Math.Max(1, (int)what.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+                    bmp.Render(what);
+                    var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                    enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
+                    using var f = File.Create(Path.Combine(folder, name + ".png"));
+                    enc.Save(f);
+                }
+                Shot("9.5", window.ExampleTab, window.ExampleWorkspace, "m9-5-example-bath", 6000);
+                Shot("9.5", window.ExerciseTab, window.ExerciseWorkspace, "m9-5-exercise-level");
+                Shot("9.1", window.ExerciseTab, window.ExerciseWorkspace, "m9-1-exercise-loop");
+                Shot("10.1", window.ExampleTab, window.ExampleWorkspace, "m10-1-example-fan-st", 500);
+                Shot("10.1", window.ExerciseTab, window.ExerciseWorkspace, "m10-1-exercise-st-editor");
+                Shot("10.2", window.LearnTab, window.LearnView, "m10-2-learn-code");
+                Shot("12.1", window.ExampleTab, window.ExampleWorkspace, "m12-1-example-hmi");
+                Shot("12.3", window.ExerciseTab, window.ExerciseWorkspace, "m12-3-exercise-guard");
+                Shot("12.4", window.ExerciseTab, window.ExerciseWorkspace, "m12-4-exercise-vfd", 2000);
+            }
+            finally { window.Close(); }
+        });
+    }
 }

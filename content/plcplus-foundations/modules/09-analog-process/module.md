@@ -6,7 +6,7 @@ status: draft
 minutes: 330
 prerequisites: [plc.m7]
 outcomes:
-  - plc.m9.o1: Scale an analog signal (4–20 mA or 0–10 V) to engineering units, tell a broken wire from a real reading, and raise alarms on it with a deadband.
+  - plc.m9.o1: Scale a 4–20 mA analog signal to engineering units (and explain the other ranges, such as 0–10 V), tell a broken wire from a real reading, and raise alarms on it with a deadband.
   - plc.m9.o2: Explain on/off and PID control (P, I and D), set up a PID loop on a process, and tune it to settle without too much overshoot.
 topics:
   - Analog signals (4–20 mA, 0–10 V) and raw counts

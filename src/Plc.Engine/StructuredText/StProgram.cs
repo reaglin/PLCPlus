@@ -98,7 +98,7 @@ public static class StProgram
         var st = Parse(unit, out var error);
         if (st is null)
         {
-            list.Add(new Diagnostic(Severity.Error, unit.Name, error!.Line, "st", error.Message));
+            list.Add(new Diagnostic(Severity.Error, unit.Name, error!.Line, "st", error.Message + " (Fix this one first: there may be more after it.)"));
             return;
         }
         foreach (var fb in st.FunctionBlocks)
@@ -412,6 +412,13 @@ internal sealed class StChecker(string program, TypeSystem types, IDialect diale
 
     private static bool Numeric(StKind k) => k is StKind.Whole or StKind.Real;
 
+    private static string KindWords(StKind k) => k switch
+    {
+        StKind.Bool => "TRUE/FALSE",
+        StKind.Time => "a time",
+        _ => "a number",
+    };
+
     public StKind Kind(StExpr e)
     {
         switch (e)
@@ -453,7 +460,7 @@ internal sealed class StChecker(string program, TypeSystem types, IDialect diale
                         return StKind.Unknown;
                     case "=" or "<>":
                         if (l == r || Numeric(l) && Numeric(r)) return StKind.Bool;
-                        Error(b.Line, "These two values are of different kinds (a number, a time, or TRUE/FALSE), so they cannot be compared.");
+                        Error(b.Line, $"{b.Op} here compares {KindWords(l)} with {KindWords(r)}: they are different kinds of value, so they cannot be compared. Compare a number with a number, a time with a time, TRUE/FALSE with TRUE/FALSE.");
                         return StKind.Unknown;
                     case "<" or ">" or "<=" or ">=":
                         if (Numeric(l) && Numeric(r) || l == StKind.Time && r == StKind.Time) return StKind.Bool;

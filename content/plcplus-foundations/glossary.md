@@ -161,8 +161,8 @@ Also: SP, setpoint
 In a control loop, where the process variable should be.
 
 ## Control variable
-Also: CV
-In a control loop, what the controller changes: the heater's power, the valve's opening.
+Also: CV, controller output, manipulated variable
+In a control loop, what the controller changes: the heater's power, the valve's opening. CV is Allen-Bradley's name; textbooks and ISA say controller output or manipulated variable (and call the PV the controlled variable).
 
 ## PID
 Also: PID loop, PID controller

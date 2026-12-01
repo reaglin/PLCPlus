@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "id": "u12.guard-monitor",
   "title": "Monitor a two-channel guard",
-  "brief": "Both channels, GuardA and GuardB, are TRUE while the guard is shut. Ready comes on when Reset is pressed with both channels TRUE and no guard fault; it goes off the moment either channel goes FALSE. The saw runs (Start/Stop seal-in, Stop wired normally closed) only while Ready. If the two channels disagree for more than 0.5 s, Guard fault comes on and stays on; Reset clears it only while both channels are FALSE (the guard open and both contacts seen to open), so a stuck channel cannot be reset away.",
+  "brief": "Both channels, GuardA and GuardB, are TRUE while the guard is shut. Ready comes on when Reset is let go (a falling edge: a manual reset acts on release) with both channels TRUE and no guard fault; it goes off the moment either channel goes FALSE. The saw runs (Start/Stop seal-in, Stop wired normally closed) only while Ready. If the two channels disagree for more than 0.5 s, Guard fault comes on and stays on; Reset clears it only while both channels are FALSE (the guard open and both contacts seen to open), so a stuck channel cannot be reset away.",
   "scene": "m12-saw-guard",
   "passThreshold": 1.0,
   "hints": [
-    "Ready: Reset AND GuardA AND GuardB AND NOT GuardFault sets it; NOT GuardA OR NOT GuardB resets it (write the reset rung after the set rung).",
+    "Ready: a falling edge of Reset (-|N|-) AND GuardA AND GuardB AND NOT GuardFault sets it; NOT GuardA OR NOT GuardB resets it (write the reset rung after the set rung).",
     "Disagreement: (GuardA AND NOT GuardB) OR (NOT GuardA AND GuardB) into a TON of 0.5 s that sets GuardFault.",
     "Reset AND NOT GuardA AND NOT GuardB resets GuardFault."
   ],
@@ -39,10 +39,16 @@
       ],
       "assertions": [
         {
+          "at": 0.3,
+          "tag": "Ready",
+          "expect": "FALSE",
+          "says": "While Reset is held, not yet: Ready comes on when it is let go."
+        },
+        {
           "at": 0.5,
           "tag": "Ready",
           "expect": "TRUE",
-          "says": "Reset with the guard shut: Ready."
+          "says": "Reset let go with the guard shut: Ready."
         },
         {
           "at": 1.0,

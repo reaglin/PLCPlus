@@ -8,8 +8,8 @@ title: Tuning a loop
 |---|---|
 | settles short of the set point | add the integral (TI) |
 | creeps up very slowly | raise KP a little, or shorten TI |
-| swings and does not settle | lower KP |
-| big overshoot, then slow swings | lengthen TI |
+| swings quickly and does not settle | lower KP |
+| big overshoot, then long, slow swings | lengthen TI |
 | output jitters | reduce or remove TD |
 
 1. In manual, step the output and note the **dead time**, the **time constant** and the direction.

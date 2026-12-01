@@ -2,7 +2,7 @@
 id: plc.m12.dialects
 title: Vendor dialects: the same idea, other names
 minutes: 40
-objectives: [plc.m12.o2]
+objectives: [plc.m12.o4]
 builds-on: plc.m12.vfd
 quiz: quizzes/m12-dialects.json
 reference: [dialects]
@@ -22,14 +22,14 @@ PLC+ uses the names of IEC 61131-3, the international standard, with Allen-Bradl
 | set / reset coil | `-(S)-` / `-(R)-` | OTL / OTU (latch, unlatch) | `-(S)-` / `-(R)-` |
 | one-shot | `-|P|-` rising edge | ONS, OSR | `-|P|-` |
 | on-delay timer | TON: IN, PT (T#5s), Q, ET | TON: Preset 5000 (ms), .DN, .TT, .ACC | TON: IN, PT (T#5S), Q, ET |
-| retentive timer | TONR | RTO (cleared with RES) | TONR |
+| retentive on-delay timer | (none standard; PLC+ uses Siemens' name, TONR) | RTO in ladder, RTOR in Structured Text (cleared with RES or its reset input) | TONR |
 | up counter | CTU: CU, R, PV, Q, CV | CTU: .ACC, .PRE, .DN (cleared with RES) | CTU |
 | compare | EQ, NE, GT, GE, LT, LE | EQU, NEQ, GRT, GEQ, LES, LEQ | CMP ==, <>, >, … |
 | copy a value | MOVE | MOV | MOVE |
 | scale | (by formula, or SCP in PLC+) | SCP | NORM_X then SCALE_X |
 | PID | (not standard; PID in PLC+) | PID, PIDE | PID_Compact |
 
-Two differences to watch: an Allen-Bradley timer's preset is a **number of milliseconds** (5000), not a time; and its done bit is **.DN**, where IEC says **Q**.
+Three differences to watch: an Allen-Bradley timer's preset is a **number of milliseconds** (5000), not a time; its done bit is **.DN**, where IEC says **Q**; and in Studio 5000's **Structured Text** the on-delay timer is called **TONR** (*timer on delay with reset*), which is **not** retentive: the retentive one there is RTOR. IEC 61131-3 itself has only TP, TON and TOF.
 
 [[see-example: 1]]
 
@@ -40,7 +40,8 @@ How an input is named has changed over the years:
 | Where | An input | An output | A memory bit | A number |
 |---|---|---|---|---|
 | Studio 5000 (Logix): tags | Local:1:I.Data.0, or a name such as StartPB | Local:2:O.Data.3 | any BOOL tag | any DINT tag |
-| older Allen-Bradley (SLC 500, PLC-5) | I:1/0 | O:2/3 | B3:0/0 | N7:0 |
+| SLC 500 | I:1/0 (slot 1, bit 0) | O:2/3 | B3:0/0 | N7:0 |
+| PLC-5 | I:012/07 (rack 01, group 2, bit 07, in octal) | O:013/00 | B3:0/0 | N7:0 |
 | Siemens | I 0.0 (%I0.0) | Q 0.0 (%Q0.0) | M 0.0 | MW 10, or a data block (DB) |
 | IEC 61131-3 direct addresses | %IX0.0 | %QX0.0 | %MX0.0 | %MW10 |
 

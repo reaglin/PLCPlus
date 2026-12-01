@@ -158,6 +158,14 @@ public class AnalogSceneTests
         var scene = new Scene();
         scene.Add(new GuardDoor { Id = "guard", ChannelATag = "GuardA", ChannelBTag = "GuardB" });
         Assert.True(scene.ReadInput("GuardA")!.Value.AsBool && scene.ReadInput("GuardB")!.Value.AsBool);
+        var guard = (GuardDoor)scene.Find("guard")!;
+        guard.ChannelBShorted = true;           // the scene's own "Short channel B" tick
+        scene.Operate("guard", true);
+        Assert.False(scene.ReadInput("GuardA")!.Value.AsBool);
+        Assert.True(scene.ReadInput("GuardB")!.Value.AsBool);
+        Assert.Contains("channel B closed (TRUE)", guard.StateText, StringComparison.Ordinal);
+        guard.ChannelBShorted = false;
+        scene.Operate("guard", false);
         scene.WiringFaults.Add(WiringFault.Parse("GuardB:shorted")!);
         scene.Operate("guard", true);
         Assert.False(scene.ReadInput("GuardA")!.Value.AsBool);
@@ -172,6 +180,6 @@ public class AnalogSceneTests
         scene.WriteOutput("Status", PlcValue.FromInt(2));
         Assert.Equal("Running", hmi.Shown);
         scene.WriteOutput("Status", PlcValue.FromInt(7));
-        Assert.Equal("Unknown state 7", hmi.Shown);
+        Assert.StartsWith("No message for 7", hmi.Shown);
     }
 }

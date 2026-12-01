@@ -14,7 +14,7 @@ A drive holds a dangerous voltage on its DC bus for minutes after the power is o
 
 ## What you do
 
-1. **With your instructor,** set the drive for 2-wire control and a speed reference from the PLC, with 3 s ramps.
+1. **With your instructor,** set the drive for 2-wire control and a speed reference from the PLC, with 3 s ramps. Note its 2-wire mode (on a PowerFlex 525, t064: edge-triggered or level-sensitive): it decides whether the drive restarts after a reset while Run is held.
 2. **Program** Start and Stop (a seal-in on Run), the speed reference held between 10 and 60 Hz, an At speed lamp and a Fault lamp, and a fault reset; a fault drops Run.
 3. **Run it** at 20, 40 and 60 Hz. Time the ramps. If your lab has a tachometer, measure the shaft speed: is it 120 × f ÷ poles, less the slip?
 4. **Cause a fault** your instructor chooses, and reset it. Does the motor wait for Start?

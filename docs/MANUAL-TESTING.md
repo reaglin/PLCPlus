@@ -13,6 +13,34 @@ Record each step as ✅ / ❌ with a note. A ❌ or a note goes back into `docs/
 
 ---
 
+## Hand-test 20 — modules 9, 10 and 12 (plan RR.9–RR.14), 2026-12-01
+
+**On `main`**, `manual-test\PLCPlus.exe` (rebuilt 2026-12-01, version 1.2.0, on Learning Core 1.40.1). Use a test learner. Every module
+is now written: nothing in the path says In development.
+
+1. **The path.** Modules 9, 10 and 12 open with their items; their first pages show the courses their outcomes meet, now with a fifth
+   column, **ETS1540**, and some rows marked *partly*. Does the mapping look fair for the course you teach?
+2. **9.1 and 9.2 (signals and scaling).** Example: move the pressure slider, read the raw count in the machine's words, press **Break the
+   wire**. Exercise 9.2: type **Level** into an SCP box's OUT — is it declared as a REAL (status line)? Open the supply valve to move the tank.
+3. **9.5 (PID).** Example: watch the water bath's trend for a minute, then lift the lid; choose *P only* and see it settle short. Is the trend
+   readable (lines, legend, the 120 s span)? Exercise: add a PID box (Box ▾ ▸ Analog and PID ▸ PID): is its instance named **Loop1**? Do the
+   live P, I, E and CV in the box help?
+4. **10.1 (Structured Text).** Exercise: type the mixer's lines in the box. Misspell a tag: the problem names its line; click it — does the
+   cursor go there? Then **Start again ▾ ▸ The program this exercise starts with**, and press **Ctrl+Z** in the box: does your text come back?
+   (The UX review's one possible loss of work.) Try `==` or `&&` on purpose: are the messages helpful?
+5. **10.1 Example.** The fan's Structured Text with values beside its lines, and *The same in ladder* in Program to compare.
+6. **10.3, 10.4, 10.5.** The hand dryer's *A common mistake* (the fan never stops); 10.4's loop starting at 0 faults with its line;
+   10.5's PumpControl block — write it, check it (one test fails pump 2's motor).
+7. **9.6 (tuning).** The dryer's four tunings, then retune the oven. Is it clear what to change, and is waiting up to a minute per run
+   acceptable with Check then Replay?
+8. **12.3 (safety).** Reset now acts when it is **let go**. Tick **Short channel B** under the guard and open the guard: do the guard's
+   words show the channels disagreeing? Is the item responsible about what belongs in a safety relay?
+9. **12.4 (drive).** Trip on overload, clear it, Fault reset, Start. 12.1: the HMI message, including 3 *Failed: no running feedback*.
+10. **Looks.** At 1280 × 720 (or the window made small): the ST editor with Problems below it; wide machines (the panel widens up to
+    665 px); contrast of white text on the warm oven and on the red FAULT and alarm panels; focus visible on the new sliders and toggles.
+
+---
+
 ## Hand-test 19 — the readiness round: the free Tools, the window rules W.8–W.14, the outcome map (plan RR, 13.17, W.8–W.14), 2026-12-01
 
 **On `main`**, `manual-test\PLCPlus.exe` (rebuilt 2026-12-01 as version **1.2.0**, on Learning Core 1.40.0, with the command at the top).

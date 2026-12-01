@@ -7,8 +7,9 @@ minutes: 300
 prerequisites: [plc.m8]
 outcomes:
   - plc.m12.o1: Explain how an HMI and a PLC share data, write the status and alarm logic an HMI shows, and describe industrial networks (EtherNet/IP, Modbus, IP addresses), with a watchdog for a lost connection.
-  - plc.m12.o2: Describe machine safety systems (emergency stops, stop categories, two-channel guards, safety relays and safety PLCs) and how vendor dialects name the same instructions and addresses.
+  - plc.m12.o2: Describe machine safety systems (emergency stops, stop categories, two-channel guards, safety relays and safety PLCs) and what an ordinary PLC program must leave to them.
   - plc.m12.o3: Control a motor through a variable-frequency drive: run and stop it, send its speed reference within limits, and handle its at-speed and fault signals and the fault reset.
+  - plc.m12.o4: Read the same instructions and addresses in the Allen-Bradley, Siemens and IEC 61131-3 dialects.
 topics:
   - HMI concepts
   - Industrial networks and a heartbeat watchdog

@@ -35,10 +35,13 @@ public partial class MachineWorkspace
         EditorTools.Visibility = Visibility.Collapsed;
         StEditorPanel.Visibility = Visibility.Visible;
         ProblemsExpander.Visibility = Visibility.Visible;
-        ProgramNote.Text = "My program, in Structured Text: changes run about a second after you stop typing. Under the box, the values as it runs.";
+        ProgramNote.Text = "My program, in Structured Text. About a second after you stop typing, the PLC restarts with it; problems are listed with their line under Problems. Under the box: the values as it runs.";
         LadderScroller.ToolTip = "The values of the program's tags now, as the PLC runs My program.";
+        ProblemsExpander.ToolTip = "What is wrong with the program, line by line. Choose one to put the cursor on its line.";
+        System.Windows.Automation.AutomationProperties.SetName(ProblemsList, "Problems in the program; choose one to put the cursor on its line");
         PowerUp();
         UpdateTextProblems();
+        StEditor_SelectionChanged(this, new RoutedEventArgs());
     }
 
     private void LeaveTextEditor()
@@ -49,7 +52,12 @@ public partial class MachineWorkspace
         _stProject = null;
         _stDiagnostics = [];
         StEditorPanel.Visibility = Visibility.Collapsed;
+        ProblemsExpander.ToolTip = "What is wrong with the program, rung by rung. Choose one to go to it.";
+        System.Windows.Automation.AutomationProperties.SetName(ProblemsList, "Problems in the program; choose one to select the element it is about");
     }
+
+    /// <summary>True while My program is Structured Text (the screen's help and messages say so).</summary>
+    public bool IsStructuredText => _stEditing || (_programJson.Contains("\"language\": \"st\"", StringComparison.Ordinal));
 
     private void StEditor_TextChanged(object sender, TextChangedEventArgs e)
     {
@@ -135,7 +143,10 @@ public partial class MachineWorkspace
                     SetStatus("That program is ladder, not Structured Text, so it cannot go in the text box.");
                     return;
                 }
-                StEditor.Text = unit.Text ?? ""; // Ctrl+Z in the box brings the old text back
+                // Replaced as typing would be, so Ctrl+Z in the box brings the learner's text back.
+                StEditor.Focus();
+                StEditor.SelectAll();
+                StEditor.SelectedText = unit.Text ?? "";
                 FlushText();
                 StEditor.Focus();
                 SetStatus("Started again. Ctrl+Z in the text box brings back what was there.");
@@ -147,7 +158,9 @@ public partial class MachineWorkspace
         foreach (var p in _current.Programs.Skip(Free ? 0 : 1))
         {
             var file = p.File;
-            Add($"A copy of \"{p.Title}\"", p.Note, () => ProjectJson.Deserialize(File.ReadAllText(Path.Combine(ContentDir, file))));
+            var path = Path.Combine(ContentDir, file);
+            if (!File.ReadAllText(path).Contains("\"language\": \"st\"", StringComparison.Ordinal)) continue; // ladder cannot go in the box
+            Add($"A copy of \"{p.Title}\"", p.Note, () => ProjectJson.Deserialize(File.ReadAllText(path)));
         }
         menu.IsOpen = true;
     }

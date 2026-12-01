@@ -62,6 +62,10 @@ public partial class MachineWorkspace
             : _current?.Challenge.StartProgram is not null
             ? "My program is the one this exercise gives you, and it is already running, with something to fix or finish. Work the machine to see what it does wrong (read the task above), fix it with the tools above the rungs, then press Check my program. Start again ▾ gives you this program back."
             : "My program starts with the machine's tags and one rung: a contact and a coil. Click the contact: its Tag box is ready. Type the tag, press Enter, and build from there.";
+        if (_stEditing)
+            OpeningMessage = resumed
+                ? "My program in Structured Text, as you left it. Type in the box: about a second after you stop typing it runs; problems are listed under Problems with their line. Press Check my program when they are gone."
+                : "My program is in Structured Text: type it in the box, below the comment that lists the machine's tags. About a second after you stop typing it runs; problems are listed under Problems with their line. Press Check my program when they are gone.";
         SetStatus(OpeningMessage);
     }
 

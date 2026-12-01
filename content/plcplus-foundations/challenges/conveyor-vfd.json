@@ -6,7 +6,7 @@
   "scene": "m12-conveyor-vfd",
   "passThreshold": 1.0,
   "hints": [
-    "The limits: LT SpeedSet 10 → MOVE 10.0; GT SpeedSet 60 → MOVE 60.0; LIM 10 ≤ SpeedSet ≤ 60 → MOVE SpeedSet.",
+    "Three rungs, each a compare box then a MOVE box: LT SpeedSet 10, then MOVE 10.0 into DriveSpeed; GT SpeedSet 60, then MOVE 60.0; LIM 10 to 60 on SpeedSet, then MOVE SpeedSet.",
     "The run rung: (StartPB OR DriveRun) AND StopPB AND NOT DriveFault.",
     "Three plain rungs: DriveAtSpeed → AtSpeedLight, DriveFault → FaultLight, ResetPB → DriveReset."
   ],

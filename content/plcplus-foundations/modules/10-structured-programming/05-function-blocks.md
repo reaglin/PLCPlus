@@ -22,7 +22,6 @@ You can write your own, in Structured Text:
 FUNCTION_BLOCK PumpControl
 VAR_INPUT  Start, Stop : BOOL;  END_VAR
 VAR_OUTPUT Run : BOOL;  END_VAR
-VAR        Delay : TON;  END_VAR
     Run := (Start OR Run) AND Stop;
 END_FUNCTION_BLOCK
 ```
@@ -38,7 +37,7 @@ P1(Start := Start1, Stop := Stop1, Run => Pump1);
 P2(Start := Start2, Stop := Stop2, Run => Pump2);
 ```
 
-P1 and P2 each keep their own Run and their own Delay timer. Change the block, and both pumps change.
+P1 and P2 each keep their own Run, and their own copy of any timer the block declares in VAR. Change the block, and both pumps change.
 
 [[see-example: 1]]
 
@@ -60,13 +59,13 @@ A Studio 5000 project is organized as **tasks**, each holding **programs**, each
 - A **program** groups the routines and tags of one part of the machine: Infeed, Oven, Packing.
 - A **routine** is the code: ladder, ST, function block diagram or SFC. The main routine calls the others with **JSR** (Jump to Subroutine).
 
-Allen-Bradley's own function blocks are **Add-On Instructions** (AOIs): written once, with input and output parameters and local tags, and placed on rungs or called in ST like any instruction. Siemens has FCs, FBs and data blocks (DBs) for each instance's memory.
+Allen-Bradley's own function blocks are **Add-On Instructions** (AOIs): written once, with input and output parameters and local tags, and placed on rungs or called in ST like any instruction. An AOI is made in its own editor, not as FUNCTION_BLOCK text: the idea is the same, the typing is not. Siemens has FCs, FBs and data blocks (DBs) for each instance's memory.
 
 ## How to do it
 
 **The Example tab:** one Blinker function block used twice, with different times. Turn **Enable** on: two lamps flash at their own rates, each instance keeping its own timers.
 
-**Then the Exercise tab:** two pumps, one block. My program gives you the PumpControl block's inputs, outputs and its timer; write its logic (a seal-in, and a fault when the motor has not reported running 2 s after Run comes on), then declare two instances and call one for each pump. Press **Check my program**: one test fails pump 2's motor to see your fault work.
+**Then the Exercise tab:** two pumps, one block. My program gives you the PumpControl block's inputs, outputs and its timer; write its logic (a seal-in, and a fault when the motor has not reported running 2 s after Run comes on), then declare two instances and call one for each pump. Press **Check my program**: one test makes pump 2's motor fail to start, to check your fault logic.
 
 [[example: One block, two lamps]]
 

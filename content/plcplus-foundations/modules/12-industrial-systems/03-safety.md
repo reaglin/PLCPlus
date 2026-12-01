@@ -17,9 +17,9 @@ This item explains what those safety systems do, so you can work beside them, wi
 
 ## Emergency stops
 
-An **emergency stop** is a red mushroom button on a yellow background. Pressed, it **latches** (stays pressed) until it is twisted or pulled out. Its contacts are **normally closed** and opened by the button pushing them apart (positive opening), so a broken wire stops the machine instead of hiding a fault, exactly the Stop-button rule of module 3. In the US the rules for E-stops on industrial machines are in NFPA 79; internationally in IEC 60204-1 and ISO 13850.
+An **emergency stop** is a red mushroom button on a yellow background. Pressed, it **latches** (stays pressed) until it is twisted or pulled out. Its contacts are **normally closed**, so a broken wire stops the machine instead of hiding a fault, exactly the Stop-button rule of module 3. And they are **positive opening** (direct opening): the button forces the contacts apart mechanically, so even a welded contact is opened. In the US the rules for E-stops on industrial machines are in NFPA 79; internationally in IEC 60204-1 and ISO 13850.
 
-**Releasing the E-stop must not restart the machine.** It only removes the reason for stopping; a person then presses **Reset** when it is safe, and then Start. That is a **manual reset**.
+**Releasing the E-stop must not restart the machine.** It only removes the reason for stopping; a person then presses **Reset** when it is safe, and then Start. That is a **manual reset**, and a safety relay's acts when the Reset button is **let go**, not while it is held, so a stuck or taped-down button cannot turn it into an automatic restart. On a rung that is a falling-edge contact, -|N|-.
 
 ## Stop categories
 
@@ -45,12 +45,12 @@ A **risk assessment** (ISO 12100) decides how much a safety function must be tru
 
 ## How to do it
 
-**First, the Example tab:** an extraction fan with an E-stop and a Reset button. Press Reset, start the fan, press the E-stop. Pull the E-stop out: the fan stays stopped and Ready stays off until Reset. Choose *A common mistake*: Ready follows the E-stop, so pulling it out makes the machine ready with no one deciding it is safe.
+**First, the Example tab:** an extraction fan with an E-stop and a Reset button. (On a real machine the E-stop opens a safety relay that removes the motor's power; here the PLC program does it so you can see the logic.) Press Reset, start the fan, press the E-stop. Pull the E-stop out: the fan stays stopped and Ready stays off until Reset. Choose *A common mistake*: Ready follows the E-stop, so pulling it out makes the machine ready with no one deciding it is safe.
 
-**Then the Exercise tab:** a saw behind a two-channel guard. Ready needs a Reset with both channels shut; either channel opening stops the saw; channels that disagree for more than 0.5 s latch a Guard fault, which Reset clears only with both channels seen open. One test shorts channel B. Press **Check my program**.
+**Then the Exercise tab:** a saw behind a two-channel guard. Ready needs a Reset, acting when it is let go, with both channels shut; either channel opening stops the saw; channels that disagree for more than 0.5 s latch a Guard fault, which Reset clears only with both channels seen open. One test shorts channel B; tick **Short channel B** under the guard to try it yourself. Press **Check my program**.
 
 [[example: Two channels that must agree]]
 
-ChannelA and ChannelB are normally closed: TRUE until you press them (press means the contact has opened). Press both together: they agree, no fault. Press only one and hold it: after 0.5 s, Fault.
+ChannelA and ChannelB are normally closed: TRUE until you press them (press means the contact has opened). Press both together: they agree, no fault. Press only one and hold it: after 0.5 s, Fault, and it stays (latched). To clear it, press both (both open) and press and let go of **Reset**.
 
 [[try-ladder: programs/learn/m12-two-channel-try.json]]

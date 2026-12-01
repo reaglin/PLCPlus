@@ -296,7 +296,7 @@ public sealed class LadderEditor
         string? declared = null;
         if (instruction.FunctionBlockType is { } fb)
         {
-            var prefix = fb.StartsWith('C') ? "C" : "T";
+            var prefix = fb == "PID" ? "Loop" : fb.StartsWith('C') ? "C" : "T";
             var n = 1;
             while (Find(prefix + n) is not null) n++;
             box.Instance = prefix + n;
@@ -488,6 +488,7 @@ public sealed class LadderEditor
         {
             OperandKind.Bool => "BOOL",
             OperandKind.Time => "TIME",
+            OperandKind.Number when spec.Direction == OperandDirection.Out && box.Instruction.ToUpperInvariant() is "SCP" or "PID" => "REAL",
             OperandKind.Number when spec.Direction == OperandDirection.Out => "INT",
             _ => "INT",
         });

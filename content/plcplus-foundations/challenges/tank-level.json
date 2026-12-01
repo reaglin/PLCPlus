@@ -6,7 +6,7 @@
   "scene": "m9-tank-level",
   "passThreshold": 1.0,
   "hints": [
-    "Declare Level as a REAL (type it into SCP's OUT and change its type to REAL in the tag list, or write it into a MUL's OUT as you go).",
+    "Type a new name, Level, into SCP's OUT: PLC+ declares it as a REAL, so it keeps its decimals.",
     "SCP LevelRaw from 4000-20000 to 0.0-100.0, into Level.",
     "MOVE Level into LevelPct; MUL Level by 20.0 into LevelLitres (2000 litres / 100 %)."
   ],

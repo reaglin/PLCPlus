@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "id": "u12.estop-reset",
   "title": "An emergency stop that needs a reset",
-  "brief": "Ready comes on when Reset is pressed with the E-stop released, and goes off the moment the E-stop is pressed. The fan runs (Start/Stop seal-in) only while Ready. Releasing the E-stop does not make the machine ready: it needs Reset.",
+  "brief": "Ready comes on when Reset is let go with the E-stop released (a safety relay's manual reset acts on release, so a stuck button cannot restart the machine), and goes off the moment the E-stop is pressed. The fan runs (Start/Stop seal-in) only while Ready. Releasing the E-stop does not make the machine ready: it needs Reset.",
   "scene": "m12-estop",
   "passThreshold": 1.0,
   "hints": [
-    "Set Ready with Reset AND EStop; reset it with NOT EStop."
+    "Set Ready with a falling-edge contact of Reset (-|N|-) AND EStop; reset it with NOT EStop."
   ],
   "scenarios": [
     {
@@ -47,10 +47,16 @@
       ],
       "assertions": [
         {
+          "at": 0.2,
+          "tag": "Ready",
+          "expect": "FALSE",
+          "says": "Reset is still held: Ready comes on only when it is let go."
+        },
+        {
           "at": 0.4,
           "tag": "Ready",
           "expect": "TRUE",
-          "says": "Reset with the E-stop released: Ready."
+          "says": "Reset let go with the E-stop released: Ready."
         },
         {
           "at": 0.8,

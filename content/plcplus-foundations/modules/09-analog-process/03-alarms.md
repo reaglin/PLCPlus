@@ -37,7 +37,7 @@ A low alarm is the mirror: set at 15 % or less, reset above 20 %.
 
 Plants often have two levels of alarm: **high** (pay attention) and **high-high** (act now; often it also trips something, such as shutting a valve). Each is its own set and reset.
 
-An alarm usually sounds a horn, and the operator **acknowledges** it to silence the horn; the lamp stays on until the condition clears. The horn must sound again for a **new** alarm. A memory bit, *Acked*, does it: Acknowledge sets it, a **rising edge** of the alarm resets it, and the horn is *HighAlarm AND NOT Acked*. ISA-18.2, the standard for alarm management in process plants, calls these the alarm's states: active and unacknowledged, active and acknowledged, cleared.
+An alarm usually sounds a horn, and the operator **acknowledges** it to silence the horn; the lamp stays on until the condition clears. The horn must sound again for a **new** alarm. A memory bit, *Acked*, does it: Acknowledge sets it, a **rising edge** of the alarm resets it, and the horn is *HighAlarm AND NOT Acked*. ISA-18.2, the standard for alarm management in process plants, names the alarm's states: **active and unacknowledged**, **active and acknowledged**, **returned to normal but unacknowledged** (the condition cleared before anyone saw it: the alarm stays on the list until it is acknowledged), and **normal**; and an alarm can also be shelved, suppressed or out of service. This exercise keeps it simple: its lamp goes out when the level clears. ISA-18.2 also says every alarm should need an operator action: one that needs none teaches people to ignore alarms.
 
 ## LIM: in range or out of range
 

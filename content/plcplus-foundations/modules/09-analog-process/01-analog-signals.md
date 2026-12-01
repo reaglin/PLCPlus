@@ -23,13 +23,13 @@ A transmitter is set up for a **range**. A 0–10 bar pressure transmitter sends
 
 A current is the same all the way round its loop, so a long cable's resistance does not change the reading, and electrical noise picked up on the way changes it much less than it changes a voltage. And the range starts at **4 mA, not 0**: this is the **live zero**. A transmitter at the bottom of its range still sends 4 mA, so **0 mA means something is wrong**: a cut wire, a blown fuse, a dead transmitter. With 0–10 V you cannot tell 0 V (empty) from a broken wire.
 
-The NAMUR recommendation NE 43 puts numbers on it: a working transmitter stays between about **3.8 and 20.5 mA** (it stops there even if the measurement goes further), and **3.6 mA or less** means a failure. That is the rule this item uses.
+The NAMUR recommendation NE 43 puts numbers on it: a working transmitter stays between about **3.8 and 20.5 mA** (it stops there even if the measurement goes further), and a failure is signalled at **3.6 mA or less**, or at **21 mA or more** (a transmitter that detects its own fault can drive either way, as it is set up). This item uses the low limit, the one a broken wire gives. Other live-zero ranges exist too, such as 1–5 V and 2–10 V; 0–10 V has none.
 
 ## From milliamps to a number: raw counts
 
 An **analog input module** measures the current and gives the PLC a whole number, the **raw count**. What number depends on the module and how it is set up. In PLC+ the input gives the current in **thousandths of a milliamp**: 4 mA is **4000**, 20 mA is **20000**. That is the "engineering units" format of Allen-Bradley's Compact I/O analog inputs (1769-IF4). Other modules give 0 to 32767, or 0 to 27648 (Siemens). Always read the module's manual: the program has to know which numbers mean the bottom and the top.
 
-So, in PLC+, with a 0–10 bar transmitter:
+So, in PLC+, with a 0–10 bar transmitter (a real module differs at the bottom: see the note under the table):
 
 | Pressure | Current | Raw count |
 |---|---|---|
@@ -38,13 +38,15 @@ So, in PLC+, with a 0–10 bar transmitter:
 | 10 bar | 20 mA | 20000 |
 | wire broken | 0 mA | 0 |
 
+**On a real module** a broken wire does not read exactly 0. A 1769-IF4 in engineering units reads down to its under-range limit (3200, 3.2 mA) and sets an under-range or open-circuit status bit; other modules read their lowest count. The rule is the same: well below 4000 means the loop is broken. The lab's Laboratory tab lets you see what yours does.
+
 [[see-example: 1]]
 
 ## Working with raw counts
 
 The program has only the raw count. To light a lamp above 5 bar, compare the count with **12000**, not with 5: that is the most common slip with analog signals. To spot a broken wire, compare with **3600** (3.6 mA). The next item turns counts into bar, percent or °C, which makes programs much easier to read.
 
-The **resolution** is how small a change the module can see. A module with 16000 counts across its range sees a change of 1/16000 of the range: for a 0–10 bar transmitter, less than a thousandth of a bar.
+The **resolution** is how small a change the module can actually measure, and it comes from its converter, not from the numbers it reports. A 1769-IF4 reports one count per microamp, but its converter has 14 bits over 0–21 mA: about 1.3 µA a step, still less than a thousandth of a 0–10 bar range.
 
 ## How to do it
 

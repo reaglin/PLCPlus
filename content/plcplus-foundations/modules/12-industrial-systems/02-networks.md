@@ -46,7 +46,7 @@ What should a machine do when a cable is cut? The data from a lost device does n
 
 Watch for a **change**, not a value: a lost link can leave the bit stuck TRUE or stuck FALSE. In ladder, a rising-edge and a falling-edge contact side by side see every change; a TON that each change restarts times out only when the changes stop.
 
-Real controllers also report a lost connection themselves (on Allen-Bradley, a module's connection fault, which a program can read with GSV), and each output module can be set to turn its outputs off or hold them when the connection is lost. A heartbeat is still common between two PLCs, or a PLC and an HMI or a computer, where nothing else watches the link.
+Real controllers also report a lost connection themselves (on Allen-Bradley, each I/O module's input tag has a **ConnectionFaulted** bit, such as `Rack1:I.ConnectionFaulted`, and GSV reads more), and each output module can be set to turn its outputs off or hold them when the connection is lost. A heartbeat is still common between two PLCs, or a PLC and an HMI or a computer, where nothing else watches the link.
 
 [[see-example: 1]]
 

@@ -88,6 +88,14 @@ internal static class StLexer
                 tokens.Add(Number(text, ref i, line));
                 continue;
             }
+            if (string.CompareOrdinal(text, i, "==", 0, 2) == 0)
+                throw new StSyntaxException("In Structured Text 'equal' is a single = (and := gives a value). Write A = B, not A == B.", line);
+            if (string.CompareOrdinal(text, i, "!=", 0, 2) == 0)
+                throw new StSyntaxException("In Structured Text 'not equal' is <>. Write A <> B, not A != B.", line);
+            if (string.CompareOrdinal(text, i, "&&", 0, 2) == 0 || string.CompareOrdinal(text, i, "||", 0, 2) == 0)
+                throw new StSyntaxException("In Structured Text conditions are joined with the words AND and OR, not && or ||.", line);
+            if (ch == '!')
+                throw new StSyntaxException("In Structured Text 'not' is the word NOT: write NOT Stop, not !Stop.", line);
             var symbol = Symbols.FirstOrDefault(s => string.CompareOrdinal(text, i, s, 0, s.Length) == 0);
             if (symbol is null)
                 throw new StSyntaxException($"'{ch}' is not part of Structured Text. Check for a typing slip.", line);
@@ -354,6 +362,8 @@ internal sealed class StParser
                     Expect("THEN", "THEN after the ELSIF condition");
                     branches.Add((c, Statements(["ELSIF", "ELSE", "END_IF"])));
                 }
+                else if (At("ELSE") && _t[_p + 1].Is("IF"))
+                    throw new StSyntaxException("ELSIF is one word in Structured Text. ELSE IF would start a new IF inside the ELSE, which needs its own END_IF.", Peek.Line);
                 else if (Accept("ELSE")) otherwise = Statements(["END_IF"]);
                 else break;
             }
@@ -481,7 +491,7 @@ internal sealed class StParser
     private void End(int line, string what)
     {
         if (Accept(";")) return;
-        throw new StSyntaxException($"{what} on line {line} needs a semicolon (;) at its end.", Peek.Kind == Tk.End ? line : _t[_p - 1].Line);
+        throw new StSyntaxException($"{char.ToUpperInvariant(what[0])}{what[1..]} on line {line} needs a semicolon (;) at its end.", Peek.Kind == Tk.End ? line : _t[_p - 1].Line);
     }
 
     private StVar Variable(string first, int line)
@@ -555,24 +565,25 @@ internal sealed class StParser
 
     private StExpr Product()
     {
-        var e = Power();
-        while (At("*") || At("/") || At("MOD")) { var op = Next(); e = new StBinary(op.Text.ToUpperInvariant(), e, Power(), op.Line); }
-        return e;
-    }
-
-    private StExpr Power()
-    {
         var e = Unary();
-        while (At("**")) { var l = Next().Line; e = new StBinary("**", e, Unary(), l); }
+        while (At("*") || At("/") || At("MOD")) { var op = Next(); e = new StBinary(op.Text.ToUpperInvariant(), e, Unary(), op.Line); }
         return e;
     }
 
+    // IEC 61131-3: ** binds tighter than a minus sign or NOT, so -2**2 is -(2**2).
     private StExpr Unary()
     {
         if (At("-")) { var l = Next().Line; return new StUnary("-", Unary(), l); }
         if (At("+")) { Next(); return Unary(); }
         if (At("NOT")) { var l = Next().Line; return new StUnary("NOT", Unary(), l); }
-        return Primary();
+        return Power();
+    }
+
+    private StExpr Power()
+    {
+        var e = Primary();
+        while (At("**")) { var l = Next().Line; e = new StBinary("**", e, Unary(), l); }
+        return e;
     }
 
     private StExpr Primary()

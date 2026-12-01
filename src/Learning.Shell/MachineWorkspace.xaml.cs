@@ -231,6 +231,8 @@ public partial class MachineWorkspace : UserControl
             _runtime = null; // the program has problems: the PLC stays stopped until they are fixed
         }
         SceneTitle.Text = _scene.Title;
+        // A wide machine (a trend beside the process) gets a wider panel, up to 665: the program panel beside it scrolls.
+        MachinePanel.Width = Math.Clamp(_scene.Width + 25, 545, 665);
         _sceneView.Show(_scene);
         WiringList.ItemsSource = _scene.IoList.Select(p => $"{p.Tag} ({(p.Kind == IoKind.Input ? "input" : "output")}): {p.Meaning}").ToList();
         ShowLadder(project);
@@ -261,7 +263,9 @@ public partial class MachineWorkspace : UserControl
         if (_runtime is null)
         {
             _sceneView.Update();
-            ClockText.Text = "The PLC is stopped: the program has problems (listed under the rungs). Fix them and it starts again.";
+            ClockText.Text = _stEditing
+                ? "The PLC is stopped: the program has problems (listed under Problems, with their line). Fix them and it starts again."
+                : "The PLC is stopped: the program has problems (listed under the rungs). Fix them and it starts again.";
             return;
         }
         _ladder.Update(_runtime);

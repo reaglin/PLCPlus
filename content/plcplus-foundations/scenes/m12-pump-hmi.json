@@ -69,7 +69,7 @@
         },
         {
           "value": 3,
-          "text": "FAILED TO START: press Reset fault",
+          "text": "FAILED: no running feedback. Press Reset fault",
           "style": "alarm"
         }
       ]

@@ -141,14 +141,14 @@
           }
         },
         {
-          "comment": "Reset with the guard shut and no fault: ready.",
+          "comment": "Reset let go with the guard shut and no fault: ready (a manual reset acts on release).",
           "logic": {
             "kind": "series",
             "items": [
               {
                 "kind": "contact",
                 "tag": "ResetPB",
-                "contact": "normallyOpen"
+                "contact": "negativeEdge"
               },
               {
                 "kind": "contact",

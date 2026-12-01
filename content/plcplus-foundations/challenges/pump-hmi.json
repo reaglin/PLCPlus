@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "u12.pump-hmi",
   "title": "Pump status for the HMI",
-  "brief": "The HMI's Start and Stop buttons are TRUE while touched. Start runs the pump (a seal-in); Stop stops it. PumpStatus tells the HMI what to show: 0 Stopped; 1 Starting (told to run, no running feedback yet); 2 Running (feedback on); 3 Failed to start. Failed to start: no feedback within 3 s of the start. It stops the pump, and 3 stays until Reset fault is touched.",
+  "brief": "The HMI's Start and Stop buttons are TRUE while touched. Start runs the pump (a seal-in); Stop stops it. PumpStatus tells the HMI what to show: 0 Stopped; 1 Starting (told to run, no running feedback yet); 2 Running (feedback on); 3 Failed (no running feedback for 3 s while the pump is told to run: it did not start, or its feedback was lost). A failure stops the pump, and 3 stays until Reset fault is touched.",
   "scene": "m12-pump-hmi",
   "passThreshold": 1.0,
   "hints": [

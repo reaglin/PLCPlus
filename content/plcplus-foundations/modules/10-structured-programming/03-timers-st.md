@@ -50,6 +50,10 @@ Last := Press;
 
 [[see-example: 2]]
 
+## On Studio 5000
+
+Studio 5000's Structured Text calls timers differently. There is no `T1(IN := …, PT := T#5s)` and no `=>`: the on-delay timer is **TONR** (*timer on delay with reset*, which despite its name is not retentive; the retentive one is RTOR), and you set its members before the call: `T1.PRE := 5000; T1.TimerEnable := Start; TONR(T1); Lamp := T1.DN;`, with the preset in **milliseconds**. Counters are CTUD with `.CUEnable`. The rule this item teaches is the same: call it on every scan. Rockwell's Structured Text manual (1756-PM007) has the details.
+
 ## How to do it
 
 **First, the Example tab:** a hand dryer whose fan runs on for 3 s after the hands leave: a TOF called on every scan. Choose *A common mistake*: the timer is called only inside an IF, and the fan never stops. *The same in ladder* shows why ladder never has the problem.

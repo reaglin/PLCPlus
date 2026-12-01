@@ -65,7 +65,7 @@ internal sealed class Lim : InstructionBase
 
 /// <summary>
 /// PID: a feedback controller, in the dependent (ISA) form of the Allen-Bradley PID instruction:
-/// CV = KP × (E + (1/TI)∫E dt + TD × dE/dt), with E = SP − PV (reverse acting, the default: more output raises the PV, as a
+/// CV = KP × (E + (1/TI)∫E dt − TD × dPV/dt) (the derivative on the PV; + TD × dPV/dt when DIRECT), with E = SP − PV (reverse acting, the default: more output raises the PV, as a
 /// heater or a fill valve does) or E = PV − SP with DIRECT (more output lowers the PV, as a cooler or a drain does).
 /// The derivative acts on the PV, not the error, so a change of SP does not kick the output. CV stays between CVMIN and
 /// CVMAX (0 and 100 % unless set), and the integral stops growing while CV is held at a limit (anti-windup). With MAN the

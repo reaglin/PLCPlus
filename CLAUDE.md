@@ -73,6 +73,13 @@ about this page, Fold the modules, the Print tab, the courses each module's outc
 **the outcome map** (D9: Florida's ETS1542C, ETS2542C, ETS1542, ETS2544C; `tools/make_outcomes.py`, `docs/sources/guides/`; ETS1540's
 guide requested); softwareplus.ai/plcplus updated and deployed; 379 tests. **No Store package yet**: Ron builds it after he confirms.
 Modules 9, 10 and 12 stay **in development** and are written next (D3). ⚠️ Ron: hand-test 19, the mapping (`docs/REVIEW-LIST.md`).
+**Modules 9, 10 and 12 written 2026-12-01** (plan RR.9–RR.14), so all twelve are: **9** analog and process control (transmitters, SCP,
+deadband alarms, on/off, PID and tuning with trends), **10** Structured Text and function blocks (a **Structured Text engine** in
+`src/Plc.Engine/StructuredText/` with FUNCTION_BLOCKs of the learner's own, and a text editor on the Exercise tab), **12** industrial systems
+(HMI messages, a heartbeat watchdog, emergency stops and a two-channel guard, VFDs, dialects); SCP, LIM and PID instructions; new machine
+parts in `src/Plc.Scenes/AnalogComponents.cs`; 27 machines from `tools/make-advanced-modules.py` (its source: edit it and run it again); a new
+outcome plc.m12.o4; **ETS1540** mapped as a fifth course; UX and PLC-accuracy reviews fixed; Learning Core 1.40.1; 563 tests.
+⚠️ Ron: hand-test 20.
 
 **The goal now (Ron, 2026-11-05, D24): the instructors' release.** PLC+ 1.0 on the Microsoft Store, hidden (direct link only), for
 the PLC instructors who give feedback; modules 1–8 and 11 written; a testing guide at softwareplus.ai/plcplus/testing/. Plan phases
@@ -114,6 +121,7 @@ tests/Plc.Editors.Tests/       the editor, including building a program and pass
 tests/Learning.Shell.Tests/     the window itself on a WPF thread (WindowRoomTests: the window's room; ReadinessTests: W.8–W.14 and the Tools).
                          Memory is shared with other sessions: run it a class at a time (--filter FullyQualifiedName~ReadinessTests)
 tools/make_outcomes.py   docs/OUTCOMES.md and content/plcplus-foundations/outcome-map.json (W.13), from the content and the guides' mapping
+tools/make-advanced-modules.py  modules 9, 10 and 12's scenes, challenges, programs, Example programs and questions (the source: edit and rerun)
 tools/capture-window.ps1 photographs the window (PrintWindow) and presses buttons by UI Automation
 packaging/               AppxManifest.xml, pack.ps1, make-msixupload.ps1, run-wack.ps1, make-store-assets.ps1 (from Author+)
 store/                   images/ (listing art, drawn by make-store-assets.ps1), screenshots/ (seven, 1424 × 836)

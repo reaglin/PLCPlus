@@ -84,11 +84,11 @@ GUIDES = [
         ('Program and apply data manipulation instructions such as move, compare, and arithmetic operations.',
          'Move, compare and math', ['plc.m7.o1', 'plc.m7.o3', 'plc.m7.o4']),
         ('Configure and interpret analog input and output modules using standard 4–20 mA and 0–10 VDC signal ranges.',
-         'Analog I/O', ['plc.m9.o1']),
+         'Analog I/O (partly: 4–20 mA inputs; 0–10 V and analog outputs in the lab)', ['plc.m9.o1']),
         ('Demonstrate basic programming using alternative IEC 61131-3 languages such as ST or FBD.',
          'Structured Text or FBD', ['plc.m10.o1', 'plc.m10.o2']),
-        ('Interface a PLC with an HMI for basic operator display and control.', 'An HMI', ['plc.m12.o1']),
-        ('Configure basic industrial communication networks such as DeviceNet, EtherNet/IP, or Modbus.', 'Industrial networks', ['plc.m12.o1']),
+        ('Interface a PLC with an HMI for basic operator display and control.', 'An HMI (partly: the PLC side)', ['plc.m12.o1']),
+        ('Configure basic industrial communication networks such as DeviceNet, EtherNet/IP, or Modbus.', 'Industrial networks (partly: described, configured in the lab)', ['plc.m12.o1']),
         ('Apply PLC programming techniques to control Variable Frequency Drives (VFDs) for motor speed regulation.', 'VFDs', ['plc.m12.o3']),
     ]),
     ('ETS1542', 'Introduction to Programmable Logic Controllers', 'lecture, 3 credits, 45 contact hours; offered at 5 colleges', [
@@ -103,7 +103,7 @@ GUIDES = [
         ('Control a motor with a PLC (start/stop, forward/reverse) and sequence a series of events.',
          'Motor control and sequencing', ['plc.m5.o2', 'plc.m5.o3', 'plc.m8.o1']),
         ('Organise a PLC project: tags or addresses, program files and documentation.', 'Tags, addresses and documentation', ['plc.m4.o5', 'plc.m7.o2']),
-        ('Set up Ethernet communication between a PLC, a programming computer and an HMI.', 'Ethernet to an HMI', ['plc.m12.o1']),
+        ('Set up Ethernet communication between a PLC, a programming computer and an HMI.', 'Ethernet to an HMI (partly: described, set up in the lab)', ['plc.m12.o1']),
         ('Troubleshoot a PLC system using status indicators, online monitoring and a meter, and work safely around energised equipment.',
          'Troubleshooting and working safely', ['plc.m1.o4', 'plc.m11.o1', 'plc.m11.o2']),
     ], [
@@ -145,10 +145,10 @@ GUIDES = [
         ('Design and implement advanced ladder logic programs incorporating data manipulation, math, and comparison instructions.',
          'Data, math and compare in ladder', ['plc.m7.o1', 'plc.m7.o2', 'plc.m7.o3', 'plc.m7.o4']),
         ('Program and configure function block diagrams (FBD) and sequential function charts (SFC) in compliance with IEC 61131-3.',
-         'FBD and SFC', ['plc.m8.o2', 'plc.m10.o2']),
+         'FBD and SFC (partly: SFC read, function blocks in ST; no FBD editor)', ['plc.m8.o2', 'plc.m10.o2']),
         ('Configure and troubleshoot analog and discrete I/O modules, including scaling and signal conditioning.',
          'Analog and discrete I/O, scaling', ['plc.m4.o2', 'plc.m9.o1']),
-        ('Design and configure HMI screens, including operator displays, alarm management, and data visualization.', 'HMI screens', ['plc.m12.o1']),
+        ('Design and configure HMI screens, including operator displays, alarm management, and data visualization.', 'HMI screens (partly: status and alarm logic; screens built in the lab)', ['plc.m9.o1', 'plc.m12.o1']),
         ('Integrate PLC systems with SCADA platforms for real-time data monitoring, historical logging, and supervisory control.', 'SCADA', []),
         ('Apply industrial communication protocols (e.g., EtherNet/IP, Modbus TCP, DeviceNet) to network PLCs, HMIs, and distributed I/O devices.',
          'Industrial protocols', ['plc.m12.o1']),
@@ -179,7 +179,7 @@ GUIDES = [
         ('Use vision (video feed) and infrared sensing to identify and track product (North Florida).', 'Vision and infrared sensing', []),
         ('Relate automation to supply-chain and logistics operations (North Florida).', 'Supply chain and logistics', []),
         ('Simulate a PLC or robot program before running it on equipment.', 'Simulation before running', ['plc.m11.o1']),
-        ('Build or modify a human-machine interface (HMI) screen.', 'An HMI screen', ['plc.m12.o1']),
+        ('Build or modify a human-machine interface (HMI) screen.', 'An HMI screen (partly: the PLC side)', ['plc.m12.o1']),
         ('Teach and run a robot program on an industrial robot (prepares for Fanuc training at CF).', 'Teaching a robot', []),
         ('Troubleshoot a faulted automated system.', 'Troubleshooting', ['plc.m11.o1', 'plc.m11.o2', 'plc.m11.o3']),
     ]),
@@ -276,6 +276,11 @@ lines += ['## What the book leaves to the course', '',
           'where the instructor\'s lab exercises go (plan 13.5).',
           '- **Motion control** (servo axes; ETS2544C optional 2), **SCADA** (ETS2544C 5), **IIoT** and **OT cybersecurity** (ETS2544C '
           'optional 3 and 5): not in the book. Drives (VFDs) are in module 12; servo motion is not.',
+          '- **Partly met** (marked *partly* in the tables): the **Function Block Diagram** language (the book reads SFC and writes '
+          'function blocks in Structured Text; ETS2544C 2); **building HMI screens** (the book writes the status and alarm logic a screen '
+          'shows; ETS2544C 4, ETS1540 optional 4); **configuring networks** hands-on (described, with IP addresses, Modbus registers and a '
+          'heartbeat; ETS1542C optional 5, ETS1542 7); **0–10 V signals and analog outputs** (the book scales 4–20 mA inputs; ETS1542C '
+          'optional 2). The lab does the rest.',
           '- **Robots** (ETS1540 required 4, optional 5): the types and parts of industrial robots, robotic cells, teaching a robot; '
           'and **vision and infrared identification** and **supply chain** (ETS1540 optional 1 and 2). PLC+ has no robot; the PLC side '
           'of a cell (sequences, interlocks, safety) is in modules 8 and 12.',

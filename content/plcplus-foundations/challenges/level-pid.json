@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "u9.level-pid",
   "title": "Hold a level with a PID loop",
-  "brief": "Hold the tank's level at the set point. Scale LevelRaw to Level (0-100 %, a REAL). Add a PID box with the instance LevelLoop: PV Level, SP LevelSP, and its CV into FillValve. More valve raises the level, so leave DIRECT out. Choose KP and TI so the level is within 2 % of the set point by 30 s and stays there, with the outlet open or shut.",
+  "brief": "Hold the tank's level at the set point. Scale LevelRaw to Level (0-100 %, a REAL: typed as a new name into SCP's OUT, PLC+ declares it as a REAL). Add a PID box (PLC+ names its instance Loop1; any name works): PV Level, SP LevelSP, and its CV into FillValve. More valve raises the level, so leave DIRECT out. Choose KP and TI so the level is within 2 percentage points of the set point (48 to 52 % for 50 %) by 30 s and stays there, with the outlet open or shut.",
   "scene": "m9-level-pid",
   "constraints": {
     "requiredInstructions": [

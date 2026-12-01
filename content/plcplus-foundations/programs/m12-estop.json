@@ -42,14 +42,14 @@
       "name": "Main",
       "rungs": [
         {
-          "comment": "Reset with the E-stop released: ready.",
+          "comment": "Reset let go (a falling edge), with the E-stop released: ready. A held or stuck Reset never restarts it.",
           "logic": {
             "kind": "series",
             "items": [
               {
                 "kind": "contact",
                 "tag": "ResetPB",
-                "contact": "normallyOpen"
+                "contact": "negativeEdge"
               },
               {
                 "kind": "contact",

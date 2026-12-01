@@ -36,13 +36,17 @@ END_WHILE;
 
 ## A loop runs inside one scan
 
-This is the big difference from a computer program. **The whole loop runs in one scan**, and nothing else happens meanwhile: no inputs are read, no outputs written. So:
+This is the big difference from a computer program. **The whole loop runs in one scan**, and the rest of the program waits: no other rung or line runs and no other output changes until the loop ends. So:
 
-- **Never wait for an input in a loop.** `WHILE NOT Eye DO END_WHILE;` never ends, because Eye is read only at the start of the next scan, which never comes. To wait, let the scans go by: use a step (module 8) or a timer.
-- **Keep loops short.** Every PLC has a **watchdog**: if a scan takes too long, it stops with a fault. In PLC+ a loop that goes round more than 100,000 times in one scan trips it; on an Allen-Bradley controller the task's watchdog time does the same (often 500 ms).
+- **Never wait for an input in a loop.** In PLC+, as in PLCs that copy their inputs in once a scan (an SLC 500, Siemens' process image), `WHILE NOT Eye DO END_WHILE;` never ends: Eye is read again only at the start of the next scan, which never comes. On ControlLogix and CompactLogix inputs update on their own, so Eye might change, but the task is stuck in the loop meanwhile and the watchdog is waiting. To wait, let the scans go by: use a step (module 8) or a timer.
+- **Keep loops short.** Every PLC has a **watchdog**: if a scan takes too long, it stops with a fault. In PLC+ loops that go round more than 100,000 times in all in one scan trip it; on an Allen-Bradley controller the task's watchdog time does the same (often 500 ms).
 - **Check the index.** Cells has elements 1 to 4: `FOR i := 0 TO 4` reaches Cells[0], which does not exist, and the PLC stops with an index fault, as a real one does.
 
 [[see-example: 1]]
+
+## On Studio 5000
+
+Logix arrays always start at 0: `ARRAY[1..4]` cannot be declared there; declare four elements and use 0 to 3, or five and leave 0 unused. FOR, WHILE, REPEAT and EXIT are the same.
 
 ## How to do it
 

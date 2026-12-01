@@ -264,8 +264,10 @@ internal sealed partial class LadderView
             rect.Stroke = powerOut(rt) ? _on : _off;
             rect.StrokeThickness = powerOut(rt) ? 4 : 2;
             var fb = box.Instance is null ? null : rt.InstanceOf(box.Instance);
-            live.Text = fb is null ? "" : string.Join("  ", fb.Members.Where(m => m.Key is "Q" or "ET" or "CV" or "E").Select(m => $"{m.Key}={m.Value}"));
+            live.Text = fb is null ? "" : string.Join("  ", fb.Members.Where(m => m.Key is "Q" or "ET" or "CV" or "E" or "P" or "I").Select(m => $"{m.Key}={m.Value}"));
         });
+        if (box.Instruction.Equals("PID", StringComparison.OrdinalIgnoreCase))
+            rect.ToolTip = "A PID loop. Live: E is the error (SP − PV), P the proportional part (KP × E), I the integral part (built up over time), CV the output (P + I + D, kept between its limits).";
         Hit(x, y, 2 * CellW, rows * CellH - 6, path, problems, null);
         return powerOut;
     }

@@ -3,7 +3,7 @@
   "id": "m9-level-pid",
   "title": "Tank on PID level control",
   "description": "A tank filled through a control valve (0-100 % open, up to 5 % of the tank a second) and emptied through an outlet the operator opens or shuts. A level transmitter, the set point on a thumbwheel, and a trend.",
-  "width": 700,
+  "width": 640,
   "height": 360,
   "components": [
     {
@@ -57,7 +57,7 @@
       "tag": "LevelSP",
       "digits": 2,
       "value": 50,
-      "x": 420,
+      "x": 400,
       "y": 30
     },
     {
@@ -85,9 +85,9 @@
       "min": 0,
       "max": 100,
       "units": "%",
-      "width": 240,
+      "width": 230,
       "height": 120,
-      "x": 420,
+      "x": 400,
       "y": 110
     }
   ]

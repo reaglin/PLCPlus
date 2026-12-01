@@ -33,7 +33,7 @@ ISA-101, the standard for HMI design in process plants, recommends:
 
 - **Grey backgrounds and little colour.** Colour is kept for what is **abnormal**, so a red alarm stands out instead of being one red among many.
 - **Words and shapes as well as colour**, for operators who cannot tell red from green.
-- **Alarms that need action.** An alarm the operator cannot do anything about trains people to ignore alarms.
+And ISA-18.2, the alarm-management standard, adds: **alarms that need action.** An alarm the operator cannot do anything about trains people to ignore alarms.
 
 And from machine safety: **an HMI is not a safety device.** A Stop button on a touch screen is a convenience; the emergency stop is a hardwired red button (item 12.3). A network glitch can freeze a screen with a button held down: the PLC program must still behave safely.
 
@@ -41,7 +41,7 @@ And from machine safety: **an HMI is not a safety device.** A Stop button on a t
 
 **First, the Example tab:** an air compressor whose HMI shows Off, Loading or Unloaded. Start it and turn the pressure switch to Full. Choose *A common mistake*: the default is written last, so the screen always says Off.
 
-**Then the Exercise tab:** a pump started from an HMI. Send PumpStatus: 0 Stopped, 1 Starting (told to run, no running feedback yet), 2 Running (feedback on), 3 Failed to start (no feedback in 3 s), which stops the pump and stays until Reset fault. One test fails the pump's motor so you can see 3. Press **Check my program**.
+**Then the Exercise tab:** a pump started from an HMI. Send PumpStatus: 0 Stopped, 1 Starting (told to run, no running feedback yet), 2 Running (feedback on), 3 Failed (no running feedback for 3 s while told to run), which stops the pump and stays until Reset fault. One test fails the pump's motor so you can see 3. Press **Check my program**.
 
 [[example: A status number, the most important last]]
 

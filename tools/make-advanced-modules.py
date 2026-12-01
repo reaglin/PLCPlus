@@ -330,7 +330,7 @@ machine(
                          expect(8.0, "LevelLitres", 1200, "60 % of 2000 litres is 1200.")]),
                scenario("Draining to 5 %", 5.5, [press("drain", 0.5, 4.5)],
                         [expect(5.0, "LevelPct", 5, ""), expect(5.0, "LevelLitres", 100, "")], hidden=True)],
-              ["Declare Level as a REAL (type it into SCP's OUT and change its type to REAL in the tag list, or write it into a MUL's OUT as you go).",
+              ["Type a new name, Level, into SCP's OUT: PLC+ declares it as a REAL, so it keeps its decimals.",
                "SCP LevelRaw from 4000-20000 to 0.0-100.0, into Level.",
                "MOVE Level into LevelPct; MUL Level by 20.0 into LevelLitres (2000 litres / 100 %)."]),
     [("Works", "programs/m9-tank-level.json", ladder("Show a tank's level and volume (works)", TANK_LEVEL_TAGS + [tag("Level", "REAL", comment="the level in %")],
@@ -516,7 +516,7 @@ machine(
           [process("bath", "Water bath", "HeaterOut", 30, 40, gain=0.8, tau_ms=30000, dead_ms=3000, drop=15, load="Lid"),
            transmitter("tt", "Bath temperature", "TempRaw", 30, 200, 0, 100, "°C", source="@bath.pv"),
            wheel("sp", "Set point, °C", "TempSP", 300, 30, 2, 60),
-           trend("trend", "Trend", BATH_PENS, 300, 110, 0, 100, 120)], width=640, height=420),
+           trend("trend", "Trend", BATH_PENS, 300, 110, 0, 100, 120, "°C, and heater %")], width=640, height=420),
     challenge("u9.bath-pid", "A PI loop on a water bath",
               "Hold the bath at the set point with a PID loop: the temperature scaled to °C as the PV, the thumbwheel as the SP, and the "
               "loop's CV to the heater.",
@@ -546,12 +546,13 @@ machine(
            transmitter("lt", "Level transmitter", "LevelRaw", 170, 30, 0, 100, "%", source="@tank.level"),
            {"type": "controlValve", "id": "fv", "label": "Fill valve", "tag": "FillValve", "tank": "tank", "inlet": True, "maxRatePercentPerSecond": 5, "x": 170, "y": 150},
            handvalve("outlet", "Outlet", "tank", 170, 200, inlet=False, rate=2, open_=True),
-           wheel("sp", "Level set point, %", "LevelSP", 420, 30, 2, 50),
-           trend("trend", "Trend", LEVEL_PENS, 420, 110, 0, 100, 60, "%", 240, 120)], width=700, height=360),
+           wheel("sp", "Level set point, %", "LevelSP", 400, 30, 2, 50),
+           trend("trend", "Trend", LEVEL_PENS, 400, 110, 0, 100, 60, "%", 230, 120)], width=640, height=360),
     challenge("u9.level-pid", "Hold a level with a PID loop",
-              "Hold the tank's level at the set point. Scale LevelRaw to Level (0-100 %, a REAL). Add a PID box with the instance LevelLoop: "
-              "PV Level, SP LevelSP, and its CV into FillValve. More valve raises the level, so leave DIRECT out. Choose KP and TI so the "
-              "level is within 2 % of the set point by 30 s and stays there, with the outlet open or shut.",
+              "Hold the tank's level at the set point. Scale LevelRaw to Level (0-100 %, a REAL: typed as a new name into SCP's OUT, PLC+ declares "
+              "it as a REAL). Add a PID box (PLC+ names its instance Loop1; any name works): PV Level, SP LevelSP, and its CV into FillValve. "
+              "More valve raises the level, so leave DIRECT out. Choose KP and TI so the level is within 2 percentage points of the set point "
+              "(48 to 52 % for 50 %) by 30 s and stays there, with the outlet open or shut.",
               "m9-level-pid",
               [scenario("From 20 % to 50 %, the outlet open", 50.0, [],
                         [expect(50.0, "@tank.level", 50.0, "The level should end at the 50 % set point.", 2.0)],
@@ -609,9 +610,9 @@ machine(
      ("P only: an offset", "programs/m9-dryer-p-only.json", dryer("Dryer: P only", {"KP": "1.5"}),
       "No integral: the air settles near 59 °C, well short of 80. Raising KP shrinks the offset but brings oscillation."),
      ("Too much gain: it oscillates", "programs/m9-dryer-too-much-gain.json", dryer("Dryer: too much gain", {"KP": "8.0", "TI": "T#6s"}),
-      "KP 8: each correction is too big, so the air swings slowly above and below 80 °C and never settles."),
+      "KP 8, above this loop's ultimate gain: each correction is too big, so the air swings quickly (a few seconds a cycle) above and below 80 °C and the heater bangs between 0 and 100 %."),
      ("Integral too fast: it overshoots", "programs/m9-dryer-fast-integral.json", dryer("Dryer: integral too fast", {"KP": "1.5", "TI": "T#800ms"}),
-      "TI 0.8 s: the integral piles up heat far faster than the air can respond, so it overshoots, undershoots and keeps swinging.")])
+      "TI 0.8 s: the integral piles up heat far faster than the air can respond, so it overshoots far and swings in long, slow waves.")])
 
 # ---- 9.6 exercise: retune an oscillating oven --------------------------------------------------------------------------------
 OT_PENS = [("@oven.pv", "Temperature", "red"), ("@sp.value", "Set point", "black"), ("HeaterOut", "Heater %", "orange")]
@@ -1148,12 +1149,13 @@ machine(
           [pb("start", "Start (HMI)", "StartPB", 20, 20), pb("stop", "Stop (HMI)", "StopPB", 20, 110, "black"), pb("reset", "Reset fault (HMI)", "ResetPB", 20, 200, "amber"),
            motor("pump", "Pump", "PumpRun", 320, 20, running="PumpRunning", start_ms=1500),
            {"type": "hmiIndicator", "id": "status", "label": "Pump status", "tag": "PumpStatus", "x": 260, "y": 150, "width": 240,
-            "states": HMI_STATES([(0, "Stopped", "normal"), (1, "Starting…", "normal"), (2, "Running", "running"), (3, "FAILED TO START: press Reset fault", "alarm")])}],
+            "states": HMI_STATES([(0, "Stopped", "normal"), (1, "Starting…", "normal"), (2, "Running", "running"), (3, "FAILED: no running feedback. Press Reset fault", "alarm")])}],
           width=540, height=320),
     challenge("u12.pump-hmi", "Pump status for the HMI",
               "The HMI's Start and Stop buttons are TRUE while touched. Start runs the pump (a seal-in); Stop stops it. PumpStatus tells the "
-              "HMI what to show: 0 Stopped; 1 Starting (told to run, no running feedback yet); 2 Running (feedback on); 3 Failed to start. "
-              "Failed to start: no feedback within 3 s of the start. It stops the pump, and 3 stays until Reset fault is touched.",
+              "HMI what to show: 0 Stopped; 1 Starting (told to run, no running feedback yet); 2 Running (feedback on); 3 Failed (no running "
+              "feedback for 3 s while the pump is told to run: it did not start, or its feedback was lost). A failure stops the pump, and 3 stays "
+              "until Reset fault is touched.",
               "m12-pump-hmi",
               [scenario("Stopped, starting, running, stopped", 3.5, press("start", 0.2, 0.4) + press("stop", 2.8, 3.0),
                         [expect(0.1, "PumpStatus", 0, "Before Start: Stopped (0)."),
@@ -1241,16 +1243,18 @@ machine(
            pb("reset", "Reset", "ResetPB", 20, 110, "amber"), pb("start", "Start", "StartPB", 170, 20), pb("stop", "Stop", "StopPB", 170, 110, "red", nclosed=True),
            motor("fan", "Fan", "Fan", 360, 20), lamp("ready", "Ready", "Ready", 360, 150)], width=560, height=260),
     challenge("u12.estop-reset", "An emergency stop that needs a reset",
-              "Ready comes on when Reset is pressed with the E-stop released, and goes off the moment the E-stop is pressed. The fan runs "
-              "(Start/Stop seal-in) only while Ready. Releasing the E-stop does not make the machine ready: it needs Reset.",
+              "Ready comes on when Reset is let go with the E-stop released (a safety relay's manual reset acts on release, so a stuck button "
+              "cannot restart the machine), and goes off the moment the E-stop is pressed. The fan runs (Start/Stop seal-in) only while Ready. "
+              "Releasing the E-stop does not make the machine ready: it needs Reset.",
               "m12-estop",
               [scenario("Reset, run, E-stop, release", 2.5, press("reset", 0.1, 0.3) + press("start", 0.5, 0.7) + turn("estop", 1.0, True) + turn("estop", 1.5, False),
-                        [expect(0.4, "Ready", True, "Reset with the E-stop released: Ready."), expect(0.8, "Fan", True, "Start runs the fan."),
+                        [expect(0.2, "Ready", False, "Reset is still held: Ready comes on only when it is let go."),
+                         expect(0.4, "Ready", True, "Reset let go with the E-stop released: Ready."), expect(0.8, "Fan", True, "Start runs the fan."),
                          expect(1.2, "Fan", False, "E-stop pressed: the fan stops."), expect(1.2, "Ready", False, "And the machine is not ready."),
                          expect(2.0, "Ready", False, "Releasing the E-stop is not enough: it needs Reset.")])],
-              ["Set Ready with Reset AND EStop; reset it with NOT EStop."]),
+              ["Set Ready with a falling-edge contact of Reset (-|N|-) AND EStop; reset it with NOT EStop."]),
     [("Works", "programs/m12-estop.json", ladder("An emergency stop that needs a reset (works)", ESTOP_TAGS,
-        [rung("Reset with the E-stop released: ready.", no("ResetPB"), no("EStop"), setc("Ready")),
+        [rung("Reset let go (a falling edge), with the E-stop released: ready. A held or stuck Reset never restarts it.", falling("ResetPB"), no("EStop"), setc("Ready")),
          rung("E-stop pressed: not ready.", nc("EStop"), rstc("Ready")),
          rung("The fan, only while ready.", parallel(no("StartPB"), no("Fan")), no("StopPB"), no("Ready"), coil("Fan"))]),
       "Ready is a latch that only Reset sets: releasing the E-stop clears the cause, and a person decides it is safe to start again."),
@@ -1272,13 +1276,14 @@ machine(
            motor("saw", "Saw", "Saw", 400, 20), lamp("ready", "Ready", "Ready", 400, 140), lamp("fault", "Guard fault", "GuardFault", 400, 210, "red")],
           width=600, height=300),
     challenge("u12.guard-monitor", "Monitor a two-channel guard",
-              "Both channels, GuardA and GuardB, are TRUE while the guard is shut. Ready comes on when Reset is pressed with both channels TRUE "
-              "and no guard fault; it goes off the moment either channel goes FALSE. The saw runs (Start/Stop seal-in, Stop wired normally "
+              "Both channels, GuardA and GuardB, are TRUE while the guard is shut. Ready comes on when Reset is let go (a falling edge: a manual "
+              "reset acts on release) with both channels TRUE and no guard fault; it goes off the moment either channel goes FALSE. The saw runs (Start/Stop seal-in, Stop wired normally "
               "closed) only while Ready. If the two channels disagree for more than 0.5 s, Guard fault comes on and stays on; Reset clears it "
               "only while both channels are FALSE (the guard open and both contacts seen to open), so a stuck channel cannot be reset away.",
               "m12-saw-guard",
               [scenario("Reset, then the saw runs", 1.2, press("reset", 0.2, 0.4) + press("start", 0.6, 0.8),
-                        [expect(0.5, "Ready", True, "Reset with the guard shut: Ready."), expect(1.0, "Saw", True, "Start runs the saw.")]),
+                        [expect(0.3, "Ready", False, "While Reset is held, not yet: Ready comes on when it is let go."),
+                         expect(0.5, "Ready", True, "Reset let go with the guard shut: Ready."), expect(1.0, "Saw", True, "Start runs the saw.")]),
                scenario("Opening the guard stops the saw; it needs a reset", 4.2,
                         press("reset", 0.2, 0.4) + press("start", 0.6, 0.8) + turn("guard", 1.5, True) + turn("guard", 2.0, False) +
                         press("start", 2.6, 2.8) + press("reset", 3.2, 3.4) + press("start", 3.6, 3.8),
@@ -1298,19 +1303,19 @@ machine(
                         hint="Compare the two channels: if they differ for more than 0.5 s (a TON), set a Guard fault that only Reset with both channels FALSE clears."),
                scenario("Reset with the guard open", 1.5, turn("guard", 0.2, True) + press("reset", 0.5, 0.7),
                         [expect(1.0, "Ready", False, "")], hidden=True)],
-              ["Ready: Reset AND GuardA AND GuardB AND NOT GuardFault sets it; NOT GuardA OR NOT GuardB resets it (write the reset rung after the set rung).",
+              ["Ready: a falling edge of Reset (-|N|-) AND GuardA AND GuardB AND NOT GuardFault sets it; NOT GuardA OR NOT GuardB resets it (write the reset rung after the set rung).",
                "Disagreement: (GuardA AND NOT GuardB) OR (NOT GuardA AND GuardB) into a TON of 0.5 s that sets GuardFault.",
                "Reset AND NOT GuardA AND NOT GuardB resets GuardFault."]),
     [("Works", "programs/m12-saw-guard.json", ladder("Monitor a two-channel guard (works)", SAW_TAGS + [tag("Disagree", "TON")],
         [rung("The channels disagree for 0.5 s: a guard fault.", parallel(series(no("GuardA"), nc("GuardB")), series(nc("GuardA"), no("GuardB"))),
               box("TON", "Disagree", PT="T#500ms"), setc("GuardFault")),
          rung("Reset clears it only with both channels seen open.", no("ResetPB"), nc("GuardA"), nc("GuardB"), rstc("GuardFault")),
-         rung("Reset with the guard shut and no fault: ready.", no("ResetPB"), no("GuardA"), no("GuardB"), nc("GuardFault"), setc("Ready")),
+         rung("Reset let go with the guard shut and no fault: ready (a manual reset acts on release).", falling("ResetPB"), no("GuardA"), no("GuardB"), nc("GuardFault"), setc("Ready")),
          rung("Either channel open, or a fault: not ready.", parallel(nc("GuardA"), nc("GuardB"), no("GuardFault")), rstc("Ready")),
          rung("The saw, only while ready.", parallel(no("StartPB"), no("Saw")), no("StopPB"), no("Ready"), coil("Saw"))]),
       "Both channels must agree. Ready needs a Reset; a disagreement longer than 0.5 s latches a fault that only opening the guard (both channels) and Reset clear."),
      ("A common mistake", "programs/m12-saw-guard-mistake.json", ladder("Monitor a two-channel guard (a common mistake)", SAW_TAGS,
-        [rung("Reset with the guard shut: ready (channel A only).", no("ResetPB"), no("GuardA"), setc("Ready")),
+        [rung("Reset let go with the guard shut: ready (channel A only).", falling("ResetPB"), no("GuardA"), setc("Ready")),
          rung("Guard open: not ready.", nc("GuardA"), rstc("Ready")),
          rung("The saw, only while ready.", parallel(no("StartPB"), no("Saw")), no("StopPB"), no("Ready"), coil("Saw"))]),
       "Only channel A is watched: a shorted channel B is never noticed, so the second channel protects nothing.")])
@@ -1380,7 +1385,7 @@ machine(
                          expect(7.2, "@drive.running", True, "Start runs it again.")],
                         hint="The fault must break the seal-in (a normally closed DriveFault in the run rung), so the drive's Run goes off and a new Start is needed."),
                scenario("Stop", 2.0, press("start", 0.1, 0.3) + press("stop", 1.0, 1.2), [expect(1.4, "DriveRun", False, "")], hidden=True)],
-              ["The limits: LT SpeedSet 10 → MOVE 10.0; GT SpeedSet 60 → MOVE 60.0; LIM 10 ≤ SpeedSet ≤ 60 → MOVE SpeedSet.",
+              ["Three rungs, each a compare box then a MOVE box: LT SpeedSet 10, then MOVE 10.0 into DriveSpeed; GT SpeedSet 60, then MOVE 60.0; LIM 10 to 60 on SpeedSet, then MOVE SpeedSet.",
                "The run rung: (StartPB OR DriveRun) AND StopPB AND NOT DriveFault.",
                "Three plain rungs: DriveAtSpeed → AtSpeedLight, DriveFault → FaultLight, ResetPB → DriveReset."]),
     [("Works", "programs/m12-conveyor-vfd.json", ladder("A conveyor on a drive (works)", CV_TAGS,
@@ -1542,9 +1547,10 @@ LEARN["m12-heartbeat-try.json"] = ladder("Watching a heartbeat", [
 LEARN["m12-two-channel-try.json"] = ladder("Two channels that must agree", [
     tag("ChannelA", io="input", comment="normally closed: TRUE until opened", initial="TRUE"),
     tag("ChannelB", io="input", comment="normally closed: TRUE until opened", initial="TRUE"),
-    tag("Agree", io="output"), tag("Fault", io="output"), tag("Differ", "TON")], [
+    tag("Reset", io="input"), tag("Agree", io="output"), tag("Fault", io="output"), tag("Differ", "TON")], [
     rung("Both the same: they agree.", parallel(series(no("ChannelA"), no("ChannelB")), series(nc("ChannelA"), nc("ChannelB"))), coil("Agree")),
-    rung("Different for more than 0.5 s: a fault.", nc("Agree"), box("TON", "Differ", PT="T#500ms"), coil("Fault"))])
+    rung("Different for more than 0.5 s: a fault, latched.", nc("Agree"), box("TON", "Differ", PT="T#500ms"), setc("Fault")),
+    rung("Reset let go with both channels open: the fault clears.", falling("Reset"), nc("ChannelA"), nc("ChannelB"), rstc("Fault"))])
 LEARN["m12-speed-ref-try.json"] = ladder("A speed reference with limits", [
     tag("Asked", "INT", "input", "the speed asked for, Hz"), tag("SpeedRef", "REAL", "output", "what the drive is sent, Hz")], [
     rung("Below 10: 10.", box("LT", IN1="Asked", IN2="10"), box("MOVE", IN="10.0", OUT="SpeedRef")),
@@ -1666,9 +1672,9 @@ write("quizzes/m10-check.json", quiz("plc.m10.check.quiz", "Module 10 check: Str
            ["The PLC stops with an index fault: Cells[0] does not exist",
             "It adds up four cells and ignores 0", "It adds five cells", "Sum is always 0"], 0, "The array's elements are 1 to 4. Check the index range against the declaration."),
     choice("q7", O101, "Why must a PLC program never wait for an input inside a WHILE loop (`WHILE NOT Eye DO END_WHILE;`)?",
-           ["The loop runs inside one scan, and inputs are read only between scans: it never ends, and the watchdog stops the PLC",
+           ["While the loop runs, the rest of the program does not: no other rung or line runs and no other output changes, and a long wait trips the watchdog, which stops the PLC",
             "WHILE is not allowed in Structured Text", "It works, but slowly", "Eye would be read as FALSE"], 0,
-           "Inputs are copied in at the start of each scan. To wait, let scans go by: use a step or a timer."),
+           "A loop runs inside one scan. In PLC+ (as in PLCs that copy their inputs once a scan) Eye never even changes inside it; on ControlLogix inputs update on their own, but the task is still stuck. To wait, let scans go by: use a step or a timer."),
     choice("q8", O102, "Two pumps use one function block, `P1, P2 : PumpControl;`, and the block has a TON inside it. How many timers are there?",
            ["Two: each instance has its own", "One, shared by both pumps", "None until it is called", "Four"], 0,
            "Each instance keeps its own copy of the block's variables, timers included. That is what lets one block serve many machines."),
@@ -1681,7 +1687,7 @@ write("quizzes/m10-check.json", quiz("plc.m10.check.quiz", "Module 10 check: Str
            "A periodic task runs its programs at a fixed interval; the continuous task runs over and over as fast as it can."),
 ]))
 
-O121, O122, O123 = "plc.m12.o1", "plc.m12.o2", "plc.m12.o3"
+O121, O122, O123, O124 = "plc.m12.o1", "plc.m12.o2", "plc.m12.o3", "plc.m12.o4"
 write("quizzes/m12-check.json", quiz("plc.m12.check.quiz", "Module 12 check: industrial systems", [
     choice("q1", O121, "A program writes a status number for the HMI: MOVE 0, then MOVE 1 if Running, then MOVE 2 if Faulted, in that order. The machine is running **and** faulted. What does the HMI show?",
            ["2, the fault: the last rung to write the tag in a scan wins", "1", "0", "1 and 2 in turn"], 0,
@@ -1716,21 +1722,24 @@ write("quizzes/m12-check.json", quiz("plc.m12.check.quiz", "Module 12 check: ind
                  "The HMI is showing the wrong messages for the numbers",
                  "The Start button's wire is broken"],
      "correct": [0],
-     "explanation": "The motor turns (its words under the machine say running) but PumpRunning stays FALSE, so after 3 s the program decides the pump failed to start."},
+     "explanation": "The motor turns (its words under the machine say running) but PumpRunning stays FALSE, so after 3 s the program decides the pump has failed."},
+    choice("q11", O124, "An Allen-Bradley program has XIO Stop and OTE Motor. What are they in IEC 61131-3 (as in PLC+)?",
+           ["A normally closed contact -|/|- and a coil -( )-", "A normally open contact and a set coil", "A rising-edge contact and a reset coil", "A compare and a MOVE"], 0,
+           "XIO (examine if open) passes power while its tag is FALSE: a normally closed contact. OTE (output energize) is a plain coil."),
 ]))
 
 write("quizzes/m12-dialects.json", quiz("plc.m12.dialects.quiz", "Practice: vendor dialects", [
-    {"id": "q1", "kind": "match", "objective": O122, "prompt": "Match each IEC 61131-3 name with its Allen-Bradley (Studio 5000) one.",
+    {"id": "q1", "kind": "match", "objective": O124, "prompt": "Match each IEC 61131-3 name with its Allen-Bradley (Studio 5000) one.",
      "pairs": [{"left": "normally open contact -| |-", "right": "XIC"}, {"left": "normally closed contact -|/|-", "right": "XIO"},
-               {"left": "coil -( )-", "right": "OTE"}, {"left": "set coil -(S)-", "right": "OTL"}, {"left": "retentive timer TONR", "right": "RTO"}],
-     "explanation": "XIC: examine if closed (the tag is TRUE); XIO: examine if open (FALSE); OTE energize; OTL latch; RTO retentive timer on."},
-    numeric("q2", O122, "An Allen-Bradley TON should time **2.5 seconds**. What number goes in its Preset?", 2500, 0, "",
+               {"left": "coil -( )-", "right": "OTE"}, {"left": "set coil -(S)-", "right": "OTL"}, {"left": "retentive on-delay timer (ladder)", "right": "RTO"}],
+     "explanation": "XIC: examine if closed (the tag is TRUE); XIO: examine if open (FALSE); OTE energize; OTL latch; RTO retentive timer on (RTOR in Structured Text). Careful: in Studio 5000's Structured Text, TONR is the ordinary, non-retentive on-delay timer."},
+    numeric("q2", O124, "An Allen-Bradley TON should time **2.5 seconds**. What number goes in its Preset?", 2500, 0, "",
             "Logix timer presets are in milliseconds: 2.5 s is 2500."),
-    choice("q3", O122, "Which bit of an Allen-Bradley TON is TRUE once it has timed out, as an IEC TON's Q is?", [".DN", ".EN", ".TT", ".ACC"], 0,
+    choice("q3", O124, "Which bit of an Allen-Bradley TON is TRUE once it has timed out, as an IEC TON's Q is?", [".DN", ".EN", ".TT", ".ACC"], 0,
            ".DN is done; .EN is enabled (the rung is TRUE); .TT is timing; .ACC is the time so far."),
-    choice("q4", O122, "In an old SLC 500 program, what is **I:1/0**?", ["Input slot 1, bit 0", "Output slot 1, bit 0", "A memory bit", "A timer"], 0,
+    choice("q4", O124, "In an old SLC 500 program, what is **I:1/0**?", ["Input slot 1, bit 0", "Output slot 1, bit 0", "A memory bit", "A timer"], 0,
            "I: is the input image; 1 the slot; /0 the bit. O:2/3 would be output slot 2, bit 3."),
-    choice("q5", O122, "In a Siemens program, which is an output?", ["Q 0.0", "I 0.0", "M 0.0", "DB1"], 0,
+    choice("q5", O124, "In a Siemens program, which is an output?", ["Q 0.0", "I 0.0", "M 0.0", "DB1"], 0,
            "Siemens uses I for inputs, Q for outputs, M for memory, and data blocks (DB) for data."),
 ], practice=True))
 print("Wrote the module checks of modules 9, 10 and 12 and the dialects practice.")

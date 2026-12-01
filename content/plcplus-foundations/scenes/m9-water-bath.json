@@ -67,7 +67,7 @@
       "spanSeconds": 120,
       "min": 0,
       "max": 100,
-      "units": "",
+      "units": "°C, and heater %",
       "width": 300,
       "height": 120,
       "x": 300,

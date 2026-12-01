@@ -16,7 +16,7 @@ title: Analog signals and raw counts
 | 25 % | 8 mA | 8000 |
 | 50 % | 12 mA | 12000 |
 | 100 % | 20 mA | 20000 |
-| broken wire | 0 mA | 0 |
+| broken wire | 0 mA | 0 in PLC+ (a real 1769-IF4 reads its under-range limit, 3200, and sets a status bit) |
 
 **raw = 4000 + 16000 × fraction of the range.** Compare raw counts with raw counts: 5 bar on a 0–10 bar transmitter is 12000, not 5.
 

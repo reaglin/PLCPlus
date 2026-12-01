@@ -252,4 +252,21 @@ public class LadderEditorTests
         Assert.Contains(d, x => x.Rung == 1 && x.ElementPath == "1.1" && x.Message.Contains("no tag", StringComparison.Ordinal));
         Assert.Contains(d, x => x.Rung == 1 && x.ElementPath == "1.2");
     }
+
+    [Fact]
+    public void A_PID_is_named_Loop1_and_a_new_tag_in_SCP_or_a_PIDs_output_is_a_REAL()
+    {
+        // Module 9 (UX review 2026-12-01): a PID's instance does not look like a timer, and scaled values keep their decimals.
+        var e = MotorBlank();
+        Assert.True(e.InsertBox("SCP").Done);
+        Assert.True(e.SetOperand("OUT", "Level").Done);
+        Assert.Equal("REAL", e.Project.Tags.Single(t => t.Name == "Level").Type);
+        Assert.True(e.InsertBox("PID").Done);
+        Assert.Contains(e.Project.Tags, t => t.Name == "Loop1" && t.Type == "PID");
+        Assert.True(e.SetOperand("CV", "Valve").Done);
+        Assert.Equal("REAL", e.Project.Tags.Single(t => t.Name == "Valve").Type);
+        Assert.True(e.InsertBox("ADD").Done);
+        Assert.True(e.SetOperand("OUT", "Total").Done);
+        Assert.Equal("INT", e.Project.Tags.Single(t => t.Name == "Total").Type);  // other boxes keep INT
+    }
 }

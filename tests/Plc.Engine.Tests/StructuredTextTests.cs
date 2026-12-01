@@ -26,11 +26,12 @@ public class StructuredTextTests
             d := 7.0 / 2;            // 3.5
             e := 17 MOD 5;           // 2
             f := 2 ** 3;             // 8.0
+            p := -2 ** 2;            // ** before the minus sign (IEC 61131-3): -4.0
             g := a > 10 AND NOT (b < 5) OR FALSE;
             h := -a + 16#10;         // -14 + 16 = 2
             """,
             K.Tag("a", "INT"), K.Tag("b", "INT"), K.Tag("c", "INT"), K.Tag("d", "REAL"), K.Tag("e", "INT"),
-            K.Tag("f", "REAL"), K.Tag("g"), K.Tag("h", "DINT")));
+            K.Tag("f", "REAL"), K.Tag("g"), K.Tag("h", "DINT"), K.Tag("p", "REAL")));
         rt.Scan();
         Assert.Equal(14, rt.L("a"));
         Assert.Equal(20, rt.L("b"));
@@ -40,6 +41,7 @@ public class StructuredTextTests
         Assert.Equal(8.0, rt.Read("f").AsReal);
         Assert.True(rt.B("g"));
         Assert.Equal(2, rt.L("h"));
+        Assert.Equal(-4.0, rt.Read("p").AsReal);
     }
 
     [Fact]
@@ -261,6 +263,9 @@ public class StructuredTextTests
     [InlineData("T1.Q := TRUE;", "line 1", "sets it itself")]
     [InlineData("x := TON(IN := Start);", "line 1", "not a function")]
     [InlineData("(* never closed", "line 1", "no *)")]
+    [InlineData("Motor := Start == Count;", "line 1", "single =")]
+    [InlineData("Motor := Start && Count;", "line 1", "AND and OR")]
+    [InlineData("IF Start THEN Motor := TRUE; ELSE IF Count > 1 THEN Motor := FALSE; END_IF;", "line 1", "ELSIF is one word")]
     public void MistakesAreReportedInWordsWithTheirLine(string text, string where, string says)
     {
         var errors = Errors(St(text, K.Tag("Start", io: IoDirection.Input), K.Tag("Motor", io: IoDirection.Output), K.Tag("Count", "INT"), K.Tag("T1", "TON")));

@@ -6,7 +6,7 @@ equipment: [the lab's Allen-Bradley PLC trainer, Start and Stop push buttons, a 
 
 *An example lab exercise, to show the shape. The real lab exercises come from the instructors (Ron, 2026-11-15).*
 
-**Before the lab:** finish 10.1 and 10.3 in PLC+.
+**Before the lab:** finish 10.1 and 10.3 in PLC+. Check that your lab's Studio 5000 edition includes Structured Text (the Mini and Lite editions do not).
 
 ## Safety first
 

@@ -152,7 +152,23 @@
       "correct": [
         0
       ],
-      "explanation": "The motor turns (its words under the machine say running) but PumpRunning stays FALSE, so after 3 s the program decides the pump failed to start."
+      "explanation": "The motor turns (its words under the machine say running) but PumpRunning stays FALSE, so after 3 s the program decides the pump has failed."
+    },
+    {
+      "id": "q11",
+      "kind": "choice",
+      "objective": "plc.m12.o4",
+      "prompt": "An Allen-Bradley program has XIO Stop and OTE Motor. What are they in IEC 61131-3 (as in PLC+)?",
+      "options": [
+        "A normally closed contact -|/|- and a coil -( )-",
+        "A normally open contact and a set coil",
+        "A rising-edge contact and a reset coil",
+        "A compare and a MOVE"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "XIO (examine if open) passes power while its tag is FALSE: a normally closed contact. OTE (output energize) is a plain coil."
     }
   ]
 }

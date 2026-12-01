@@ -17,10 +17,10 @@ An alarm only tells someone. **Control** acts: the program measures the process,
 |---|---|---|
 | **PV**, process variable | what is measured | the temperature |
 | **SP**, set point | where the PV should be | 150 °C |
-| **CV**, control variable (or output) | what the program changes | the heater's power |
+| **CV**, controller output | what the program changes | the heater's power |
 | **error** | the difference, SP − PV | 150 − 140 = 10 °C |
 
-The loop runs every scan: measure, compare, act, and the process responds, which the next measurement sees. A house thermostat is a feedback loop; so is a float valve in a toilet cistern.
+Names differ. **CV** is Allen-Bradley's name for the controller's output (and PLC+'s); textbooks and ISA call it the **controller output** or the **manipulated variable** (MV), and call the PV the **controlled variable**. The loop runs every scan: measure, compare, act, and the process responds, which the next measurement sees. A house thermostat is a feedback loop; so is a float valve in a toilet cistern.
 
 ## On/off control
 

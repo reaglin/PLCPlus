@@ -16,9 +16,9 @@ students can share one computer, each with a PIN-protected progress file they ca
 ## What this release shows, and what it does not
 
 **It shows:**
-- **the learning path:** twelve modules, from electrical foundations to industrial systems. Modules 1 to 8 and 11 (electrical
-  foundations to sequencing, and troubleshooting) are **first drafts** for you to judge; 9, 10 and 12 (analog and process
-  control, structured programming, industrial systems) show only their outcomes and topics;
+- **the learning path:** twelve modules, from electrical foundations to industrial systems, all **first drafts** for you to judge.
+  Modules 9, 10 and 12 (analog and process control; Structured Text and function blocks; HMI, networks, safety, drives and
+  dialects) are the newest (2026-12-01): please look at them closely;
 - **each module's first page:** what to finish first (recommended, never enforced), what the learner will be able to do, its
   topics and its items;
 - **each item in four tabs:** **Learn** (the lesson), **Example** (a simulated machine running a working program, and a
@@ -35,8 +35,8 @@ students can share one computer, each with a PIN-protected progress file they ca
 - several learners on one computer, each with a PIN-locked progress file, and **My progress** (outcomes, what to review, time);
 - **Hand in a report:** a signed PDF progress report at each module check, and **File ▸ Check a report** for the instructor.
 
-**It does not have yet:** modules 9, 10 and 12 (analog and PID, Structured Text, industrial systems), the Allen-Bradley
-instruction set as its own dialect (lessons give the Allen-Bradley names beside the IEC ones), and some editor features: renaming
+**It does not have yet:** the Allen-Bradley instruction set as its own dialect (module 10 says where Studio 5000's Structured
+Text differs), an SFC or FBD editor (lessons give the Allen-Bradley names beside the IEC ones), and some editor features: renaming
 a tag, starting values, and declaring DINT or arrays.
 
 ## Running it

@@ -137,10 +137,11 @@ internal sealed partial class SceneView
             return line;
         }).ToList();
         var legend = new TextBlock[tr.Pens.Count];
+        var step = Math.Max(110, tr.Width / Math.Max(1, tr.Pens.Count));
         for (var i = 0; i < tr.Pens.Count; i++)
         {
-            Place(new Line { X1 = 0, X2 = 22, Y1 = 8, Y2 = 8, Stroke = PenBrush(tr.Pens[i].Color), StrokeThickness = 2, StrokeDashArray = dashes[i % dashes.Length] }, tr.X + i * 110, top + tr.Height + 18);
-            legend[i] = Label("", tr.X + 26 + i * 110, top + tr.Height + 16, 84);
+            Place(new Line { X1 = 0, X2 = 22, Y1 = 8, Y2 = 8, Stroke = PenBrush(tr.Pens[i].Color), StrokeThickness = 2, StrokeDashArray = dashes[i % dashes.Length] }, tr.X + i * step, top + tr.Height + 18);
+            legend[i] = Label("", tr.X + 26 + i * step, top + tr.Height + 16, step - 30);
         }
         AutomationProperties.SetName(frame, $"{tr.Label}, a trend chart");
         _updates.Add(() =>
@@ -199,6 +200,23 @@ internal sealed partial class SceneView
             trip.Content = d.Overload ? "Clear the overload" : "Trip on overload";
             text.Text = d.StateText.Replace($"{d.Label}: ", "", StringComparison.Ordinal);
         });
+    }
+
+    /// <summary>Under a guard: a fault to try (channel B shorted), and the channels in words.</summary>
+    private void DrawGuardShort(GuardDoor gd)
+    {
+        var shorted = new CheckBox
+        {
+            Content = "Short channel B (a wiring fault)", FontSize = 12, IsChecked = gd.ChannelBShorted,
+            ToolTip = "Puts a wiring fault on channel B: it reads TRUE (closed) whatever the guard does, as a short in the cable would. Open the guard to see the two channels disagree. Untick it to mend the wire.",
+        };
+        AutomationProperties.SetName(shorted, $"{gd.Label} channel B shorted");
+        shorted.Checked += (_, _) => gd.ChannelBShorted = true;
+        shorted.Unchecked += (_, _) => gd.ChannelBShorted = false;
+        Place(shorted, gd.X, gd.Y + 50);
+        var text = Label("", gd.X, gd.Y + 72, 170);
+        text.FontSize = 11.5;
+        _updates.Add(() => text.Text = gd.StateText.Replace($"{gd.Label}: ", "", StringComparison.Ordinal));
     }
 
     /// <summary>An HMI message panel: grey as usual; lit text when running; red with a mark when it needs the operator.</summary>

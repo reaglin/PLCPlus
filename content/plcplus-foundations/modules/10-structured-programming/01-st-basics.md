@@ -47,6 +47,7 @@ So the seal-in of module 5 is one line: **`Motor := (Start OR Motor) AND Stop;`*
 | `<`, `>`, `<=`, `>=` | compare |
 | `=`, `<>` | equal, not equal |
 | `AND` (or `&`), then `XOR`, then `OR` | combine conditions |
+| `**` | to the power of: binds tighter than a minus sign, so `-2**2` is −4 |
 
 **AND comes before OR**, as multiplying comes before adding. `A OR B AND C` means `A OR (B AND C)`. When in doubt, use brackets: they cost nothing and the next person reads them easily. As in module 7, whole numbers drop the remainder: `7 / 2` is 3, and `7.0 / 2` is 3.5.
 
@@ -62,6 +63,10 @@ VAR
     Average : REAL := 0.0;
 END_VAR
 ```
+
+## On Studio 5000
+
+Studio 5000's Structured Text is IEC 61131-3 ST with Rockwell's differences. The statements and operators of this item are the same. But a routine has **no VAR block**: every tag, the routine's own included, is created in the controller's or program's **tag database**. And some editions (Mini, Lite) do not include Structured Text at all: check your lab's licence.
 
 ## How to do it
 

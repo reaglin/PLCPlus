@@ -77,7 +77,7 @@ internal sealed partial class SceneView
                 case Cylinder cy: DrawCylinder(cy); break;
                 case Transmitter tx: DrawTransmitter(tx); break;
                 case ControlValve cv: DrawControlValve(cv); break;
-                case HandValve hv: DrawToggle(hv, () => hv.Open ? $"Shut {hv.Label}" : $"Open {hv.Label}",
+                case HandValve hv: DrawToggle(hv, () => hv.Open ? $"Shut the {hv.Label.ToLowerInvariant()}" : $"Open the {hv.Label.ToLowerInvariant()}",
                     () => hv.Open ? $"Shuts {hv.Label}: no more flow through it" : $"Opens {hv.Label} by hand: liquid flows {(hv.Inlet ? "in" : "out")}, which the program must make up for", 170,
                     $"{hv.Label}, a hand valve; pressed means open"); DrawText(hv, hv.X, hv.Y + 50, 190); break;
                 case Plc.Scenes.Process pr: DrawProcess(pr); break;
@@ -89,7 +89,7 @@ internal sealed partial class SceneView
                     $"{hb.Label} network cable; pressed means unplugged"); DrawText(hb, hb.X, hb.Y + 50, 220); break;
                 case GuardDoor gd: DrawToggle(gd, () => gd.Open ? $"Shut the {gd.Label.ToLowerInvariant()}" : $"Open the {gd.Label.ToLowerInvariant()}",
                     () => gd.Open ? $"Shuts the {gd.Label.ToLowerInvariant()}: both channels of its switch close" : $"Opens the {gd.Label.ToLowerInvariant()}: both channels of its switch open", 170,
-                    $"{gd.Label}; pressed means open"); DrawText(gd, gd.X, gd.Y + 50, 190); break;
+                    $"{gd.Label}; pressed means open"); DrawGuardShort(gd); break;
             }
         }
         Update();

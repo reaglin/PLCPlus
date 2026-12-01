@@ -797,12 +797,12 @@
         {
           "title": "Too much gain: it oscillates",
           "file": "programs/m9-dryer-too-much-gain.json",
-          "note": "KP 8: each correction is too big, so the air swings slowly above and below 80 °C and never settles."
+          "note": "KP 8, above this loop's ultimate gain: each correction is too big, so the air swings quickly (a few seconds a cycle) above and below 80 °C and the heater bangs between 0 and 100 %."
         },
         {
           "title": "Integral too fast: it overshoots",
           "file": "programs/m9-dryer-fast-integral.json",
-          "note": "TI 0.8 s: the integral piles up heat far faster than the air can respond, so it overshoots, undershoots and keeps swinging."
+          "note": "TI 0.8 s: the integral piles up heat far faster than the air can respond, so it overshoots far and swings in long, slow waves."
         }
       ]
     },

@@ -38,7 +38,7 @@ A drive does not jump to a new speed: it **ramps**, at its acceleration and dece
 
 **Limits.** Most motors should not run very slowly for long: their own fan cools them less. Programs clamp the reference to the machine's range, such as 10 to 60 Hz.
 
-**Faults.** A drive trips on overload, over-voltage, over-temperature and more: its output stops at once (the motor coasts), it reports a **fault**, and it stays faulted until it is **reset** and the cause is gone. Make the fault **drop the run command**, so the machine does not leap back into life the moment someone resets the drive: the operator starts it again. Many drives can also be set to restart on their own after a fault: on a conveyor with people nearby, that is usually switched off.
+**Faults.** A drive trips on overload, over-voltage, over-temperature and more: its output stops at once (the motor coasts), it reports a **fault**, and it stays faulted until it is **reset** and the cause is gone. Make the fault **drop the run command**, so the machine does not leap back into life the moment someone resets the drive: the operator starts it again. Whether a drive starts again by itself after a reset while Run is still on depends on how it is set up: the PowerFlex 525's 2-wire mode (parameter t064) can be edge-triggered (Run must go off and on again, as the drive here behaves) or level-sensitive (it restarts). On a conveyor with people nearby, do not rely on the setting: drop Run in the program.
 
 **Not for safety.** Turning the drive's Run off is a normal stop, not an emergency stop. Drives have a **Safe Torque Off** (STO) input for safety functions, wired to the safety system.
 

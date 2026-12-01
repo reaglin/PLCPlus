@@ -357,7 +357,7 @@ public sealed class Vfd : SceneComponent, IOperatorInput
     };
 
     public override string StateText =>
-        Faulted ? $"{Label}: FAULTED (overload{(Overload ? "" : ", cleared: waiting for a fault reset")}), stopped"
+        Faulted ? (Overload ? $"{Label}: FAULTED (overload): clear the overload first, then send a fault reset" : $"{Label}: FAULTED (overload cleared): waiting for a fault reset")
         : _waitForRunOff ? $"{Label}: reset, waiting for Run to go off and on again"
         : $"{Label}: {Frequency.ToString("0.0", CultureInfo.InvariantCulture)} Hz, about {Rpm.ToString("0", CultureInfo.InvariantCulture)} rpm" +
           (AtSpeed ? " (at speed)" : Running ? (Frequency < Reference ? " (speeding up)" : " (slowing down)") : " (stopped)");
@@ -393,7 +393,7 @@ public sealed class HmiIndicator : SceneComponent
     }
 
     [JsonIgnore] public HmiState? Current => States.FirstOrDefault(s => s.Value == Code);
-    [JsonIgnore] public string Shown => Current?.Text ?? $"Unknown state {Code}";
+    [JsonIgnore] public string Shown => Current?.Text ?? $"No message for {Code} on this screen (the PLC sent a number the HMI does not know)";
     public override PlcValue? Probe(string property) => property == "value" ? PlcValue.FromDInt(Code) : null;
     public override string StateText => $"{Label} (HMI): {Shown}";
 }
@@ -440,6 +440,8 @@ public sealed class GuardDoor : SceneComponent, IOperatorInput
     public string ChannelATag { get; set; } = "";
     public string ChannelBTag { get; set; } = "";
     public bool Open { get; set; }
+    /// <summary>Channel B shorted by hand (a wiring fault to try): it reads TRUE whatever the guard does.</summary>
+    public bool ChannelBShorted { get; set; }
 
     [JsonIgnore] public bool Active => Open;
     [JsonIgnore] public bool Momentary => false;
@@ -452,8 +454,13 @@ public sealed class GuardDoor : SceneComponent, IOperatorInput
     ];
 
     public override PlcValue? ReadInput(string tag) =>
-        Is(tag, ChannelATag) || Is(tag, ChannelBTag) ? PlcValue.FromBool(!Open) : null;
+        Is(tag, ChannelATag) ? PlcValue.FromBool(!Open) : Is(tag, ChannelBTag) ? PlcValue.FromBool(ChannelBShorted || !Open) : null;
 
     public override PlcValue? Probe(string property) => property == "open" ? PlcValue.FromBool(Open) : null;
-    public override string StateText => $"{Label}: {(Open ? "OPEN" : "shut")}";
+
+    private string Channel(string tag) => (Owner?.ReadInput(tag) ?? ReadInput(tag))?.AsBool == true ? "closed (TRUE)" : "open (FALSE)";
+
+    public override string StateText =>
+        $"{Label}: {(Open ? "OPEN" : "shut")}; channel A {Channel(ChannelATag)}, channel B {Channel(ChannelBTag)}" +
+        (ChannelBShorted ? " (channel B shorted by hand)" : "");
 }

@@ -19,6 +19,11 @@
       "comment": "normally closed: TRUE until opened"
     },
     {
+      "name": "Reset",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
       "name": "Agree",
       "type": "BOOL",
       "io": "output"
@@ -86,7 +91,7 @@
           }
         },
         {
-          "comment": "Different for more than 0.5 s: a fault.",
+          "comment": "Different for more than 0.5 s: a fault, latched.",
           "logic": {
             "kind": "series",
             "items": [
@@ -106,7 +111,35 @@
               {
                 "kind": "coil",
                 "tag": "Fault",
-                "coil": "normal"
+                "coil": "set"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Reset let go with both channels open: the fault clears.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "Reset",
+                "contact": "negativeEdge"
+              },
+              {
+                "kind": "contact",
+                "tag": "ChannelA",
+                "contact": "normallyClosed"
+              },
+              {
+                "kind": "contact",
+                "tag": "ChannelB",
+                "contact": "normallyClosed"
+              },
+              {
+                "kind": "coil",
+                "tag": "Fault",
+                "coil": "reset"
               }
             ]
           }
