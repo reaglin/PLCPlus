@@ -33,6 +33,8 @@ public partial class MainWindow : Window
     public static readonly RoutedUICommand TextLarger = new("Larger text", nameof(TextLarger), typeof(MainWindow));
     public static readonly RoutedUICommand TextSmaller = new("Smaller text", nameof(TextSmaller), typeof(MainWindow));
     public static readonly RoutedUICommand TextNormal = new("Normal size", nameof(TextNormal), typeof(MainWindow));
+    /// <summary>F2, Hide menu and the Menu strip (W.8): PlusBook Learning hides to the left and comes back.</summary>
+    public static readonly RoutedUICommand ToggleMenu = new("Show or hide the menu", nameof(ToggleMenu), typeof(MainWindow));
 
     private const double TickSeconds = 20;
 
@@ -54,14 +56,19 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        // The shared packages' settings and the free Tools first: the Tools page and the start screen's buttons are drawn from them.
+        App.Configure();
         InitializeComponent();
         // Whenever help folds (by the learner, for a machine or for large text), the strip at the right edge opens it again (plan W.4).
-        System.ComponentModel.DependencyPropertyDescriptor.FromProperty(VisibilityProperty, typeof(UIElement)).AddValueChanged(HelpPanel, (_, _) =>
-            HelpStrip.Visibility = HelpPanel.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible);
-        // As much of the screen as is useful: the Exercise tab needs height for the rungs.
-        var area = SystemParameters.WorkArea;
-        Width = Math.Min(1560, area.Width - 16);
-        Height = Math.Min(1040, area.Height - 16);
+        // (the panel's own IsVisibleChanged, not a DependencyPropertyDescriptor, whose handler sits in a static table and kept every
+        // window ever opened in memory: Circuits+'s window tests ran out of memory, 2026-11-30)
+        void SyncHelpStrip() => HelpStrip.Visibility = HelpPanel.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+        HelpPanel.IsVisibleChanged += (_, _) => SyncHelpStrip();
+        Loaded += (_, _) => SyncHelpStrip();
+        // As much of the screen as is useful: the Exercise tab needs height for the rungs. W.14 (Ron, 2026-11-30: "All the screens
+        // should fit the 1280x720"): never more than the screen; the Learning Core's ScreenFit keeps the window inside its monitor.
+        global::Learning.Wpf.ScreenFit.FitFirstSize(this, 1560, 1040);
+        SizeChanged += (_, _) => FitToWidth();
         try
         {
             _package = ContentPackage.Load(PlcContent.DefaultFolder);
@@ -100,6 +107,7 @@ public partial class MainWindow : Window
         ReportsPanel.Session = () => _session;
         ReportsPanel.Save = () => { SaveProgress(); _vm.Refresh(); };
         ReportsPanel.Status = SetStatus;
+        PrintView.Status += (_, text) => SetStatus(text);
         ReportsPanel.Picture = evidence =>
         {
             try { return LadderPrinter.Png(Plc.Engine.ProjectJson.Deserialize(evidence.Program)); }
@@ -152,7 +160,7 @@ public partial class MainWindow : Window
             && i.Objectives.Contains(q.Objective, StringComparer.OrdinalIgnoreCase))?.ToString();
 
         // My notes (Learning Core plan 3.2): beside an item, and as a page in the path.
-        foreach (var panel in new[] { ItemNotes, AllNotesPanel })
+        foreach (var panel in new[] { ItemNotes, ItemAi, AllNotesPanel })
         {
             panel.Session = () => _session;
             panel.FindItem = _package.FindItem;
@@ -167,11 +175,13 @@ public partial class MainWindow : Window
                 _ => ExamplePages.Split(item.Learn).Learn,
             };
         }
-        // Ask the AI (Learning Core plan 3.8): optional, through the shared AI Manager.
-        ItemNotes.AiReady = () => PlcAi.Shared.IsReady;
-        ItemNotes.AiStatus = () => PlcAi.Shared.Status;
-        ItemNotes.AiSettings = AiSettingsDone;
-        ItemNotes.AskAi = (item, question, ct) => PlcAi.Shared.AskAsync(PlcAi.TutorInstructions("PLC+"), PlcAi.Prompt(item, item.Learn, question), ct);
+        // Feedback about this page (W.10, Ron 2026-11-25): the form with the module and item, from the My notes tab.
+        ItemNotes.SendFeedback = page => WebLinks.Open(this, WebLinks.FeedbackAbout(page), "The feedback form");
+        // Ask the AI (Learning Core plan 3.8): optional, through the shared AI Manager, on its own tab (W.9).
+        ItemAi.AiReady = () => PlcAi.Shared.IsReady;
+        ItemAi.AiStatus = () => PlcAi.Shared.Status;
+        ItemAi.AiSettings = AiSettingsDone;
+        ItemAi.AskAi = (item, question, ct) => PlcAi.Shared.AskAsync(PlcAi.TutorInstructions("PLC+"), PlcAi.Prompt(item, item.Learn, question), ct);
         foreach (var (view, tab) in NotedPages)
         {
             view.EnableNotes();
@@ -243,6 +253,7 @@ public partial class MainWindow : Window
             placed.AddRange(here);
         }
         ItemNotes.ShowItem(item, placed.GroupBy(p => p.Note.Id).ToDictionary(g => g.Key, g => g.First()));
+        ItemAi.ShowItem(item, new Dictionary<string, NoteLocation>());
         var count = book.For(item.Id).Count;
         NotesTab.Header = count == 0 ? "My no_tes" : $"My no_tes ({count})";
         System.Windows.Automation.AutomationProperties.SetName(NotesTab, count == 0 ? "My notes" : $"My notes, {count} on this item");
@@ -340,7 +351,7 @@ public partial class MainWindow : Window
         _module = null;
         _vm.CurrentItem = null;
         _vm.CurrentModule = null;
-        ItemPage.Visibility = ModulePage.Visibility = DashboardPage.Visibility = ReportsPage.Visibility = GlossaryPage.Visibility = Visibility.Collapsed;
+        ItemPage.Visibility = ModulePage.Visibility = DashboardPage.Visibility = ReportsPage.Visibility = GlossaryPage.Visibility = ToolsPage.Visibility = Visibility.Collapsed;
         NotesPage.Visibility = Visibility.Visible;
         _vm.Refresh();
         AllNotesPanel.ShowAll();
@@ -379,10 +390,13 @@ public partial class MainWindow : Window
     {
         _lastInput = DateTime.Now;
         var same = _vm.SignIn(file, DateTimeOffset.Now);
+        // The tools hidden by the idle lock come back for the same learner; for anyone else they are closed (Learning Core 3.23).
+        if (same) global::Learning.Wpf.ToolShelf.ShowAfterLock();
+        else global::Learning.Wpf.ToolShelf.DiscardHidden();
         ShowCourseLinks();
         ShowVoice();
         ShowPathInfo();
-        if (!same) ShowHelpAsLeft();
+        if (!same) { ShowHelpAsLeft(); ShowPathAsLeft(); }
         SignInScreen.Visibility = Visibility.Collapsed;
         AppContent.Visibility = Visibility.Visible;
         if (same && (_item is not null || _module is not null || DashboardPage.Visibility == Visibility.Visible))
@@ -405,21 +419,29 @@ public partial class MainWindow : Window
         Welcome();
     }
 
-    /// <summary>Saves, forgets the key, and shows the start screen: Switch learner, the idle lock, and closing.</summary>
-    private void Lock(string banner, bool switching = false)
+    /// <summary>
+    /// Saves, forgets the key, and shows the start screen: Switch learner, the idle lock, and closing. False when the free ladder
+    /// editor's "Close it?" was answered No, so the learner stays signed in.
+    /// </summary>
+    private bool Lock(string banner, bool switching = false)
     {
-        if (_session is null) return;
+        if (_session is null) return true;
+        // Switch learner: the tools close for the next person; the idle lock only hides them (nobody is there to answer).
+        if (switching) { if (!global::Learning.Wpf.ToolShelf.CloseForNextLearner()) return false; }
+        else global::Learning.Wpf.ToolShelf.HideForLock();
         StopReading();
         _popOut?.Close();   // nothing of the learner's stays on screen
         ExerciseWorkspace.CommitPendingEdit();
         QuizPanel.Remember();
         _selfTest?.Remember();
         KeepNoteDraft();
-        ItemNotes.Forget();      // before the lock: it keeps an unasked question for this learner
+        ItemNotes.Forget();
+        ItemAi.Forget();         // before the lock: it keeps an unasked question for this learner
         AllNotesPanel.Forget();
         var id = _vm.Lock(switching, DateTimeOffset.Now);
         AppContent.Visibility = Visibility.Hidden;
         SignInScreen.Show(banner, id);
+        return true;
     }
 
     private void Backup_Click(object sender, RoutedEventArgs e)
@@ -472,7 +494,8 @@ public partial class MainWindow : Window
     private void SwitchLearner_Click(object sender, RoutedEventArgs e)
     {
         if (_session is null || !OfferBackup("Before you go", leaving: true)) return;
-        Lock($"{_session.Data.Profile.DisplayName}'s progress is saved and locked. Next learner: choose your name in the list (not in the list? press New learner).", switching: true);
+        if (!Lock($"{_session.Data.Profile.DisplayName}'s progress is saved and locked. Next learner: choose your name in the list (not in the list? press New learner).", switching: true))
+            SetStatus("You are still signed in: the free ladder editor is open with a program not saved. Save it (Save the program as…) or close it, then Switch learner again.");
     }
 
     private void SignedIn_CanExecute(object sender, CanExecuteRoutedEventArgs e) => e.CanExecute = _session is not null;
@@ -566,6 +589,7 @@ public partial class MainWindow : Window
         else if (node.IsReports) ShowReports();
         else if (node.IsNotes) ShowNotesPage();
         else if (node.IsGlossary) ShowGlossaryPage(null);
+        else if (node.IsTools) ShowToolsPage();
         else if (node.IsPart)
         {
             // A part (none in PLC+ today; plan W.1) opens its first module, after the click, as PlusBook Tools does.
@@ -595,9 +619,10 @@ public partial class MainWindow : Window
         return RowOf(node.Parent)?.ItemContainerGenerator.ContainerFromItem(node) as TreeViewItem;
     }
 
-    /// <summary>Collapse Menu (plan W.1): PlusBook Tools and every module fold to one row each; the page on screen stays.</summary>
+    /// <summary>Fold the modules (W.11; was Collapse Menu, plan W.1): PlusBook Tools and every module fold to one row each; the page on screen stays.</summary>
     private void FoldParts_Click(object sender, RoutedEventArgs e)
     {
+        if (PathPanel.Visibility != Visibility.Visible) Menu_Executed(this, e);   // the menu must show to be folded
         _vm.FoldToParts();
         SetStatus("The path shows PlusBook Tools and the modules, one row each. Open one with the arrow beside it (or the → key), or choose a module to read its first page; each opens and folds on its own.");
     }
@@ -615,7 +640,7 @@ public partial class MainWindow : Window
         _module = null;
         _vm.CurrentItem = null;
         _vm.CurrentModule = null;
-        ItemPage.Visibility = ModulePage.Visibility = ReportsPage.Visibility = NotesPage.Visibility = GlossaryPage.Visibility = Visibility.Collapsed;
+        ItemPage.Visibility = ModulePage.Visibility = ReportsPage.Visibility = NotesPage.Visibility = GlossaryPage.Visibility = ToolsPage.Visibility = Visibility.Collapsed;
         DashboardPage.Visibility = Visibility.Visible;
         _vm.Refresh();
         DashboardTitle.Text = $"My progress · {_session?.Data.Profile.DisplayName}";
@@ -643,7 +668,7 @@ public partial class MainWindow : Window
         _module = null;
         _vm.CurrentItem = null;
         _vm.CurrentModule = null;
-        ItemPage.Visibility = ModulePage.Visibility = DashboardPage.Visibility = NotesPage.Visibility = GlossaryPage.Visibility = Visibility.Collapsed;
+        ItemPage.Visibility = ModulePage.Visibility = DashboardPage.Visibility = NotesPage.Visibility = GlossaryPage.Visibility = ToolsPage.Visibility = Visibility.Collapsed;
         ReportsPage.Visibility = Visibility.Visible;
         _vm.Refresh();
         ReportsPanel.Show(_reportPoint);
@@ -675,7 +700,7 @@ public partial class MainWindow : Window
         _vm.CurrentItem = null;
         _vm.CurrentModule = m;
         ShowScreenHelp();
-        ItemPage.Visibility = DashboardPage.Visibility = ReportsPage.Visibility = NotesPage.Visibility = GlossaryPage.Visibility = Visibility.Collapsed;
+        ItemPage.Visibility = DashboardPage.Visibility = ReportsPage.Visibility = NotesPage.Visibility = GlossaryPage.Visibility = ToolsPage.Visibility = Visibility.Collapsed;
         ModulePage.Visibility = Visibility.Visible;
 
         var p = _progress.Of(m);
@@ -736,6 +761,8 @@ public partial class MainWindow : Window
                 });
             md.AppendLine().AppendLine("*★ mastered: its items are complete and its questions were right. ↺ review suggested: the work is done, but an answer in the module check was wrong, or a passed exercise later failed; it says what to do. ◐ in progress. ○ not started.*");
         }
+        // W.13 (Ron, 2026-11-30; Learning Core 1.40.0): what these outcomes meet in Florida's PLC course guides (docs/OUTCOMES.md).
+        if (_package.OutcomeMarkdown(m) is { Length: > 0 } courses) md.AppendLine().AppendLine(courses);
         md.AppendLine().AppendLine("## Topics").AppendLine();
         md.AppendLine(string.Join(" · ", m.Topics)).AppendLine();
         if (m.Items.Count > 0)
@@ -777,11 +804,12 @@ public partial class MainWindow : Window
         _selfTest?.Remember();
         var keptNote = _item != item ? KeepNoteDraft() : null;
         var tabBefore = _item is not null && _item != item ? ItemTabs.SelectedItem : null;
+        if (_item?.Module != item.Module) PrintView.Invalidate();   // W.12: the Print tab is built once per module
         _item = item;
         _module = item.Module;
         _vm.CurrentItem = item;
         _vm.CurrentModule = item.Module;
-        ModulePage.Visibility = DashboardPage.Visibility = ReportsPage.Visibility = NotesPage.Visibility = GlossaryPage.Visibility = Visibility.Collapsed;
+        ModulePage.Visibility = DashboardPage.Visibility = ReportsPage.Visibility = NotesPage.Visibility = GlossaryPage.Visibility = ToolsPage.Visibility = Visibility.Collapsed;
         ItemPage.Visibility = Visibility.Visible;
         HandInButton.Visibility = item.Kind == ItemKind.Assess ? Visibility.Visible : Visibility.Collapsed;
 
@@ -889,8 +917,9 @@ public partial class MainWindow : Window
         RefreshNotes();
 
         ShowItemStatus();
-        // Moving on from the My notes tab stays on it (reading notes item by item); from anywhere else, the lesson first.
-        ItemTabs.SelectedItem = tabBefore == NotesTab ? NotesTab : LearnTab;
+        // Moving on from the My notes, Ask the AI or Print tab stays on it (reading notes item by item); from anywhere else, the lesson first.
+        ItemTabs.SelectedItem = tabBefore == NotesTab ? NotesTab : tabBefore == AiTab ? AiTab : tabBefore == PrintTab ? PrintTab : LearnTab;
+        if (ItemTabs.SelectedItem == PrintTab) ShowPrint();
         ShowScreenHelp();
         SetStatus((keptNote is null ? "" : keptNote + " ") + $"{item}: {LearnFooterText.Text}" + (missing.Count > 0
             ? $" (Recommended first: {string.Join(" and ", missing.Select(m => $"module {m.Number}"))}. You can work on this now; PLC+ notes that you started early.)"
@@ -1160,7 +1189,17 @@ public partial class MainWindow : Window
             HelpPanel.Visibility = Visibility.Collapsed;
             hid = " (Help is hidden to the right to make room for the machine; the light blue Help strip at the right edge, or F1, opens it.)";
         }
-        if (ItemTabs.SelectedItem == ExerciseTab && ExerciseWorkspace.Visibility == Visibility.Visible)
+        if (ItemTabs.SelectedItem == PrintTab && _item is not null)
+        {
+            ShowPrint();
+            SetStatus(PrintView.Printable
+                ? $"Module {_item.Module.Number} as it prints. To keep it, use Print this module… or Save as text…"
+                : $"There is nothing of module {_item.Module.Number} to print yet; the page says why.");
+        }
+        else if (ItemTabs.SelectedItem == AiTab && _item is not null)
+            SetStatus(PlcAi.Shared.IsReady ? $"Ask the AI about {_item.Number}: type your question and press Enter. You choose whether to keep the answer."
+                : "Ask the AI is optional and not set up: AI settings… on this tab adds a key. Everything else in PLC+ works without it.");
+        else if (ItemTabs.SelectedItem == ExerciseTab && ExerciseWorkspace.Visibility == Visibility.Visible)
             SetStatus((ExerciseWorkspace.OpeningMessage ?? "My program: click an element and type its tag in the Tag box, then use the tools above the rungs. Check my program tests it.") + hid);
         else if (ItemTabs.SelectedItem == ExerciseTab && QuizScroll.Visibility == Visibility.Visible)
             SetStatus("Answer the questions, then press Check my answers at the bottom." + hid);
@@ -1281,37 +1320,20 @@ public partial class MainWindow : Window
     /// </summary>
     private void SizePopOut(Window win)
     {
-        var parts = _session?.Data.Preferences.GetValueOrDefault(PopOutPreference)?.Split(',');
-        var inv = System.Globalization.CultureInfo.InvariantCulture;
-        var n = new double[4];
-        if (parts is not { Length: 5 } || !Enumerable.Range(0, 4).All(i => double.TryParse(parts[i + 1], System.Globalization.NumberStyles.Float, inv, out n[i])))
+        // W.14 (Learning Core 1.36): a size kept from a big screen comes back cut to the screen this window is on, and on it.
+        if (global::Learning.Wpf.SavedBounds.Parse(_session?.Data.Preferences.GetValueOrDefault(PopOutPreference)) is not { } saved)
         {
             win.WindowState = WindowState.Maximized;
             return;
         }
-        var (left, top, width, height) = (n[0], n[1], Math.Max(win.MinWidth, n[2]), Math.Max(win.MinHeight, n[3]));
-        win.Width = width;
-        win.Height = height;
-        var screen = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
-        if (screen.Contains(new Point(left + 40, top + 20)) && screen.Contains(new Point(left + Math.Min(width, 200), top + 20)))
-        {
-            win.WindowStartupLocation = WindowStartupLocation.Manual;
-            win.Left = left;
-            win.Top = top;
-        }
-        win.WindowState = parts[0] == "max" ? WindowState.Maximized : WindowState.Normal;
+        global::Learning.Wpf.ScreenFit.Restore(win, saved, global::Learning.Wpf.ScreenFit.WorkAreaOf(this));
     }
 
     /// <summary>Keeps the pop-out's size and place for the next one, in the learner's preferences (saved with their progress).</summary>
     private void RememberPopOut(Window win)
     {
-        if (_session is null) return;
-        var b = win.WindowState == WindowState.Normal ? new Rect(win.Left, win.Top, win.ActualWidth, win.ActualHeight) : win.RestoreBounds;
-        if (b.IsEmpty || b.Width < 100 || b.Height < 100) return;
-        var inv = System.Globalization.CultureInfo.InvariantCulture;
-        _session.Data.Preferences[PopOutPreference] = string.Join(",",
-            win.WindowState == WindowState.Maximized ? "max" : "normal",
-            b.Left.ToString("0", inv), b.Top.ToString("0", inv), b.Width.ToString("0", inv), b.Height.ToString("0", inv));
+        if (_session is null || global::Learning.Wpf.ScreenFit.Keep(win) is not { } kept) return;
+        _session.Data.Preferences[PopOutPreference] = kept.ToString();
         SaveProgress();
     }
 
@@ -1494,7 +1516,9 @@ public partial class MainWindow : Window
     /// <summary>The help panel's first part says what the screen showing now is for (checklist: local help).</summary>
     private void ShowScreenHelp()
     {
-        (HelpScreenTitle.Text, HelpScreenText.Text) = GlossaryPage.Visibility == Visibility.Visible
+        (HelpScreenTitle.Text, HelpScreenText.Text) = ToolsPage.Visibility == Visibility.Visible
+            ? ("This screen: Tools", "PLC+'s free Tools, each in a window of its own: the free ladder editor (any program on one of the book's machines, with no task and no tests), the number converter (decimal, binary, hexadecimal, BCD), the truth table and logic rung, Ohm's law and circuits, and Check a report (for instructors). Press a tool's button to open it; keep it beside a lesson if you like. Nothing you do in a tool counts toward your progress, and a tool saves only files you choose. The start screen's Course Tools open them without signing in.")
+            : GlossaryPage.Visibility == Visibility.Visible
             ? ("This screen: Glossary", "The book's key terms, A to Z: what each means, its other names, and the items that use it. Type in Find a term to look one up; press an item number under Used in to open that item. In a lesson, the item's key terms have a dotted underline the first time they are used on a page: point at it to read its meaning, click it to come here.")
             : NotesPage.Visibility == Visibility.Visible
             ? ("This screen: My notes", "Every note you have written on the lessons, newest first. Type words in Find in my notes to search your notes and the paragraphs they are on. Open goes to the note in its lesson; Edit changes it; Delete asks first. Only you see your notes: they are kept in your progress file, locked with your PIN and backed up with it, and never go in a report.")
@@ -1505,7 +1529,7 @@ public partial class MainWindow : Window
             : _item is null && _module?.Status == ModuleStatus.ComingLater
             ? ("This screen: a module in development", "A module still being written: what it will teach. It is in the path so you can see where it fits; its items come in a later version of PLC+. Go ▸ Continue where I left off takes you to your next item.")
             : _item is null
-            ? ("This screen: a module", "A module's first page: what to finish first, what you will be able to do, its topics and its items. Press the button under the title to start, or choose an item on the left.")
+            ? ("This screen: a module", "A module's first page: what to finish first, what you will be able to do and the courses those outcomes meet (Florida's PLC course guides, a column for each course; ETS1542 is the lecture, ETS1542C the same course with its lab), its topics and its items. Press the button under the title to start, or choose an item on the left.")
             : ItemTabs.SelectedItem == ExampleTab && ExamplePageShowing is not null
                 ? ("This screen: Example", "An example to try, with a picture of it: move the sliders, click the switches, or hold the buttons, and watch what changes. The words above it say what to try and what to watch for. " +
                    (_exampleTitles.Count > 1 ? "This item has more than one: choose Example 1, Example 2 … at the top. " : "") + "Nothing here counts toward your progress. Pop out gives it a window of its own; 🔊 Read aloud reads it.")
@@ -1520,12 +1544,16 @@ public partial class MainWindow : Window
             : ItemTabs.SelectedItem == LabTab
                 ? ("This screen: Laboratory", "The lab exercise for this item: what you do live, on the real PLC and equipment in the lab, what to bring and what to show your lab instructor. Read it before the lab session. Not every item has one; your instructor may add more for your class. Right-click a paragraph to keep a note on it.")
             : ItemTabs.SelectedItem == NotesTab
-                ? ("This screen: My notes", "Your own notes on this item. Write a note on the item as a whole in Write a note. To note one paragraph, right-click it in the lesson: a ✎ after the paragraph shows it, and clicking the ✎ brings you here. Ask the AI (optional) answers a question about this item from its lesson; Save to my notes keeps the answer, marked as the AI's, and Discard throws it away. Only you see your notes; they never go in a report. Go ▸ My notes lists every note, with a search.")
+                ? ("This screen: My notes", "Your own notes on this item. Write a note on the item as a whole in Write a note. To note one paragraph, right-click it in the lesson: a ✎ after the paragraph shows it, and clicking the ✎ brings you here. Answers you kept from the Ask the AI tab are listed here too, marked as the AI's. Only you see your notes; they never go in a report. Go ▸ My notes lists every note, with a search. Send feedback about this page opens the feedback form in your browser, telling Dr. Ron Eaglin which page it is about (untick Say which page for the whole book); nothing from your progress file is sent.")
+            : ItemTabs.SelectedItem == AiTab
+                ? ("This screen: Ask the AI (optional)", "Optional: PLC+ works fully without it. Type a question about this item and press Enter (Shift+Enter starts a new line): the AI answers from the item's lesson. Save to my notes keeps the question and the answer on the My notes tab, marked as the AI's; Discard throws it away. The AI's words are not the book's: check them against the lesson. AI settings… chooses the AI company and its key, kept on this computer only; only the question and the lesson are sent, never your name or progress.")
+            : ItemTabs.SelectedItem == PrintTab
+                ? ("This screen: Print", "The whole module as text, for paper: its outcomes and the courses they meet, every lesson, its written examples, each exercise as it is set (never its answer), its lab pages and the Reference pages it uses. The module check and its answers are left out. Print this module… opens Windows' print dialog (Microsoft Print to PDF makes a PDF); Save as text… keeps it as a file. A module still in development has nothing to print yet.")
             : ItemTabs.SelectedItem == ExerciseTab
                 ? QuizScroll.Visibility == Visibility.Visible
                     ? ("This screen: Questions", "Answer every question, then press Check my answers at the bottom. Each answer is marked ✓ or ✗. In practice questions every answer says why, and a wrong one shows the right answer. In a module check, a wrong one says where to read again. Change the wrong ones and check again; your answers stay while PLC+ is open. For a machine with a fault, work its buttons and watch which contact or device never changes; right-click a contact or coil to force it.")
                     : ("This screen: Exercise", "What this item asks you to do. A reading has no exercise; a module check lists the items it covers.")
-                : ("This screen: Learn", "The lesson. Read it, then try the Example and Exercise tabs if the item has them. A reading is complete when you press I have read this. To keep a note on a paragraph, right-click it and choose Add a note to this paragraph: a ✎ after it shows the note. The My notes tab has your notes on this item, and Ask the AI. In this item, at the top, says what you will be able to do and lists the key terms; a key term in the lesson has a dotted underline (point at it for its meaning). 🔊 Read aloud reads the page to you, or right-click a paragraph ▸ Read aloud from here.");
+                : ("This screen: Learn", "The lesson. Read it, then try the Example and Exercise tabs if the item has them. A reading is complete when you press I have read this. To keep a note on a paragraph, right-click it and choose Add a note to this paragraph: a ✎ after it shows the note. The My notes tab has your notes on this item; Ask the AI (optional) has its own tab; Print has the whole module as text. In this item, at the top, says what you will be able to do and lists the key terms; a key term in the lesson has a dotted underline (point at it for its meaning). 🔊 Read aloud reads the page to you, or right-click a paragraph ▸ Read aloud from here.");
     }
 
     // ---- The rest --------------------------------------------------------------------------------------
@@ -1573,6 +1601,130 @@ public partial class MainWindow : Window
     }
 
     private const string HelpPreference = "helpPanel";
+
+    // ---- W.8: PlusBook Learning hides to the left, as help hides to the right ---------------------------
+
+    private const string PathPreference = "pathPanel";
+    private GridLength _pathWidth = new(320);
+
+    /// <summary>F2, Hide menu and the Menu strip: the path hides to the left and comes back; the learner's choice is kept for them.</summary>
+    private void Menu_Executed(object sender, RoutedEventArgs e)
+    {
+        var open = PathPanel.Visibility != Visibility.Visible;
+        SetPathOpen(open);
+        if (_session is not null)
+        {
+            _session.Data.Preferences[PathPreference] = open ? "open" : "folded";
+            SaveProgress();
+        }
+        // focus follows to whichever of the bar and the strip now shows, so the keyboard is never left on something hidden
+        if (open)
+        {
+            PathPanel.UpdateLayout();
+            if (PathTree.SelectedItem is PathNode selected && RowOf(selected) is { } row) row.Focus();
+            else PathTree.Focus();
+        }
+        else if (e.OriginalSource is Button || PathPanel.IsKeyboardFocusWithin || Keyboard.FocusedElement is null) PathStripButton.Focus();
+        SetStatus(open ? "PlusBook Learning is open on the left. Hide menu (the lavender bar at its top, or F2) hides it."
+                       : "PlusBook Learning is hidden to the left, so the page has more room. The lavender Menu strip at the left edge (or F2) shows it again.");
+    }
+
+    private void SetPathOpen(bool open)
+    {
+        if (!open && PathPanel.Visibility == Visibility.Visible && PathColumn.Width.Value > 0) _pathWidth = PathColumn.Width;
+        PathPanel.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        PathSplitter.Visibility = PathPanel.Visibility;
+        PathColumn.MinWidth = open ? 220 / _vm.TextScale : 0;
+        PathColumn.Width = open ? _pathWidth : new GridLength(0);
+        SplitterColumn.Width = new GridLength(open ? 5 : 0);
+        PathStrip.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    /// <summary>The path as this learner left it: open the first time.</summary>
+    private void ShowPathAsLeft() => SetPathOpen(_session?.Data.Preferences.GetValueOrDefault(PathPreference) != "folded");
+
+    /// <summary>
+    /// W.14: a narrow window (a big text scale, or a small screen) folds help, then the path, so the page keeps its room; each comes
+    /// back with F1 or the Menu strip, and folds again only after the window has been wide in between.
+    /// </summary>
+    private void FitToWidth()
+    {
+        var w = ActualWidth;
+        if (w <= 0) return;
+        if (w < 1000 && HelpPanel.Visibility == Visibility.Visible && !_narrowFolded.help)
+        {
+            HelpPanel.Visibility = Visibility.Collapsed;
+            _narrowFolded.help = true;
+        }
+        if (w < 760 && PathPanel.Visibility == Visibility.Visible && !_narrowFolded.path)
+        {
+            SetPathOpen(false);
+            _narrowFolded.path = true;
+        }
+        if (w >= 1000) _narrowFolded.help = false;
+        if (w >= 760) _narrowFolded.path = false;
+        var room = Math.Max(200, w - (PathPanel.Visibility == Visibility.Visible ? PathColumn.ActualWidth + 5 : 0) - (HelpPanel.Visibility == Visibility.Visible ? HelpPanel.ActualWidth : 0) - 40);
+        PageColumn.MinWidth = Math.Min(600 / _vm.TextScale, room);
+    }
+
+    private (bool help, bool path) _narrowFolded;
+
+    // ---- W.12: the Print tab (Learning Core 1.39.1) ------------------------------------------------------
+
+    /// <summary>
+    /// The Print tab: the module as text, built once per module by the core. A live widget (a ladder to try, a circuit, a number)
+    /// prints as its title, since the printout is text; the Example prints the machine's task and brief, the Exercise its task as
+    /// set (never a program that solves it).
+    /// </summary>
+    internal void ShowPrint()
+    {
+        if (_item is null) return;
+        PrintView.ShowModule(_package, _item.Module, new Learning.Core.Content.ModulePrintOptions
+        {
+            Figure = PrintedWidget,
+            Example = item => _plc.Find(item.Example) is { } c ? new Learning.Core.Content.PrintedTask("The machine: " + c.Challenge.Title, c.Challenge.Brief) : null,
+            Exercise = item => _plc.Find(item.Exercise) is { } c ? new Learning.Core.Content.PrintedTask(c.Challenge.Title, c.Challenge.Brief) : null,
+            ExampleHeading = "Example to try",
+            // A module still being written (9, 10, 12) says so, not that it is locked.
+            LockedNotice = m => m.Status == ModuleStatus.ComingLater
+                ? $"*Module {m.Number} is in development: it is written after this version, so there is nothing of it to print yet. Its outcomes are on its first page.*"
+                : Learning.Core.Content.ModulePrint.Notice(m),
+        });
+    }
+
+    /// <summary>A lesson widget on the printed page: words in place of the live part.</summary>
+    private static IEnumerable<string>? PrintedWidget(WidgetTag w) => w.Name switch
+    {
+        "truth-table" => null,   // the core prints its summary line
+        "ladder" or "try-ladder" => ["*A ladder program, to run on the Learn tab in PLC+.*"],
+        "try-logic" => [$"*Try it in PLC+: the logic {w.Argument.Trim()}, as switches, a truth table and a ladder rung.*"],
+        "try-number" => [$"*Try it in PLC+: a number in {w.Argument.Trim()}, bit by bit.*"],
+        "try-circuit" => [$"*Try it in PLC+: a circuit ({w.Argument.Trim()}), with sliders for the voltage and the resistances.*"],
+        _ => null,
+    };
+
+    // ---- The Tools page (D8; Learning Core 3.23) ---------------------------------------------------------
+
+    /// <summary>The Tools page: the free Tools, each opening in a window of its own.</summary>
+    private void ShowToolsPage()
+    {
+        StopReading();
+        ExerciseWorkspace.CommitPendingEdit();
+        QuizPanel.Remember();
+        _selfTest?.Remember();
+        var kept = KeepNoteDraft();
+        _item = null;
+        _module = null;
+        _vm.CurrentItem = null;
+        _vm.CurrentModule = null;
+        ItemPage.Visibility = ModulePage.Visibility = DashboardPage.Visibility = ReportsPage.Visibility = NotesPage.Visibility = GlossaryPage.Visibility = Visibility.Collapsed;
+        ToolsPage.Visibility = Visibility.Visible;
+        _vm.Refresh();
+        ShowScreenHelp();
+        SetStatus((kept is null ? "" : kept + " ") + "Tools: the free ladder editor, the number converter, the truth table and logic rung, Ohm's law, and Check a report, each in a window of its own. Nothing here counts toward your progress.");
+    }
+
+    internal void ShowTools_Click(object sender, RoutedEventArgs e) => _vm.Choose(_vm.Tools);
 
     /// <summary>Help as this learner left it: open the first time; folded above 120 % text, as <see cref="FitToTextSize"/> does.</summary>
     private void ShowHelpAsLeft() =>
@@ -1677,7 +1829,7 @@ public partial class MainWindow : Window
         _module = null;
         _vm.CurrentItem = null;
         _vm.CurrentModule = null;
-        ItemPage.Visibility = ModulePage.Visibility = DashboardPage.Visibility = ReportsPage.Visibility = NotesPage.Visibility = Visibility.Collapsed;
+        ItemPage.Visibility = ModulePage.Visibility = DashboardPage.Visibility = ReportsPage.Visibility = NotesPage.Visibility = ToolsPage.Visibility = Visibility.Collapsed;
         GlossaryPage.Visibility = Visibility.Visible;
         _vm.Refresh();
         var term = entry ?? _glossaryTerm;
@@ -1889,7 +2041,7 @@ public partial class MainWindow : Window
         AskAiItem.IsEnabled = _item is not null;
         AskAiItem.ToolTip = _item is null
             ? "Open an item in PlusBook Learning first: the AI answers questions about the item you are reading"
-            : "Opens this item's My notes tab with the cursor in Ask the AI: ask a question about the topic, then keep the answer in My notes or discard it";
+            : "Opens this item's Ask the AI tab with the cursor in the question box: ask a question about the topic, then keep the answer in My notes or discard it";
     }
 
     private void AskAi_Click(object sender, RoutedEventArgs e)
@@ -1899,9 +2051,9 @@ public partial class MainWindow : Window
             SetStatus("Choose an item in PlusBook Learning first: the AI answers questions about the item you are reading.");
             return;
         }
-        ItemTabs.SelectedItem = NotesTab;
-        ItemNotes.FocusQuestion();
-        SetStatus(PlcAi.Shared.IsReady ? "Type your question in Ask the AI and press Enter." : "The AI is not set up yet: press AI settings… in Ask the AI. Everything else works without it.");
+        ItemTabs.SelectedItem = AiTab;
+        ItemAi.FocusQuestion();
+        SetStatus(PlcAi.Shared.IsReady ? "Type your question on the Ask the AI tab and press Enter." : "The AI is not set up yet: press AI settings… on the Ask the AI tab. Everything else works without it.");
     }
 
     private void AiSettings_Click(object sender, RoutedEventArgs e) => AiSettingsDone();
@@ -1910,9 +2062,9 @@ public partial class MainWindow : Window
     private void AiSettingsDone()
     {
         var saved = PlcAi.Shared.ShowSettings(DialogOwner);
-        ItemNotes.AiSettingsChanged();
+        ItemAi.AiSettingsChanged();
         SetStatus(!saved ? "AI settings were not changed."
-            : PlcAi.Shared.IsReady ? "The AI is set up. Ask it on any item's My notes tab (AI ▸ Ask the AI about this item)."
+            : PlcAi.Shared.IsReady ? "The AI is set up. Ask it on any item's Ask the AI tab (AI ▸ Ask the AI about this item, Ctrl+8)."
             : "AI settings were saved, but the AI is not ready yet: it needs a key. AI ▸ AI settings… again to add one.");
     }
 
@@ -1935,8 +2087,8 @@ public partial class MainWindow : Window
     private void FitToTextSize()
     {
         var s = _vm.TextScale;
-        PathColumn.MinWidth = 220 / s;
-        PageColumn.MinWidth = 600 / s;
+        PathColumn.MinWidth = PathPanel.Visibility == Visibility.Visible ? 220 / s : 0;
+        PageColumn.MinWidth = Math.Min(600 / s, Math.Max(200, ActualWidth - 40));
         if (s > 1.2 && HelpPanel.Visibility == Visibility.Visible)
         {
             HelpPanel.Visibility = Visibility.Collapsed;
@@ -1970,7 +2122,17 @@ public partial class MainWindow : Window
                 e.Cancel = true;
                 return;
             }
-            Lock("", switching: true);
+            if (!Lock("", switching: true))
+            {
+                e.Cancel = true;
+                return;
+            }
+        }
+        // The tools close with the program.
+        if (!global::Learning.Wpf.ToolShelf.CloseAll())
+        {
+            e.Cancel = true;
+            return;
         }
         base.OnClosing(e);
     }

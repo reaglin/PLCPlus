@@ -11,7 +11,7 @@ namespace Learning.Shell.Tests;
 /// <summary>
 /// The window's room and colours, from WebDevelopment+ (its plan 13.3-13.9) as PythonProgramming+ took them (Learning Core
 /// PLUSBOOK-FEATURES, "The window's room"; this plan W.1-W.6 and F.1): PlusBook Tools first; one part, so no part rows, and
-/// Collapse Menu folds the modules; the path's block folding down; help hiding to the right; the start screen in coloured
+/// Fold the modules (was Collapse Menu) folds the modules; the path's block folding down; help hiding to the right; the start screen in coloured
 /// sections; "In development" for modules 9, 10 and 12; Help ▸ Send feedback.
 /// </summary>
 public sealed partial class WindowRoomTests
@@ -61,7 +61,9 @@ public sealed partial class WindowRoomTests
 
                 foreach (var x in folds) x.IsExpanded = true;
                 WpfHost.Pump();
-                Assert.True(start.CheckReportButton.IsVisible);
+                // D8: the free Tools, Check a report among them, without signing in.
+                Assert.True(start.ToolButtonsRow.IsVisible);
+                Assert.Equal(5, start.ToolButtonsRow.Children.Count);
                 Assert.True(start.LearnersList.IsVisible);
                 // Back to the start screen with no message: folded again.
                 start.Show();
@@ -78,10 +80,10 @@ public sealed partial class WindowRoomTests
                 window.SignIn(file);
                 WpfHost.Pump();
                 Assert.Equal("PlusBook Learning", window.PathTitle.Text);
-                Assert.Equal("Collapse Menu", window.FoldPartsButton.Content);
+                Assert.Equal("Fold the modules", window.FoldPartsButton.Content);
                 Assert.Equal("Course Links…", window.CourseLinksButton.Content);
                 Assert.StartsWith("+ PlusBook Tools", window.PathKey.Text);
-                Assert.EndsWith("– in development", window.PathKey.Text);
+                Assert.EndsWith("– in development (Modules 9, 10 and 12)", window.PathKey.Text);
             }
             finally { window.Close(); }
         });
@@ -102,7 +104,7 @@ public sealed partial class WindowRoomTests
                 // W.2: PlusBook Tools first, holding My progress, Hand in a report, My notes and the Glossary.
                 Assert.Same(vm.Common, vm.Roots[0]);
                 Assert.Equal("PlusBook Tools", vm.Common.Header);
-                Assert.Equal([vm.Dashboard, vm.Reports, vm.Notes, vm.Glossary], vm.Common.Children);
+                Assert.Equal([vm.Dashboard, vm.Reports, vm.Notes, vm.Glossary, vm.Tools], vm.Common.Children);
                 Assert.All(vm.Common.Children, c => Assert.Same(vm.Common, c.Parent));
 
                 // W.1: PLC+ is one part, so no part rows; the twelve modules follow at the top of the tree.
@@ -136,7 +138,7 @@ public sealed partial class WindowRoomTests
                 Assert.True(vm.Dashboard.IsSelected);
                 Assert.Equal(Visibility.Visible, window.DashboardPage.Visibility);
 
-                // Collapse Menu folds PlusBook Tools and every module; going to an item opens only its module.
+                // Fold the modules folds PlusBook Tools and every module; going to an item opens only its module.
                 window.FoldPartsButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
                 WpfHost.Pump();
                 Assert.All(vm.AllNodes, n => Assert.False(n.IsExpanded));
@@ -198,7 +200,7 @@ public sealed partial class WindowRoomTests
                 Assert.Equal("open", file.Data.Preferences["helpPanel"]);
 
                 // W.5: the path lavender, its block light green, help light blue.
-                Assert.Equal(Brush("FilesBrush"), ((Grid)window.PathTree.Parent).Background);
+                Assert.Equal(Brush("FilesBrush"), window.PathPanel.Background);
                 Assert.Equal(Brush("LearningBrush"), window.PathInfoBack.Background);
                 Assert.Equal(Brush("HelpPanelBrush"), window.HelpPanel.Background);
                 Assert.Equal(Brush("HelpBarBrush"), window.FoldHelpButton.Background);

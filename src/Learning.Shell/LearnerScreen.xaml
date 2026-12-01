@@ -1,6 +1,7 @@
 <UserControl x:Class="Learning.Shell.LearnerScreen"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lw="clr-namespace:Learning.Wpf;assembly=Learning.Wpf"
              Background="{DynamicResource PageBrush}" Foreground="{DynamicResource InkBrush}">
     <!-- The start screen (plan 6.1): every learner on this computer; choose your name, type your PIN, press Open.
          Plan W.5 (Ron, 2026-11-23; WebDevelopment+ 13.9): four sections, each with its own light colour and border: Who is learning?, Course Tools
@@ -122,18 +123,17 @@
                         </Style>
                     </Border.Resources>
                     <Expander x:Name="ToolsExpander" IsExpanded="False" AutomationProperties.Name="Course Tools (no login required)"
-                              AutomationProperties.HelpText="Check a report, without signing in. Space folds or opens this section">
+                              AutomationProperties.HelpText="The free ladder editor, the number converter, the truth table and logic rung, Ohm&apos;s law and Check a report, without signing in. Space folds or opens this section">
                         <Expander.Header>
                             <TextBlock Text="Course Tools (no login required)" Style="{StaticResource SectionHeading}" AutomationProperties.HeadingLevel="Level2"
                                        ToolTip="Tools anyone can use without signing in. The arrow folds or opens this section" />
                         </Expander.Header>
                         <StackPanel Margin="0,8,0,0">
                             <TextBlock Style="{StaticResource Lead}" Foreground="{DynamicResource InkBrush}"
-                                       Text="Use these without signing in. Check a report is for instructors: it shows whether a learner's PLC+ progress report is genuine and unchanged, and makes a class code." />
-                            <WrapPanel Margin="0,4,0,0">
-                                <Button x:Name="CheckReportButton" Content="Chec_k a report (for instructors)…" Click="CheckReport_Click" Margin="0,0,8,4"
-                                        ToolTip="For instructors: checks that a learner's PLC+ progress report (PDF) or result line is genuine and was not changed, and makes a class code. No learner needs to sign in" />
-                            </WrapPanel>
+                                       Text="Use these without signing in, each in a window of its own: the free ladder editor (any program on one of the book&apos;s machines), the number converter, the truth table and logic rung, and Ohm&apos;s law. Check a report is for instructors: it shows whether a learner&apos;s PLC+ progress report is genuine and unchanged, and makes a class code. Nothing here counts toward anyone&apos;s progress." />
+                            <!-- The free Tools (D8, Ron 2026-12-01): the ladder editor, the number converter, the truth table and logic
+                                 rung, Ohm's law and Check a report, each in a window of its own (Learning.Wpf's ToolButtons). -->
+                            <lw:ToolButtons x:Name="ToolButtonsRow" Margin="0,4,0,0" />
                         </StackPanel>
                     </Expander>
                 </Border>

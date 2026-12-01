@@ -1,0 +1,155 @@
+Introduction to Programmable Logic Controllers — Florida Course Repo
+
+-
+
+-
+
+48,234 courses · 2,654 curriculum guides
+
+                Sponsored by Software Plus AI
+
+                Sponsored by Software Plus AI
+
+            Florida Course Repo
+
+- Courses
+
+- Programs
+
+- Career Paths
+
+- Queues
+
+                    Search
+
+- Log In
+
+- Register
+
+- Home
+
+- Browse
+
+- ETS1542
+
+- Curriculum Guide
+
+        Introduction to Programmable Logic Controllers
+
+        ETS1542 — Introduction to Programmable Logic Controllers
+
+        ← Course Modules
+
+        3 credit hours
+        45 contact hours
+        Prerequisites: None listed by Pasco-Hernando State College, the one carrier whose catalogue could be read. Other colleges may require a DC/AC circuits course first (for example EET 1015C/EET 1025C) or program admission; check your catalogue. Many colleges teach the same course as ETS 1542C (with lab) or ETS 2542; these are equivalent in SCNS, so do not take two of them for credit.
+        v1.0
+
+    Course Description
+ETS1542 is a first course in programmable logic controllers (PLCs), the industrial computers that run machines, conveyors, pumps and process lines. Students learn how a PLC is built and how it scans its program, write ladder logic with contacts, coils, timers and counters, use it to control motors and sequences, connect a PLC and an operator screen over Ethernet, and troubleshoot a working system.
+Five Florida College System institutions carry the number, all at 3 credits: Pasco-Hernando State, South Florida State, College of Central Florida, Hillsborough College and North Florida College. Pasco-Hernando's 2026–27 catalogue describes it this way: "The course covers PLC operation and basic program instructions, PLC project elements, PLC motor control, PLC event sequencing, counter and timer instructions, PLC Ethernet operation, HMI Ethernet operation, and component and system troubleshooting. Lab fee required. 45 class hours." The other four catalogues could not be read for this guide, so the outcomes below follow Pasco-Hernando and the content common to first PLC courses across Florida; use Optional Outcomes for where your college may differ.
+⚠ The same statewide course, Programmable Logic Controllers 1, is taught at nine more colleges as ETS1542C (integrated lecture and laboratory) and at six as ETS2542C or two as ETS2542 — see Special Information.
+Learning Outcomes
+Required Outcomes
+
+- Explain what a PLC is, why it replaced relay panels, and how the scan cycle (read inputs, run the program, write outputs) decides what the machine does.
+
+- Identify PLC hardware: power supply, processor, discrete input and output modules, and communication ports, and read a wiring diagram for field devices.
+
+- Write, enter, download and monitor ladder logic using examine-if-closed, examine-if-open and output instructions, including seal-in and interlock rungs.
+
+- Program timers and counters to solve timing and counting problems.
+
+- Control a motor with a PLC (start/stop, forward/reverse) and sequence a series of events.
+
+- Organise a PLC project: tags or addresses, program files and documentation.
+
+- Set up Ethernet communication between a PLC, a programming computer and an HMI (operator touch screen).
+
+- Troubleshoot a PLC system using status indicators, online monitoring and a meter, and work safely around energised equipment.
+Optional Outcomes
+
+- Use number systems (binary, hexadecimal, BCD) and Boolean logic in PLC addressing.
+
+- Use compare, move and math instructions.
+
+- Wire sinking and sourcing inputs and outputs.
+
+- Read or write simple programs in a second IEC 61131-3 language such as Function Block Diagram or Structured Text.
+Major Topics
+Required Topics
+
+- Industrial control before and after the PLC; relay logic and ladder diagrams.
+
+- PLC hardware, power supplies and discrete I/O; field devices (push buttons, limit switches, proximity and photoelectric sensors, pilot lights, motor starters).
+
+- The scan cycle, memory and addressing (Allen-Bradley tags or file addresses, depending on the controller).
+
+- Bit instructions, latching and unlatching, seal-in circuits and interlocks.
+
+- On-delay and off-delay timers, retentive timers, up and down counters.
+
+- PLC motor control and event sequencing.
+
+- Ethernet networking for PLCs and HMIs.
+
+- Component and system troubleshooting; lockout/tagout and electrical safety.
+Optional Topics
+
+- Number systems and Boolean algebra.
+
+- Data handling: compare, move, math.
+
+- Analog signals (4–20 mA, 0–10 V) as a preview of the second course.
+Resources & Tools
+
+- A PLC trainer: most Florida programmes use Allen-Bradley (Rockwell Automation) MicroLogix, CompactLogix or Micro800 controllers; some use Siemens S7-1200. Ask which one your college uses before buying any book.
+
+- Programming software: Rockwell Studio 5000 Logix Designer, RSLogix 500 or the free Connected Components Workbench (Micro800); Siemens TIA Portal. Simulators such as LogixPro let you practise ladder logic at home.
+
+- Common textbooks: Programmable Logic Controllers, Frank D. Petruzella (McGraw-Hill); Programmable Logic Controllers, James A. Rehg and Glenn J. Sartori (Pearson); Introduction to Programmable Logic Controllers, Gary Dunning (Cengage).
+
+- Standards: IEC 61131-3 (the five PLC programming languages), NFPA 79 (electrical standard for industrial machinery) and NFPA 70E (electrical safety in the workplace, including lockout/tagout).
+
+- A digital multimeter, and the safety glasses your lab requires.
+Career Pathways
+
+- Industrial machinery mechanics and maintenance technicians (SOC 49-9041, 49-9071) — the largest group of people who troubleshoot PLC-controlled equipment every day.
+
+- Electrical and electronics engineering technicians (17-3023) and electro-mechanical and mechatronics technicians (17-3024).
+
+- Industrial electricians (47-2111) working in plants, water and wastewater utilities, and distribution centres.
+
+- Automation and controls technicians, and with a bachelor's degree, controls engineers (often classed under electrical, 17-2071, or industrial engineers, 17-2112).
+
+- Florida employers include food and beverage plants, aerospace manufacturing on the Space Coast and in Jacksonville, distribution and logistics automation (conveyors and sortation in Central Florida and Tampa Bay), phosphate and chemical processing in Polk County, power generation, and municipal water and wastewater.
+Special Information
+Offering Notes
+InstitutionIts titleCreditsContact hours
+Pasco-Hernando State CollegeIntroduction to Programmable Logic345 class hours (published); lab fee
+South Florida State CollegeIntroduction to Programmable Logic Controllers3not published
+College of Central FloridaIntroduction to PLC's3not published
+Hillsborough CollegeIntroduction to Programmable Logic Controllers3not published
+North Florida CollegeIntroduction to Programmable Logic Controllers3not published; ⚠ not found in NFC's 2026–27 catalogue
+All five carry it at 3 credits. The 45 contact hours in this guide are Pasco-Hernando's published figure. ⚠ North Florida College is listed as a carrier in the state course file, but its 2026–27 catalogue lists no ETS courses, so check with NFC before planning on it.
+Same course, other numbers
+In Florida's Statewide Course Numbering System, two courses with the same prefix and the same last three digits are treated as the same course, whatever the first digit. So ETS1542, ETS2542 and their C forms all sit on the statewide course Programmable Logic Controllers 1, and ETS2544 and ETS2544C on Programmable Logic Controllers 2. Whether a lecture-only form or an integrated lecture-and-laboratory (C) form is used is a packaging choice each college makes; the content is meant to be the same. Still, carry your syllabus when you transfer and ask the receiving programme to confirm in writing.
+NumberFormPublic carriers
+ETS1542lecture (labs included in the hours at some colleges)PHSC, SFSC, CF, HC, NFC
+ETS1542Cintegrated lecture and labEastern Florida, FSCJ, Lake-Sumter, Northwest Florida, Polk, St. Johns River, St. Petersburg, Seminole State, Tallahassee State
+ETS2542 / ETS2542Csophomore-numberedIndian River, Santa Fe (2542); Broward, Chipola, Daytona State (4 cr), Gulf Coast, Pensacola, Valencia (2542C)
+Position in the curriculum
+This is the first PLC course in A.S. degrees and college credit certificates in engineering technology, electronics, advanced manufacturing and mechatronics. It leads to a second PLC course (Programmable Logic Controllers 2: ETS2544 or ETS2544C), and to robotics, motor control and process-control courses. As a career and technical course it is not a general-education course; it transfers into A.S.-to-B.A.S. and B.S. Engineering Technology pathways rather than into an engineering B.S.
+Certifications this course supports
+No licence is needed to program a PLC in Florida. Industry credentials that build on this course include the Siemens Mechatronic Systems Certification (SMSCP), the ETA International industrial electronics certifications, the ISA Certified Automation Professional (CAP) for experienced practitioners, and vendor training from Rockwell Automation. Ask your programme which ones it prepares students for — Florida colleges choose different ones.
+AI Integration (Optional)
+AI assistants can explain an instruction, describe a ladder rung in words, draft Structured Text, and help read a fault code, and PLC vendors are adding AI helpers to their programming software. They are also confidently wrong in ways that matter on a machine: they mix up Allen-Bradley and Siemens instruction names and addressing, forget the scan cycle (an output written twice in one scan takes the last value), assume inputs are wired normally open when the safety device is normally closed, and leave out the seal-in or interlock that keeps a motor from restarting by itself. Never download AI-written logic to real equipment you have not traced rung by rung and tested in simulation first, and never let any program — yours or a tool's — replace a hard-wired emergency stop. Follow your instructor's policy on AI use.
+
+    Generated November 21, 2026
+        · Updated November 21, 2026
+
+            Florida Course Repo
+            ·
+            Open educational resources for Florida college courses
+            ·
+            Sponsored by Software Plus AI

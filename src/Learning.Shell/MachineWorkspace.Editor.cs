@@ -32,7 +32,7 @@ public partial class MachineWorkspace
     public Func<string, string?>? LoadWork { get; set; }
     public Action<string, string>? SaveWork { get; set; }
 
-    private string WorkKey => _current?.Challenge.Id ?? "program";
+    private string WorkKey => Free ? "free:" + _current?.Challenge.Scene : _current?.Challenge.Id ?? "program";
 
     /// <summary>The program on screen as it was last run or checked (its fingerprint is the attempt's), for a report's program evidence.</summary>
     public string ProgramJson => _programJson;
@@ -54,7 +54,10 @@ public partial class MachineWorkspace
             project = StartForExercise();
         }
         StartEditing(project);
-        OpeningMessage = resumed
+        OpeningMessage = Free
+            ? (resumed ? "Your program for this machine, as you left it. " : "A new program for this machine: its inputs and outputs are declared, with one rung (a contact and a coil). ") +
+              "Click an element and type its tag in the Tag box, then use the tools above the rungs. Start again ▾ can also copy this machine's working program to change."
+            : resumed
             ? "My program, as you left it. Select an element (click it, or Tab to the rungs and use the arrow keys), then use the tools above the rungs."
             : _current?.Challenge.StartProgram is not null
             ? "My program is the one this exercise gives you, and it is already running, with something to fix or finish. Work the machine to see what it does wrong (read the task above), fix it with the tools above the rungs, then press Check my program. Start again ▾ gives you this program back."
@@ -79,7 +82,7 @@ public partial class MachineWorkspace
         AutomationPropertiesHelper.SetName(LadderScroller, "Ladder editor: arrow keys select, letters add elements (O contact, C closed contact, Q coil, B branch, I box)");
         // The note is short here: the rungs need the room. The rest is in the ladder's tooltip.
         ProgramNote.Text = "My program: every change runs straight away.";
-        LadderScroller.ToolTip = "Your own program. Every change runs straight away: the PLC and the machine restart with it. It is kept on this computer for this exercise.";
+        LadderScroller.ToolTip = "Your own program. Every change runs straight away: the PLC and the machine restart with it. " + (Free ? "It is kept while this tool is open; Save the program as… keeps it in a file." : "It is kept on this computer for this exercise.");
         PowerUp();
         UpdateEditorPanels();
     }
@@ -99,7 +102,7 @@ public partial class MachineWorkspace
     /// <summary>The program an exercise starts as: the challenge's own start program (a "find and fix" exercise), or a blank one.</summary>
     private PlcProject StartForExercise()
     {
-        if (_current?.Challenge.StartProgram is { } start)
+        if (!Free && _current?.Challenge.StartProgram is { } start)
         {
             var path = Path.Combine(ContentDir, start);
             if (File.Exists(path)) return ProjectJson.Deserialize(File.ReadAllText(path));
@@ -487,11 +490,12 @@ public partial class MachineWorkspace
             };
             menu.Items.Add(item);
         }
-        if (_current.Challenge.StartProgram is not null)
+        if (!Free && _current.Challenge.StartProgram is not null)
             Add("_The program this exercise starts with", "The program as the exercise gave it to you, with its fault still in it", StartForExercise);
         Add("_Empty: just the machine's tags", "One rung with a contact and a coil, and every input and output of the machine declared", BlankForScene);
-        // Not the working program: a copy of the answer would pass the exercise without the learner's own work.
-        foreach (var p in _current.Programs.Skip(1))
+        // Not the working program: a copy of the answer would pass the exercise without the learner's own work. The free ladder
+        // editor has no exercise, so there it may start from any of the machine's programs.
+        foreach (var p in _current.Programs.Skip(Free ? 0 : 1))
         {
             var file = p.File;
             Add($"A copy of \"{p.Title}\"", p.Note, () => ProjectJson.Deserialize(File.ReadAllText(Path.Combine(ContentDir, file))));
@@ -613,7 +617,7 @@ public partial class MachineWorkspace
             MessageBox.Show(HostWindow, $"PLC+ could not open that file as a program. It may not be a PLC+ program (.plcprogram), or it may be damaged or open in another program. Choose another file.\n\nDetails for support: {ex.Message}", "PLC+ — Open a program", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        if (MessageBox.Show(HostWindow, $"Open {Path.GetFileName(dialog.FileName)} as My program for this exercise? It replaces My program; Undo (Ctrl+Z) can bring it back while PLC+ is open.",
+        if (MessageBox.Show(HostWindow, $"Open {Path.GetFileName(dialog.FileName)} as {(Free ? "your program for this machine" : "My program for this exercise")}? It replaces {(Free ? "the program on screen" : "My program")}; Undo (Ctrl+Z) can bring it back while PLC+ is open.",
                 "PLC+ — Open a program", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         Report(_editor.ReplaceProgram(project, $"Opened {Path.GetFileName(dialog.FileName)}"));
     }
@@ -647,12 +651,12 @@ public partial class MachineWorkspace
         var dialog = new SaveFileDialog
         {
             Title = "Save the program as a picture", Filter = "PNG picture (*.png)|*.png",
-            FileName = (_current?.Challenge.Title ?? "Program") + ".png", InitialDirectory = DocumentsFolder(),
+            FileName = SafeName(Free ? SaveName ?? "My program" : _current?.Challenge.Title ?? "Program") + ".png", InitialDirectory = DocumentsFolder(),
         };
         if (dialog.ShowDialog(HostWindow) != true) return;
         try
         {
-            LadderPrinter.SavePng(ProjectJson.Deserialize(_programJson), $"{_current?.Challenge.Title} — {(IsExercise ? "My program" : ProgramPicker.SelectedItem)}", dialog.FileName);
+            LadderPrinter.SavePng(ProjectJson.Deserialize(_programJson), Free ? SaveName ?? "My program" : $"{_current?.Challenge.Title} — {(IsExercise ? "My program" : ProgramPicker.SelectedItem)}", dialog.FileName);
             SetStatus($"Saved the picture to {dialog.FileName}.");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

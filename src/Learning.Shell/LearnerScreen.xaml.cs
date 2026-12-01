@@ -435,7 +435,6 @@ public partial class LearnerScreen : UserControl
         if (Owner is { } w) await StoreUpdates.CheckAsync(w);
     }
 
-    private void CheckReport_Click(object sender, RoutedEventArgs e) => new VerifyWindow(Owner).ShowDialog();
 
     private void OpenFolder_Click(object sender, RoutedEventArgs e)
     {

@@ -31,8 +31,10 @@
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <!-- The shared learning engine, from the local feed C:\nuget-local (..\LearningCore\build\pack.ps1). -->
-    <PackageReference Include="Eaglin.Learning.Core" Version="1.10.2" />
-    <PackageReference Include="Eaglin.Learning.Reports.Pdf" Version="1.10.2" />
+    <PackageReference Include="Eaglin.Learning.Core" Version="$(LearningCoreVersion)" />
+    <PackageReference Include="Eaglin.Learning.Reports.Pdf" Version="$(LearningCoreVersion)" />
+    <!-- The PlusBooks' shared window parts: Tools, Check for a new version, Send feedback, the Print tab, ScreenFit (W.12, W.14). -->
+    <PackageReference Include="Eaglin.Learning.Wpf" Version="$(LearningCoreVersion)" />
     <!-- The AI, optional (Ron, 2026-11-15: "make the shell AI enabled (optional)"): the one AI layer every program uses,
          from the same local feed (..\AiManager\build\pack.ps1). Every release moves to the latest AI Manager (plan R.1). -->
     <PackageReference Include="Eaglin.AiManager" Version="1.9.0" />

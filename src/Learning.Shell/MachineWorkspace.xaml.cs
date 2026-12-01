@@ -174,6 +174,26 @@ public partial class MachineWorkspace : UserControl
         }
     }
 
+    /// <summary>
+    /// The free ladder editor (the Tools row, D8, Ron 2026-12-01): any program on this machine, with no task and no tests, so nothing
+    /// is checked and nothing counts toward progress. The program is kept per machine while the tool is open (<see cref="LoadWork"/>).
+    /// </summary>
+    public bool Free { get; private set; }
+
+    /// <summary>Shows <paramref name="machine"/>'s machine with a program of the learner's own, as the free ladder editor.</summary>
+    public void LoadFree(PlcContent content, ChallengeEntry machine, string machineTitle)
+    {
+        Free = true;
+        Load(content, machine, exercise: true);
+        GraderPanel.Visibility = Visibility.Collapsed;
+        CheckTopButton.Visibility = Visibility.Collapsed;
+        TitleText.Text = "Your own program on: " + machineTitle;
+        BriefText.Text = "No task and no tests here: build any program for this machine and watch it run. Every change runs straight away. " +
+                         "Nothing you do in a tool counts toward your progress, and the program is kept only while this window is open: " +
+                         "Save the program as… keeps it in a file.";
+        SaveName = machineTitle + " — my program";
+    }
+
     private void ProgramPicker_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_current is null || ProgramPicker.SelectedIndex < 0 || IsExercise) return;

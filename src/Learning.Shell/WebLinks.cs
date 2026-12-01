@@ -14,9 +14,15 @@ public static class WebLinks
     /// The feedback form (plan F.1; portfolio rule 2026-11-20): it names PLC+ and this version, so the inbox knows where a note
     /// came from. No form inside the program and no network code: the web page does the rest.
     /// </summary>
-    public static string Feedback =>
-        "https://softwareplus.ai/feedback/?program=plcplus&version="
-        + (System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "");
+    public static string Feedback => global::Learning.Wpf.Feedback.Url("plcplus",
+        System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "");
+
+    /// <summary>
+    /// Feedback about one page (W.10, Ron 2026-11-25): the same form with <c>&amp;module=5.2</c> (module 5, item 2; a module's own page
+    /// <c>module=5</c>), so Ron sees which page a comment is about; without a page, the whole book's.
+    /// </summary>
+    public static string FeedbackAbout(string? page) =>
+        Feedback + (string.IsNullOrWhiteSpace(page) ? "" : "&module=" + Uri.EscapeDataString(page.Trim()));
     /// <summary>What a PlusBook is, and every PlusBook (the start screen's About PlusBooks; Ron, 2026-11-23, plan W.5).</summary>
     public const string PlusBooks = "https://softwareplus.ai/plusbooks/";
 

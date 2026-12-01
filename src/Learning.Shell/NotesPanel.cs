@@ -10,15 +10,19 @@ using Learning.Core.Notes;
 namespace Learning.Shell;
 
 /// <summary>
-/// My notes (Learning Core plan 3.2, 3.8): the learner's own notes, kept in their progress file. One control, two places:
-/// the My notes tab of an item (Ron, 2026-11-15: a tab, so the lesson keeps its width) with every note on the item, a box
-/// to write a new one, and Ask the AI; and the My notes page in the path (every note, with search, each opening its item).
+/// My notes (Learning Core plan 3.2, 3.8): the learner's own notes, kept in their progress file. One control, three places:
+/// the My notes tab of an item (Ron, 2026-11-15: a tab, so the lesson keeps its width) with every note on the item and a box
+/// to write a new one; the item's Ask the AI (optional) tab (<see cref="AiTab"/>; W.9, Ron 2026-11-25: its own tab, with room to
+/// grow); and the My notes page in the path (every note, with search, each opening its item).
 /// A note on one paragraph is written from the lesson's right-click menu (<see cref="NoteWindow"/>).
 /// </summary>
 public sealed class NotesPanel : UserControl
 {
     /// <summary>The page in the path: every note, with search, instead of one item's.</summary>
     public bool AllNotes { get; init; }
+
+    /// <summary>W.9 (Ron, 2026-11-25): this panel is the item's Ask the AI (optional) tab, not its My notes tab.</summary>
+    public bool AiTab { get; set; }
 
     public Func<LearnerFile?> Session { get; set; } = () => null;
     public Func<string, LearningItem?> FindItem { get; set; } = _ => null;
@@ -81,6 +85,26 @@ public sealed class NotesPanel : UserControl
         if (_built) return;
         _built = true;
         var top = new StackPanel();
+        if (AiTab)
+        {
+            _heading.Style = (Style)FindResource("PanelTitle");
+            _heading.TextWrapping = TextWrapping.Wrap;
+            AutomationProperties.SetHeadingLevel(_heading, AutomationHeadingLevel.Level2);
+            top.Children.Add(_heading);
+            top.Children.Add(Lead("Optional: PLC+ works fully without it. Ask a question about this item and the AI answers from its " +
+                                  "lesson; you choose whether to keep the answer on the My notes tab. The AI's words are not the book's: check them " +
+                                  "against the lesson."));
+            var part = AiPart();
+            part.Margin = new Thickness(0, 6, 0, 0);
+            top.Children.Add(part);
+            Content = new ScrollViewer
+            {
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                Content = top, Padding = new Thickness(10, 8, 10, 8), Focusable = false,
+            };
+            Redraw();
+            return;
+        }
         _heading.Style = (Style)FindResource(AllNotes ? "SectionTitle" : "PanelTitle");
         _heading.TextWrapping = TextWrapping.Wrap;
         AutomationProperties.SetHeadingLevel(_heading, AllNotes ? AutomationHeadingLevel.Level1 : AutomationHeadingLevel.Level2);
@@ -111,7 +135,7 @@ public sealed class NotesPanel : UserControl
         }
         else
         {
-            top.Children.Add(TwoColumns(ComposePart(), AiPart()));
+            top.Children.Add(TwoColumns(ComposePart(), FeedbackPart()));
             _listHeading.Style = (Style)FindResource("PanelTitle");
             _listHeading.Margin = new Thickness(0, 14, 0, 6);
             AutomationProperties.SetHeadingLevel(_listHeading, AutomationHeadingLevel.Level2);
@@ -210,6 +234,35 @@ public sealed class NotesPanel : UserControl
         return Part("Write a note", "A note on this item as a whole. For one paragraph, right-click it in the lesson.", compose);
     }
 
+    /// <summary>Feedback about this page (Ron, 2026-11-25): opens the feedback form with the module and page filled in.</summary>
+    public Action<string?> SendFeedback { get; set; } = _ => { };
+
+    private readonly CheckBox _aboutPage = new() { IsChecked = true, Margin = new Thickness(0, 2, 0, 0) };
+
+    private Border FeedbackPart()
+    {
+        var body = new StackPanel();
+        body.Children.Add(new TextBlock
+        {
+            Text = "Something wrong, unclear or missing on this page? Tell Dr. Ron Eaglin, who wrote the book. The feedback form opens in " +
+                   "your browser; your name and email are up to you, and nothing from your progress file is sent.",
+            TextWrapping = TextWrapping.Wrap, FontSize = 12.5, Foreground = (Brush)FindResource("MutedTextBrush"), Margin = new Thickness(0, 0, 0, 4),
+        });
+        _aboutPage.ToolTip = "Ticked, the form is told which page this is (its module and item number), so your comment reaches the right place quickly";
+        body.Children.Add(_aboutPage);
+        var send = new Button { Content = "Send _feedback…", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0),
+                                ToolTip = "Opens the feedback form on softwareplus.ai in your browser" };
+        send.Click += (_, _) =>
+        {
+            SendFeedback(_aboutPage.IsChecked == true ? _item?.Number : null);
+            Status(_aboutPage.IsChecked == true && _item is not null
+                ? $"The feedback form opened in your browser, about {_item.Number} {_item.Title}. Type your comment there and send it."
+                : "The feedback form opened in your browser. Type your comment there and send it.");
+        };
+        body.Children.Add(send);
+        return Part("Send feedback about this page", "Your comment on this page goes to the book's author", body);
+    }
+
     private Border AiPart()
     {
         var ai = new StackPanel();
@@ -218,10 +271,13 @@ public sealed class NotesPanel : UserControl
         _aiLead.FontSize = 12.5;
         ai.Children.Add(_aiLead);
         _question.TextWrapping = TextWrapping.Wrap;
-        _question.MinHeight = 48;
-        _question.MaxLength = 600;
+        _question.AcceptsReturn = true;   // Shift+Enter starts a new line; Enter asks
+        _question.MinHeight = 130;
+        _question.MaxHeight = 320;
+        _question.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+        _question.MaxLength = 2000;
         _question.Padding = new Thickness(4, 3, 4, 3);
-        _question.ToolTip = "Type a question about this item, such as \u201cWhy is the Stop button wired normally closed?\u201d, then press Ask the AI (Enter)";
+        _question.ToolTip = "Type a question about this item, such as \u201cWhy is the Stop button wired normally closed?\u201d, then press Ask the AI (Enter; Shift+Enter starts a new line)";
         AutomationProperties.SetName(_question, "Your question for the AI");
         _question.PreviewKeyDown += (_, e) =>
         {
@@ -241,7 +297,7 @@ public sealed class NotesPanel : UserControl
         _answerPanel.Margin = new Thickness(0, 8, 0, 0);
         AutomationProperties.SetLiveSetting(_answerPanel, AutomationLiveSetting.Polite);
         ai.Children.Add(_answerPanel);
-        return Part("Ask the AI about this topic (optional)", "Ask a question; the AI answers from this item's lesson. Keep the answer in My notes, or discard it.", ai);
+        return Part("Your question", "Ask a question; the AI answers from this item's lesson. Keep the answer in My notes, or discard it.", ai);
     }
 
     /// <summary>Puts the cursor in the question box (AI ▸ Ask the AI about this item).</summary>
@@ -279,7 +335,7 @@ public sealed class NotesPanel : UserControl
         var askingHere = _asking is not null && _askingItem == item;
         _question.IsEnabled = ready && _asking is null && waiting is null;
         _ask.IsEnabled = ready && (askingHere || (_asking is null && waiting is null));
-        _ask.Content = askingHere ? "_Stop" : "As_k the AI";
+        _ask.Content = askingHere ? "_Stop" : "_Ask the AI";
         _ask.ToolTip = !ready ? "Set up the AI first: AI settings… (the button beside this one)"
             : askingHere ? "Stops waiting for the answer; nothing is kept and your question goes back in the box"
             : _asking is not null ? $"The AI is still answering your question on {_askingItem?.Number}; ask again when it has answered"
@@ -291,7 +347,7 @@ public sealed class NotesPanel : UserControl
             return;
         }
         if (_asking is not null)
-            _answerPanel.Children.Add(Lead($"The AI is still answering your question on {_askingItem?.Number}. Its answer will wait on {_askingItem?.Number}'s My notes tab."));
+            _answerPanel.Children.Add(Lead($"The AI is still answering your question on {_askingItem?.Number}. Its answer will wait on {_askingItem?.Number}'s Ask the AI tab."));
         if (item is not null && _failures.TryGetValue(key, out var problemText))
         {
             var problem = Lead(problemText);
@@ -391,7 +447,7 @@ public sealed class NotesPanel : UserControl
         ShowAi();
         Status(!reply.Ok ? $"The AI did not answer your question on {item.Number}: " + reply.Problem
             : here ? $"The AI answered your question on {item.Number}. Save to my notes keeps it; Discard throws it away."
-            : $"The AI answered your question on {item.Number}: open {item.Number}'s My notes tab to save it or discard it.");
+            : $"The AI answered your question on {item.Number}: open {item.Number}'s Ask the AI tab (Ctrl+8) to save it or discard it.");
     }
 
     private void KeepAnswer(string question, AiReply reply)
@@ -401,6 +457,16 @@ public sealed class NotesPanel : UserControl
         _answers.Remove((LearnerKey, item.Id));
         Changed();
         ShowAi();
+        if (AiTab)
+        {
+            _answerPanel.Children.Add(Lead("Saved: the My notes tab (Ctrl+7) has the question and the answer, marked as the AI's."));
+            var open = SmallButton("Open it in My notes", "Goes to the My notes tab with the saved answer marked");
+            open.HorizontalAlignment = HorizontalAlignment.Left;
+            if (note is not null) open.Click += (_, _) => GoTo(note);
+            _answerPanel.Children.Add(open);
+            Status($"The AI's answer is kept on {item.Number}'s My notes tab, marked as the AI's.");
+            return;
+        }
         if (note is not null) Highlight(note.Id);
         Status($"The AI's answer is kept in My notes on {item.Number}, marked as the AI's.");
     }
@@ -503,13 +569,19 @@ public sealed class NotesPanel : UserControl
     private void Redraw()
     {
         if (AllNotes) { ShowAll(); return; }
+        if (AiTab)
+        {
+            if (_item is not null) _heading.Text = $"Ask the AI about {_item.Number} {_item.Title} (optional)";
+            ShowAi();
+            return;
+        }
         ClearList();
         if (_item is null || Session() is not { } s) return;
         var notes = s.Data.Notes.For(_item.Id);
         _heading.Text = $"My notes on {_item.Number} {_item.Title}";
+        _aboutPage.Content = $"Say which page: {_item.Number} {_item.Title}";
         _onText.Text = $"A note on {_item.Number} as a whole. To put one on a paragraph, right-click the paragraph in the lesson.";
         _listHeading.Text = notes.Count == 0 ? "Notes on this item" : $"Notes on this item ({notes.Count})";
-        ShowAi();
         if (notes.Count == 0)
         {
             _list.Children.Add(Lead("No notes on this item yet. Write one above, or right-click a paragraph of the lesson and choose Add a note to this paragraph."));

@@ -34,9 +34,9 @@ public sealed partial class ShellViewModel : ObservableObject
         Common = new PathNode
         {
             IsCommon = true, Weight = FontWeights.Bold, Header = "PlusBook Tools", Mark = "+",
-            Detail = "My progress, reports, notes and the glossary",
-            SpokenName = "PlusBook Tools: my progress, hand in a report, my notes and the glossary",
-            Tip = "My progress, Hand in a report, My notes and the Glossary. The arrow beside it (or the → and ← keys) opens and folds them; choosing its name from another row opens My progress",
+            Detail = "My progress, reports, notes, the glossary and the tools",
+            SpokenName = "PlusBook Tools: my progress, hand in a report, my notes, the glossary and the tools",
+            Tip = "My progress, Hand in a report, My notes, the Glossary and the Tools. The arrow beside it (or the → and ← keys) opens and folds them; choosing its name from another row opens My progress",
         };
         Roots.Add(Common);
         Dashboard = new PathNode { IsDashboard = true, Weight = FontWeights.SemiBold, Parent = Common };
@@ -54,6 +54,17 @@ public sealed partial class ShellViewModel : ObservableObject
             Tip = "The book's key terms and what they mean, with the items that use them (Ctrl+Shift+G)",
         };
         Common.Children.Add(Glossary);
+        // The free Tools (D8, Ron 2026-12-01; plan 13.17): the ladder editor, the number converter, the truth table and logic rung,
+        // Ohm's law and Check a report, each in a window of its own.
+        Tools = new PathNode
+        {
+            Parent = Common,
+            IsTools = true, Weight = FontWeights.SemiBold, Header = "Tools", Mark = "⚒",
+            Detail = "Ladder editor, numbers, logic, Ohm's law, check a report",
+            SpokenName = "Tools: the free ladder editor, the number converter, the truth table and logic rung, Ohm's law, and check a report",
+            Tip = "Tools: the free ladder editor, the number converter, the truth table and logic rung, Ohm's law and circuits, and Check a report, each in a window of its own. Nothing here counts toward your progress",
+        };
+        Common.Children.Add(Tools);
         // Plan W.1 (Ron, 2026-11-23): where the book has parts, each part holds its modules. PLC+ has one part (no part: lines),
         // so every module stays at the top of the tree and there are no part rows.
         PathNode? part = null;
@@ -76,7 +87,7 @@ public sealed partial class ShellViewModel : ObservableObject
 
     private static IEnumerable<PathNode> Self(PathNode n) => n.Children.SelectMany(Self).Prepend(n);
 
-    /// <summary>Collapse Menu (plan W.1): every part, module and PlusBook Tools folds, so the path shows the book at a glance.</summary>
+    /// <summary>Fold the modules (W.11; was Collapse Menu, plan W.1): every part, module and PlusBook Tools folds, so the path shows the book at a glance.</summary>
     public void FoldToParts()
     {
         foreach (var n in AllNodes) n.IsExpanded = false;
@@ -106,7 +117,7 @@ public sealed partial class ShellViewModel : ObservableObject
     public LearningProgress Progress => Session?.Data.Progress ?? NoOne;
 
     public ObservableCollection<PathNode> Roots { get; } = [];
-    /// <summary>PlusBook Tools: the row that holds My progress, Hand in a report, My notes and the Glossary (plan W.2).</summary>
+    /// <summary>PlusBook Tools: the row that holds My progress, Hand in a report, My notes, the Glossary and the Tools (plan W.2).</summary>
     public PathNode Common { get; }
 
     /// <summary>How many module checks are complete and not yet handed in as a report (the welcome back line says so).</summary>
@@ -115,6 +126,8 @@ public sealed partial class ShellViewModel : ObservableObject
     public PathNode Reports { get; }
     public PathNode Notes { get; }
     public PathNode Glossary { get; }
+    /// <summary>The Tools row, under the Glossary (D8).</summary>
+    public PathNode Tools { get; }
 
     /// <summary>The item on screen (the window sets it), so time on task goes to the right item.</summary>
     [ObservableProperty]
@@ -268,9 +281,9 @@ public sealed partial class ShellViewModel : ObservableObject
             : "A PDF report for your instructor";
         Reports.SpokenName = "Hand in a report: " + Reports.Detail;
         // PlusBook Tools is often folded: its own line says when a report is ready to hand in (UX review 2026-11-23).
-        Common.Detail = ready > 0 ? $"✉ {Reports.Detail} · progress, notes, glossary" : "My progress, reports, notes and the glossary";
+        Common.Detail = ready > 0 ? $"✉ {Reports.Detail} · progress, notes, glossary, tools" : "My progress, reports, notes, the glossary and the tools";
         Common.MarkBrush = ready > 0 ? started : Brushes.Gray;
-        Common.SpokenName = "PlusBook Tools: " + (ready > 0 ? Reports.Detail + "; " : "") + "my progress, hand in a report, my notes and the glossary";
+        Common.SpokenName = "PlusBook Tools: " + (ready > 0 ? Reports.Detail + "; " : "") + "my progress, hand in a report, my notes, the glossary and the tools";
         ReadyToHandIn = ready;
         Reports.Tip = "Make a progress report (a PDF) for a module check, or of everything so far, and hand it in to your instructor";
 

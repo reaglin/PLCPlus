@@ -47,6 +47,36 @@
             </Setter>
         </Style>
 
+        <!-- W.8 (Ron, 2026-11-25): the path hides to the left as help hides to the right; its bar and strip are the path's lavender. -->
+        <SolidColorBrush x:Key="MenuBarBrush" Color="#E4DCF4" />
+        <SolidColorBrush x:Key="MenuBarHoverBrush" Color="#D6CAEE" />
+        <SolidColorBrush x:Key="MenuBarLineBrush" Color="#B4A3D8" />
+        <Style x:Key="MenuBarButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource MenuBarBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bar" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource MenuBarLineBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bar" Property="Background" Value="{DynamicResource MenuBarHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bar" Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+                                <Setter TargetName="Bar" Property="BorderThickness" Value="2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="SectionTitle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="20" />
             <Setter Property="FontWeight" Value="SemiBold" />

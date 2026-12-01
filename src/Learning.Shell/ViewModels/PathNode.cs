@@ -17,6 +17,8 @@ public sealed partial class PathNode : ObservableObject
     public bool IsNotes { get; init; }
     /// <summary>The "Glossary" row, under My notes (Learning Core plan 3.13).</summary>
     public bool IsGlossary { get; init; }
+    /// <summary>The "Tools" row, under the Glossary: the free Tools (D8, Ron 2026-12-01; Learning Core 3.23).</summary>
+    public bool IsTools { get; init; }
     /// <summary>"PlusBook Tools" (plan W.2): the folding row that holds the rows above, so the book's materials come first.</summary>
     public bool IsCommon { get; init; }
     /// <summary>

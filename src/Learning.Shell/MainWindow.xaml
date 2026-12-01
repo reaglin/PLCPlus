@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:Learning.Shell"
+        xmlns:lw="clr-namespace:Learning.Wpf;assembly=Learning.Wpf"
         Title="{Binding Title}" Width="1480" Height="920" MinWidth="1100" MinHeight="640"
         Background="{DynamicResource PageBrush}" Foreground="{DynamicResource InkBrush}"
         FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterScreen">
@@ -14,6 +15,9 @@
         <KeyBinding Key="D5" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="4" />
         <KeyBinding Key="D6" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="5" />
         <KeyBinding Key="D7" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="6" />
+        <KeyBinding Key="D8" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="7" />
+        <KeyBinding Key="D9" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="8" />
+        <KeyBinding Key="F2" Command="{x:Static local:MainWindow.ToggleMenu}" />
         <KeyBinding Key="G" Modifiers="Ctrl+Shift" Command="{Binding ShowGlossaryCommand}" />
         <KeyBinding Key="A" Modifiers="Ctrl+Shift" Command="{x:Static local:MainWindow.ReadAloud}" />
         <KeyBinding Key="O" Modifiers="Ctrl+Shift" Command="{x:Static local:MainWindow.PopOutTab}" />
@@ -32,6 +36,7 @@
     </Window.InputBindings>
     <Window.CommandBindings>
         <CommandBinding Command="ApplicationCommands.Help" Executed="Help_Executed" />
+        <CommandBinding Command="{x:Static local:MainWindow.ToggleMenu}" Executed="Menu_Executed" />
         <CommandBinding Command="{x:Static local:MainWindow.ShowTab}" Executed="ShowTab_Executed" CanExecute="ItemShown_CanExecute" />
         <CommandBinding Command="{x:Static local:MainWindow.ReadAloud}" Executed="ReadAloud_Executed" CanExecute="ItemShown_CanExecute" />
         <CommandBinding Command="{x:Static local:MainWindow.PopOutTab}" Executed="PopOutTab_Executed" CanExecute="PopOutTab_CanExecute" />
@@ -89,8 +94,12 @@
                           ToolTip="The book's key terms and what they mean, A to Z, with the items that use each one" />
                 <MenuItem Header="My n_otes" InputGestureText="Ctrl+Shift+N" Command="{Binding ShowNotesCommand}"
                           ToolTip="Every note you have written on the lessons, with a search box. Only you see them" />
-                <MenuItem Header="Collapse men_u" Click="FoldParts_Click"
-                          ToolTip="Collapse the chapter menu to show only the modules; open a module with the arrow beside it (or the → key)" />
+                <MenuItem Header="_Tools" Click="ShowTools_Click"
+                          ToolTip="The free Tools: the ladder editor, the number converter, the truth table and logic rung, Ohm&apos;s law, and Check a report, each in a window of its own. Nothing here counts toward your progress" />
+                <MenuItem Header="_Show or hide the menu" InputGestureText="F2" Command="{x:Static local:MainWindow.ToggleMenu}"
+                          ToolTip="Hides PlusBook Learning (the menu on the left) so the page has more room; the lavender Menu strip at the left edge (or F2) shows it again" />
+                <MenuItem Header="Fold the mod_ules" Click="FoldParts_Click"
+                          ToolTip="Folds the path to show PlusBook Tools and the modules, one row each; open a module with the arrow beside it (or the → key)" />
                 <MenuItem Header="_Continue where I left off" Command="{Binding ContinueWhereILeftOffCommand}"
                           ToolTip="Opens the first item in the path you have not completed yet" />
                 <MenuItem Header="_Next item" InputGestureText="Ctrl+Shift+PgDn" Command="{Binding NextCommand}" ToolTipService.ShowOnDisabled="True"
@@ -105,6 +114,9 @@
                 <MenuItem Header="Re_view tab" InputGestureText="Ctrl+5" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="4" />
                 <MenuItem Header="_Reference tab" InputGestureText="Ctrl+6" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="5" />
                 <MenuItem Header="My notes _tab" InputGestureText="Ctrl+7" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="6" />
+                <MenuItem x:Name="AiTabMenuItem" Header="As_k the AI tab (optional)" InputGestureText="Ctrl+8" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="7" />
+                <MenuItem Header="_Print tab" InputGestureText="Ctrl+9" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="8"
+                          ToolTip="The whole module as text, to print or save (Ctrl+9)" />
                 <Separator />
                 <MenuItem x:Name="CourseTextItem" Header="My course _website" Click="CourseText_Click"
                           ToolTip="Opens your course's website in your web browser (or, if its address is not set yet, asks for it)" />
@@ -118,7 +130,7 @@
                 <MenuItem Header="_Normal size" InputGestureText="Ctrl+0" Command="{x:Static local:MainWindow.TextNormal}" ToolTip="Back to the usual size" />
                 <Separator />
                 <MenuItem Header="_Pop out this tab" InputGestureText="Ctrl+Shift+O" Command="{x:Static local:MainWindow.PopOutTab}" ToolTipService.ShowOnDisabled="True"
-                          ToolTip="Opens the tab you are on (Learn, Example, Exercise, Laboratory, Review, Reference or My notes) in a window that fills the screen. Open an item to use it" />
+                          ToolTip="Opens the tab you are on (Learn, Example, Exercise, Laboratory, Review, Reference, My notes, Ask the AI or Print) in a window that fills the screen. Open an item to use it" />
                 <Separator />
                 <MenuItem Header="_Read aloud" InputGestureText="Ctrl+Shift+A" Command="{x:Static local:MainWindow.ReadAloud}" ToolTipService.ShowOnDisabled="True"
                           ToolTip="Reads an item's Learn, Laboratory, Review or Reference tab aloud; again to pause. Open an item to use it" />
@@ -128,7 +140,7 @@
             <!-- The AI, optional (Ron, 2026-11-15; Learning Core plan 3.8): through the shared AI Manager. -->
             <MenuItem Header="_AI" SubmenuOpened="AiMenu_Opened">
                 <MenuItem x:Name="AskAiItem" Header="_Ask the AI about this item…" Click="AskAi_Click" ToolTipService.ShowOnDisabled="True"
-                          ToolTip="Opens this item's My notes tab with the cursor in Ask the AI: ask a question about the topic, then keep the answer in My notes or discard it" />
+                          ToolTip="Opens this item's Ask the AI tab with the cursor in the question box: ask a question about the topic, then keep the answer in My notes or discard it" />
                 <Separator />
                 <MenuItem Header="AI _settings…" Click="AiSettings_Click"
                           ToolTip="Optional: choose the AI company and paste its key. Kept on this computer only, and shared with Dr. Ron Eaglin's other programs" />
@@ -156,6 +168,22 @@
         <!-- Status line: always says what to do next. -->
         <Border DockPanel.Dock="Bottom" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="12,6">
             <TextBlock x:Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+        </Border>
+
+        <!-- W.8 (Ron, 2026-11-25): PlusBook Learning folds to the left, leaving this strip to open it again, as help does on the right. -->
+        <Border x:Name="PathStrip" DockPanel.Dock="Left" Visibility="Collapsed" KeyboardNavigation.TabIndex="0" Background="{DynamicResource MenuBarBrush}"
+                BorderBrush="{DynamicResource MenuBarLineBrush}" BorderThickness="0,0,1,0">
+            <Button x:Name="PathStripButton" Command="{x:Static local:MainWindow.ToggleMenu}" Style="{StaticResource MenuBarButton}" VerticalAlignment="Stretch" VerticalContentAlignment="Top"
+                    Padding="6,12" BorderThickness="0"
+                    AutomationProperties.Name="Show the menu"
+                    ToolTip="Shows PlusBook Learning, the menu of the book's modules and items, again (F2)">
+                <StackPanel>
+                    <TextBlock Text="▸" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                    <TextBlock Text="Menu (F2)">
+                        <TextBlock.LayoutTransform><RotateTransform Angle="90" /></TextBlock.LayoutTransform>
+                    </TextBlock>
+                </StackPanel>
+            </Button>
         </Border>
 
         <!-- Plan W.4 (Ron, 2026-11-23): help folds to the right, leaving this strip to open it again, so the page has the room. -->
@@ -196,11 +224,11 @@
                     </TextBlock>
                     <TextBlock Text="PlusBook Learning (left: the path in lavender, its block in green)" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,6,0,2" />
                     <TextBlock Style="{StaticResource Lead}">
-                        The modules, in order, each with its items. The arrow beside a module opens or folds it; Collapse Menu folds them all. PlusBook Tools, at the top, holds My progress (the whole path at a glance), Hand in a report, My notes and the Glossary; the totals, your time, the key to the marks and Course Links are at the bottom, under PlusBook Learning (choose it to fold them down and give the path more room). A module still being written says In development. The mark says how far you have got: ○ not started, ◐ started, ✓ complete; a module can also be ★ mastered (every outcome mastered) or ↺ review suggested. Choose a module to see what it teaches and what to finish first; choose an item to work on it.
+                        The modules, in order, each with its items. The arrow beside a module opens or folds it; Fold the modules folds them all. PlusBook Tools, at the top, holds My progress (the whole path at a glance), Hand in a report, My notes, the Glossary and the Tools; the totals, your time, the key to the marks and Course Links are at the bottom, under PlusBook Learning (choose it to fold them down and give the path more room). A module still being written says In development. The mark says how far you have got: ○ not started, ◐ started, ✓ complete; a module can also be ★ mastered (every outcome mastered) or ↺ review suggested. Choose a module to see what it teaches, what to finish first and the courses its outcomes meet; choose an item to work on it. Hide menu (the lavender bar at the top, or F2) hides PlusBook Learning to the left so the page has more room; the Menu strip at the left edge shows it again.
                     </TextBlock>
                     <TextBlock Text="An item's tabs" FontWeight="SemiBold" Margin="0,6,0,2" />
                     <TextBlock Style="{StaticResource Lead}">
-                        Learn: read the lesson. Example: a working program on a machine like the exercise's (not the same one): run it, and see a common mistake. Exercise: write your own program and check it, or answer practice questions. Laboratory: the lab exercise you do live on the real PLC, when the item has one. Review: the key takeaways, key terms, flashcards and a self-test that counts for nothing. Reference: the symbols and rules the item uses, on one page. My notes: your own notes on the item, and Ask the AI (optional). Pop out gives a program and its machine a window of their own.
+                        Learn: read the lesson. Example: a working program on a machine like the exercise's (not the same one): run it, and see a common mistake. Exercise: write your own program and check it, or answer practice questions. Laboratory: the lab exercise you do live on the real PLC, when the item has one. Review: the key takeaways, key terms, flashcards and a self-test that counts for nothing. Reference: the symbols and rules the item uses, on one page. My notes: your own notes on the item, and Send feedback about this page. Ask the AI (optional): a question about the item, answered from its lesson. Print: the whole module as text, to print or save. Pop out gives a tab a window of its own.
                     </TextBlock>
                     <TextBlock Text="Completing an item" FontWeight="SemiBold" Margin="0,6,0,2" />
                     <TextBlock Style="{StaticResource Lead}">
@@ -216,7 +244,7 @@
                     </TextBlock>
                     <TextBlock Text="My notes" FontWeight="SemiBold" Margin="0,6,0,2" />
                     <TextBlock Style="{StaticResource Lead}">
-                        Key terms have a dotted underline: point at one to read its meaning; Go ▸ Glossary has them all. Review (Ctrl+5) sums up an item: takeaways, key terms, flashcards and a self-test. 🔊 Read aloud (Ctrl+Shift+A) reads a page to you. Write your own notes as you learn: on an item's My notes tab (Ctrl+7), or right-click a paragraph of a lesson and choose Add a note to this paragraph (a ✎ after it shows the note). Only you see them; they are kept in your progress file. My notes in the path (Ctrl+Shift+N) has them all, with a search box. The My notes tab can also ask the AI a question about the item (optional: AI ▸ AI settings…); you choose whether to keep its answer. If your class gives you its course website and LMS address, Course Links… (under PlusBook Learning; open it if it is folded, or Learner ▸ Course links…) keeps them, with buttons that open them.
+                        Key terms have a dotted underline: point at one to read its meaning; Go ▸ Glossary has them all. Review (Ctrl+5) sums up an item: takeaways, key terms, flashcards and a self-test. 🔊 Read aloud (Ctrl+Shift+A) reads a page to you. Write your own notes as you learn: on an item's My notes tab (Ctrl+7), or right-click a paragraph of a lesson and choose Add a note to this paragraph (a ✎ after it shows the note). Only you see them; they are kept in your progress file. My notes in the path (Ctrl+Shift+N) has them all, with a search box. The Ask the AI tab (optional: AI ▸ AI settings…) asks an AI a question about the item; you choose whether to keep its answer in My notes. If your class gives you its course website and LMS address, Course Links… (under PlusBook Learning; open it if it is folded, or Learner ▸ Course links…) keeps them, with buttons that open them.
                     </TextBlock>
                     <TextBlock Text="Your progress" FontWeight="SemiBold" Margin="0,6,0,2" />
                     <TextBlock Style="{StaticResource Lead}">
@@ -236,12 +264,16 @@
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="PathColumn" Width="320" MinWidth="220" />
-                <ColumnDefinition Width="5" />
+                <ColumnDefinition x:Name="SplitterColumn" Width="5" />
                 <ColumnDefinition x:Name="PageColumn" Width="*" MinWidth="600" />
             </Grid.ColumnDefinitions>
 
             <!-- PlusBook Learning (Ron, 2026-11-23; plan W.5): the tree lavender, the block under it light green, in every PlusBook. -->
-            <Grid Background="{DynamicResource FilesBrush}" KeyboardNavigation.TabIndex="1">
+            <DockPanel x:Name="PathPanel" Background="{DynamicResource FilesBrush}" KeyboardNavigation.TabIndex="1">
+            <Button x:Name="HideMenuButton" DockPanel.Dock="Top" Content="◂ Hide menu" AutomationProperties.Name="Hide the menu" Command="{x:Static local:MainWindow.ToggleMenu}"
+                    Style="{StaticResource MenuBarButton}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="8,7" BorderThickness="0,0,0,1"
+                    ToolTip="Hides PlusBook Learning to the left, so the page has more room; the lavender Menu strip at the left edge (or F2) shows it again" />
+            <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
@@ -303,11 +335,12 @@
                                ToolTip="In the modules written so far. Go ▸ My progress has the detail" />
                     <TextBlock x:Name="PathTime" Text="{Binding TimeText}" Style="{StaticResource Lead}" Margin="0,2,0,0" Foreground="{DynamicResource InkBrush}"
                                ToolTip="Time counts while you are using PLC+ (a key or the mouse in the last two minutes), not while it sits idle" />
-                    <TextBlock x:Name="PathKey" Text="+ PlusBook Tools · ★ mastered · ✓ complete · ↺ review · ◐ started · ○ not started · – in development" Style="{StaticResource Lead}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap" />
-                    <!-- Plan W.1: PLC+ is one part, so it has no part rows; Collapse Menu folds every module to its row. -->
-                    <Button x:Name="FoldPartsButton" Content="Collapse Menu" Click="FoldParts_Click" Margin="0,6,0,0" HorizontalAlignment="Left"
+                    <TextBlock x:Name="PathKey" Text="+ PlusBook Tools · ★ mastered · ✓ complete · ↺ review · ◐ started · ○ not started · – in development (Modules 9, 10 and 12)" Style="{StaticResource Lead}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap" />
+                    <!-- Plan W.1: PLC+ is one part, so it has no part rows. W.11 (Ron, 2026-11-25): Collapse Menu says what it does; with no
+                         parts it folds the modules, so it is "Fold the modules" (Hide menu, above, hides the whole path). -->
+                    <Button x:Name="FoldPartsButton" Content="Fold the modules" Click="FoldParts_Click" Margin="0,6,0,0" HorizontalAlignment="Left"
                             AutomationProperties.HelpText="Open a module again with the arrow beside it, or the → key; each module opens and folds on its own"
-                            ToolTip="Collapse the chapter menu to show only the modules" />
+                            ToolTip="Folds the path to show PlusBook Tools and the modules, one row each (it stays open; to hide it, use Hide menu, F2)" />
                     <!-- Course Links (Learning Core plan 3.10; named so by Ron, 2026-11-23): the course's text and the LMS, or a way to add them. -->
                     <WrapPanel x:Name="CourseLinksRow" Margin="0,6,0,0">
                         <Button x:Name="CourseTextButton" Content="📘 Course website" Click="CourseText_Click" Margin="0,0,6,4" Visibility="Collapsed" />
@@ -318,8 +351,9 @@
                 </StackPanel>
                 </Expander>
             </Grid>
+            </DockPanel>
 
-            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="{DynamicResource LineBrush}" Focusable="False"
+            <GridSplitter x:Name="PathSplitter" Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="{DynamicResource LineBrush}" Focusable="False"
                           ToolTip="Drag to make PlusBook Learning wider or narrower" />
 
             <!-- My progress (plan 7.2–7.5) -->
@@ -352,6 +386,9 @@
             <DockPanel x:Name="GlossaryPage" Grid.Column="2" Margin="18,12,16,10" KeyboardNavigation.TabIndex="2" Visibility="Collapsed">
                 <local:GlossaryPanel x:Name="GlossaryView" />
             </DockPanel>
+
+            <!-- Tools: the free Tools (D8; Learning.Wpf's shared Tools page) -->
+            <lw:ToolsPanel x:Name="ToolsPage" Grid.Column="2" Margin="18,12,16,10" KeyboardNavigation.TabIndex="2" Visibility="Collapsed" />
 
             <!-- A module's first page -->
             <DockPanel x:Name="ModulePage" Grid.Column="2" Margin="18,12,16,10" KeyboardNavigation.TabIndex="2" Visibility="Collapsed">
@@ -458,8 +495,16 @@
                         <local:MarkdownView x:Name="ReferenceView" AutomationProperties.Name="Reference" />
                     </TabItem>
                     <!-- My notes (Ron, 2026-11-15: a tab, in place of the pane beside the tabs; Learning Core plan 3.2, 3.8). -->
-                    <TabItem x:Name="NotesTab" Header="My no_tes" ToolTip="Your own notes on this item, a box to write one, and Ask the AI (Ctrl+7)">
+                    <TabItem x:Name="NotesTab" Header="My no_tes" ToolTip="Your own notes on this item, a box to write one, and Send feedback about this page (Ctrl+7)">
                         <local:NotesPanel x:Name="ItemNotes" />
+                    </TabItem>
+                    <!-- W.9 (Ron, 2026-11-25): Ask the AI on its own tab, marked optional, with room to grow beyond a text box. -->
+                    <TabItem x:Name="AiTab" Header="As_k the AI (optional)" ToolTip="Optional: ask an AI a question about this item; PLC+ works fully without it (Ctrl+8)">
+                        <local:NotesPanel x:Name="ItemAi" AiTab="True" />
+                    </TabItem>
+                    <!-- W.12 (Ron, 2026-11-30): the whole module as text, to print or save; the Learning Core's PrintPanel (1.39.1). -->
+                    <TabItem x:Name="PrintTab" Header="_Print" ToolTip="The whole module as text, to print or save: its outcomes and the courses they meet, every lesson, its written examples, each exercise as it is set, the lab pages and the Reference pages (Ctrl+9)">
+                        <lw:PrintPanel x:Name="PrintView" />
                     </TabItem>
                 </TabControl>
             </DockPanel>
