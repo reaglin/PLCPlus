@@ -310,6 +310,18 @@ public sealed class Tank : SceneComponent
             var change = (long)Math.Round(v.RatePercentPerSecond * ms); // percent/s × ms = thousandths of a percent
             level += v.Inlet ? change : -change;
         }
+        foreach (var cv in Owner?.Components.OfType<ControlValve>() ?? [])
+        {
+            if (!Is(cv.Tank, Id)) continue;
+            var change = (long)Math.Round(cv.MaxRatePercentPerSecond * cv.Opening / 100 * ms);
+            level += cv.Inlet ? change : -change;
+        }
+        foreach (var hv in Owner?.Components.OfType<HandValve>() ?? [])
+        {
+            if (!hv.Open || !Is(hv.Tank, Id)) continue;
+            var change = (long)Math.Round(hv.RatePercentPerSecond * ms);
+            level += hv.Inlet ? change : -change;
+        }
         if (level > 100_000) { Overflowed = true; level = 100_000; }
         _milli = Math.Max(0, level);
     }

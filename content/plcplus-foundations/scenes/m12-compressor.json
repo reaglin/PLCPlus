@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "m12-compressor",
+  "title": "Air compressor with an HMI",
+  "description": "An air compressor with Start and Stop, a pressure switch, and an HMI message showing its state.",
+  "width": 540,
+  "height": 300,
+  "components": [
+    {
+      "type": "pushButton",
+      "id": "start",
+      "label": "Start",
+      "tag": "StartPB",
+      "color": "green",
+      "x": 20,
+      "y": 20
+    },
+    {
+      "type": "pushButton",
+      "id": "stop",
+      "label": "Stop",
+      "tag": "StopPB",
+      "color": "red",
+      "x": 20,
+      "y": 110,
+      "normallyClosed": true
+    },
+    {
+      "type": "selectorSwitch",
+      "id": "pressure",
+      "label": "Pressure switch",
+      "tag": "PressureOk",
+      "positions": [
+        "Low",
+        "Full"
+      ],
+      "x": 20,
+      "y": 210
+    },
+    {
+      "type": "motor",
+      "id": "comp",
+      "label": "Compressor",
+      "runTag": "Compressor",
+      "startTimeMs": 500,
+      "x": 300,
+      "y": 20
+    },
+    {
+      "type": "hmiIndicator",
+      "id": "status",
+      "label": "Compressor status",
+      "tag": "CompStatus",
+      "x": 260,
+      "y": 150,
+      "states": [
+        {
+          "value": 0,
+          "text": "Off",
+          "style": "normal"
+        },
+        {
+          "value": 1,
+          "text": "Running: loading",
+          "style": "running"
+        },
+        {
+          "value": 2,
+          "text": "Running: unloaded (full pressure)",
+          "style": "normal"
+        }
+      ]
+    }
+  ]
+}

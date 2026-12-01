@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "m12-fan-vfd",
+  "title": "Supply fan on a drive",
+  "description": "A supply fan on a variable-frequency drive with a Fan switch and a Low/High speed switch.",
+  "width": 560,
+  "height": 300,
+  "components": [
+    {
+      "type": "selectorSwitch",
+      "id": "fan",
+      "label": "Fan",
+      "tag": "FanOn",
+      "positions": [
+        "Off",
+        "On"
+      ],
+      "x": 20,
+      "y": 20
+    },
+    {
+      "type": "selectorSwitch",
+      "id": "speed",
+      "label": "Speed",
+      "tag": "HighSpeed",
+      "positions": [
+        "Low",
+        "High"
+      ],
+      "x": 20,
+      "y": 110
+    },
+    {
+      "type": "vfd",
+      "id": "drive",
+      "label": "Fan drive",
+      "runTag": "FanRun",
+      "speedRefTag": "FanRef",
+      "atSpeedTag": "FanAtSpeed",
+      "accelSeconds": 4,
+      "decelSeconds": 4,
+      "x": 220,
+      "y": 40
+    },
+    {
+      "type": "pilotLight",
+      "id": "at",
+      "label": "At speed",
+      "tag": "AtSpeedLight",
+      "color": "green",
+      "x": 220,
+      "y": 220
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "m10-fan-speed",
+  "title": "Cooling fan on a drive",
+  "description": "A cooling fan on a variable-frequency drive. The temperature is set on a thumbwheel; the drive ramps the fan to the speed the PLC asks for.",
+  "width": 560,
+  "height": 260,
+  "components": [
+    {
+      "type": "thumbwheel",
+      "id": "temp",
+      "label": "Temperature, °C",
+      "tag": "Temp",
+      "digits": 2,
+      "value": 20,
+      "x": 20,
+      "y": 30
+    },
+    {
+      "type": "vfd",
+      "id": "fan",
+      "label": "Fan drive",
+      "runTag": "FanRun",
+      "speedRefTag": "FanSpeed",
+      "accelSeconds": 3,
+      "decelSeconds": 3,
+      "x": 250,
+      "y": 40
+    }
+  ]
+}

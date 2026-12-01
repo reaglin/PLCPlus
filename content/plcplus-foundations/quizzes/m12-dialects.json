@@ -1,0 +1,94 @@
+{
+  "id": "plc.m12.dialects.quiz",
+  "title": "Practice: vendor dialects",
+  "passThreshold": 0.8,
+  "practice": true,
+  "questions": [
+    {
+      "id": "q1",
+      "kind": "match",
+      "objective": "plc.m12.o2",
+      "prompt": "Match each IEC 61131-3 name with its Allen-Bradley (Studio 5000) one.",
+      "pairs": [
+        {
+          "left": "normally open contact -| |-",
+          "right": "XIC"
+        },
+        {
+          "left": "normally closed contact -|/|-",
+          "right": "XIO"
+        },
+        {
+          "left": "coil -( )-",
+          "right": "OTE"
+        },
+        {
+          "left": "set coil -(S)-",
+          "right": "OTL"
+        },
+        {
+          "left": "retentive timer TONR",
+          "right": "RTO"
+        }
+      ],
+      "explanation": "XIC: examine if closed (the tag is TRUE); XIO: examine if open (FALSE); OTE energize; OTL latch; RTO retentive timer on."
+    },
+    {
+      "id": "q2",
+      "kind": "numeric",
+      "objective": "plc.m12.o2",
+      "prompt": "An Allen-Bradley TON should time **2.5 seconds**. What number goes in its Preset?",
+      "answer": 2500,
+      "tolerance": 0,
+      "explanation": "Logix timer presets are in milliseconds: 2.5 s is 2500."
+    },
+    {
+      "id": "q3",
+      "kind": "choice",
+      "objective": "plc.m12.o2",
+      "prompt": "Which bit of an Allen-Bradley TON is TRUE once it has timed out, as an IEC TON's Q is?",
+      "options": [
+        ".DN",
+        ".EN",
+        ".TT",
+        ".ACC"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ".DN is done; .EN is enabled (the rung is TRUE); .TT is timing; .ACC is the time so far."
+    },
+    {
+      "id": "q4",
+      "kind": "choice",
+      "objective": "plc.m12.o2",
+      "prompt": "In an old SLC 500 program, what is **I:1/0**?",
+      "options": [
+        "Input slot 1, bit 0",
+        "Output slot 1, bit 0",
+        "A memory bit",
+        "A timer"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "I: is the input image; 1 the slot; /0 the bit. O:2/3 would be output slot 2, bit 3."
+    },
+    {
+      "id": "q5",
+      "kind": "choice",
+      "objective": "plc.m12.o2",
+      "prompt": "In a Siemens program, which is an output?",
+      "options": [
+        "Q 0.0",
+        "I 0.0",
+        "M 0.0",
+        "DB1"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Siemens uses I for inputs, Q for outputs, M for memory, and data blocks (DB) for data."
+    }
+  ]
+}

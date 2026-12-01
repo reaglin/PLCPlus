@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "u9.pressure-check",
+  "title": "Read a pressure in raw counts",
+  "brief": "Above 5 bar is lit while the pressure is over 5 bar: in raw counts, over 12000 (12 mA). Signal lost is lit while PressRaw is below 3600 (3.6 mA): no working transmitter sends that little, so the wire is broken.",
+  "scene": "m9-pressure-check",
+  "passThreshold": 1.0,
+  "hints": [
+    "Compare PressRaw, not bar: the PLC only has the raw count.",
+    "GT PressRaw 12000 for one lamp; LT PressRaw 3600 for the other."
+  ],
+  "scenarios": [
+    {
+      "name": "6 bar lights Above 5 bar",
+      "points": 1,
+      "durationSeconds": 1.0,
+      "events": [
+        {
+          "t": 0,
+          "operate": "pt",
+          "value": 6
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.2,
+          "tag": "Above5",
+          "expect": "TRUE",
+          "says": "6 bar is 13600 counts: Above 5 bar should be lit."
+        },
+        {
+          "at": 0.2,
+          "tag": "SignalLost",
+          "expect": "FALSE",
+          "says": "A working transmitter: Signal lost should be off."
+        }
+      ]
+    },
+    {
+      "name": "0 bar is a live signal",
+      "points": 1,
+      "durationSeconds": 1.0,
+      "events": [
+        {
+          "t": 0,
+          "operate": "pt",
+          "value": 0
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.2,
+          "tag": "Above5",
+          "expect": "FALSE",
+          "says": "0 bar is 4000 counts (4 mA): Above 5 bar should be off."
+        },
+        {
+          "at": 0.2,
+          "tag": "SignalLost",
+          "expect": "FALSE",
+          "says": "4 mA is a working signal, not a lost one."
+        }
+      ]
+    },
+    {
+      "name": "A broken wire",
+      "points": 1,
+      "durationSeconds": 1.0,
+      "events": [
+        {
+          "t": 0,
+          "operate": "pt",
+          "value": 3
+        },
+        {
+          "t": 0.5,
+          "operate": "pt",
+          "active": true
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.8,
+          "tag": "SignalLost",
+          "expect": "TRUE",
+          "says": "With the wire broken PressRaw is 0: Signal lost should be lit."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "name": "High and low level alarms (a common mistake)",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "LevelRaw",
+      "type": "INT",
+      "io": "input",
+      "comment": "4000 at 0 %, 20000 at 100 %"
+    },
+    {
+      "name": "AckPB",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "Acknowledge button"
+    },
+    {
+      "name": "HighAlarm",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "LowAlarm",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Horn",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Level",
+      "type": "REAL"
+    },
+    {
+      "name": "Acked",
+      "type": "BOOL"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "Scale to %.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "SCP",
+                "operands": {
+                  "IN": "LevelRaw",
+                  "INMIN": "4000",
+                  "INMAX": "20000",
+                  "SCMIN": "0.0",
+                  "SCMAX": "100.0",
+                  "OUT": "Level"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "85 % or more: High level, with no deadband.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "GE",
+                "operands": {
+                  "IN1": "Level",
+                  "IN2": "85.0"
+                }
+              },
+              {
+                "kind": "coil",
+                "tag": "HighAlarm",
+                "coil": "normal"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "15 % or less: Low level, with no deadband.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "LE",
+                "operands": {
+                  "IN1": "Level",
+                  "IN2": "15.0"
+                }
+              },
+              {
+                "kind": "coil",
+                "tag": "LowAlarm",
+                "coil": "normal"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "A new high alarm: not acknowledged yet.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "HighAlarm",
+                "contact": "positiveEdge"
+              },
+              {
+                "kind": "coil",
+                "tag": "Acked",
+                "coil": "reset"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Acknowledge.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "AckPB",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "coil",
+                "tag": "Acked",
+                "coil": "set"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "The horn.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "HighAlarm",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "contact",
+                "tag": "Acked",
+                "contact": "normallyClosed"
+              },
+              {
+                "kind": "coil",
+                "tag": "Horn",
+                "coil": "normal"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

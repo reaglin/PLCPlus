@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "name": "A heartbeat watchdog (a common mistake)",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "StopPB",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "wired normally closed"
+    },
+    {
+      "name": "RackHeartbeat",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "changes every 0.5 s while the link is up"
+    },
+    {
+      "name": "Conveyor",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "CommFault",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Watchdog",
+      "type": "TON"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "Heartbeat FALSE for 2 s: a comm fault?",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "RackHeartbeat",
+                "contact": "normallyClosed"
+              },
+              {
+                "kind": "box",
+                "instruction": "TON",
+                "instance": "Watchdog",
+                "operands": {
+                  "PT": "T#2s"
+                }
+              },
+              {
+                "kind": "coil",
+                "tag": "CommFault",
+                "coil": "normal"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "The conveyor.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "parallel",
+                "branches": [
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "StartPB",
+                        "contact": "normallyOpen"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "Conveyor",
+                        "contact": "normallyOpen"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "contact",
+                "tag": "StopPB",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "contact",
+                "tag": "CommFault",
+                "contact": "normallyClosed"
+              },
+              {
+                "kind": "coil",
+                "tag": "Conveyor",
+                "coil": "normal"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

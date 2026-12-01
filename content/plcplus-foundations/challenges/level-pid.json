@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "id": "u9.level-pid",
+  "title": "Hold a level with a PID loop",
+  "brief": "Hold the tank's level at the set point. Scale LevelRaw to Level (0-100 %, a REAL). Add a PID box with the instance LevelLoop: PV Level, SP LevelSP, and its CV into FillValve. More valve raises the level, so leave DIRECT out. Choose KP and TI so the level is within 2 % of the set point by 30 s and stays there, with the outlet open or shut.",
+  "scene": "m9-level-pid",
+  "constraints": {
+    "requiredInstructions": [
+      "PID"
+    ]
+  },
+  "passThreshold": 1.0,
+  "hints": [
+    "Two rungs: SCP LevelRaw to Level; then the PID box (Box ▾ ▸ Analog and PID ▸ PID).",
+    "Try KP 10.0 and TI T#10s, then watch the trend.",
+    "If the level settles a few % short of the set point, the integral is missing (TI)."
+  ],
+  "scenarios": [
+    {
+      "name": "From 20 % to 50 %, the outlet open",
+      "points": 1,
+      "durationSeconds": 50.0,
+      "hint": "With the outlet open the valve must stay about 40 % open at the set point. P alone leaves an error to hold it there: add the integral (TI).",
+      "events": [],
+      "assertions": [
+        {
+          "at": 50.0,
+          "tag": "@tank.level",
+          "expect": "50.0",
+          "says": "The level should end at the 50 % set point.",
+          "tolerance": 2.0
+        }
+      ],
+      "invariants": [
+        {
+          "tag": "@tank.level",
+          "after": 30,
+          "says": "From 30 s the level should stay within 2 % of the set point.",
+          "min": 48,
+          "max": 52
+        },
+        {
+          "neverAllTrue": [
+            "@tank.overflow"
+          ],
+          "says": "The tank must never overflow."
+        }
+      ]
+    },
+    {
+      "name": "A new set point: 70 %",
+      "points": 1,
+      "durationSeconds": 60.0,
+      "events": [
+        {
+          "t": 0,
+          "operate": "sp",
+          "value": 70
+        }
+      ],
+      "assertions": [
+        {
+          "at": 60.0,
+          "tag": "@tank.level",
+          "expect": "70.0",
+          "says": "The level should end at the 70 % set point.",
+          "tolerance": 2.0
+        }
+      ],
+      "invariants": [
+        {
+          "tag": "@tank.level",
+          "after": 0,
+          "says": "The level should not overshoot 70 % by more than a few %.",
+          "max": 75
+        },
+        {
+          "tag": "@tank.level",
+          "after": 40,
+          "says": "From 40 s the level should stay within 2 % of 70 %.",
+          "min": 68,
+          "max": 72
+        }
+      ]
+    },
+    {
+      "name": "The set point lowered to 30 % at 40 s",
+      "points": 1,
+      "durationSeconds": 90.0,
+      "hidden": true,
+      "events": [
+        {
+          "t": 40.0,
+          "operate": "sp",
+          "value": 30
+        }
+      ],
+      "assertions": [],
+      "invariants": [
+        {
+          "tag": "@tank.level",
+          "after": 70,
+          "says": "",
+          "min": 28,
+          "max": 32
+        }
+      ]
+    }
+  ]
+}

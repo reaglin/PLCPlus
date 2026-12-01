@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "name": "One function block for two pumps (works)",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "Start1",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "Stop1",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "wired normally closed"
+    },
+    {
+      "name": "Pump1Running",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "pump 1's running feedback"
+    },
+    {
+      "name": "Start2",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "Stop2",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "wired normally closed"
+    },
+    {
+      "name": "Pump2Running",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "pump 2's running feedback"
+    },
+    {
+      "name": "Pump1",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Fault1",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Pump2",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Fault2",
+      "type": "BOOL",
+      "io": "output"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "language": "st",
+      "text": "FUNCTION_BLOCK PumpControl\nVAR_INPUT\n    Start : BOOL;\n    Stop : BOOL;       (* wired normally closed: TRUE until pressed *)\n    Running : BOOL;    (* the motor's running feedback *)\nEND_VAR\nVAR_OUTPUT\n    Run : BOOL;\n    Fault : BOOL;\nEND_VAR\nVAR\n    NoFeedback : TON;\nEND_VAR\n    (* No running feedback 2 s after Run: the motor did not start. *)\n    NoFeedback(IN := Run AND NOT Running, PT := T#2s);\n    IF NoFeedback.Q THEN\n        Fault := TRUE;\n    END_IF;\n    (* Stop clears a fault. *)\n    IF NOT Stop THEN\n        Fault := FALSE;\n    END_IF;\n    Run := (Start OR Run) AND Stop AND NOT Fault;\nEND_FUNCTION_BLOCK\n\nVAR\n    P1, P2 : PumpControl;\nEND_VAR\nP1(Start := Start1, Stop := Stop1, Running := Pump1Running, Run => Pump1, Fault => Fault1);\nP2(Start := Start2, Stop := Stop2, Running := Pump2Running, Run => Pump2, Fault => Fault2);\n",
+      "rungs": []
+    }
+  ]
+}

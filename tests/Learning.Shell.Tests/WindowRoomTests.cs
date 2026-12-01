@@ -83,7 +83,7 @@ public sealed partial class WindowRoomTests
                 Assert.Equal("Fold the modules", window.FoldPartsButton.Content);
                 Assert.Equal("Course Links…", window.CourseLinksButton.Content);
                 Assert.StartsWith("+ PlusBook Tools", window.PathKey.Text);
-                Assert.EndsWith("– in development (Modules 9, 10 and 12)", window.PathKey.Text);
+                Assert.EndsWith("– in development", window.PathKey.Text);
             }
             finally { window.Close(); }
         });
@@ -112,23 +112,19 @@ public sealed partial class WindowRoomTests
                 Assert.Equal(Enumerable.Range(1, 12), vm.Roots.Skip(1).Select(r => r.Module!.Number));
                 Assert.Equal(Enumerable.Range(1, 12), vm.ModuleNodes.Select(n => n.Module!.Number));
 
-                // W.6: the modules still to come say "In development", never "Coming later".
-                foreach (var n in new[] { 9, 10, 12 })
-                    Assert.Equal("In development", vm.ModuleNodes.Single(m => m.Module!.Number == n).Detail);
+                // W.6: no module says "Coming later"; since 2026-12-01 (RR.9) every module is written, 9, 10 and 12 too.
+                Assert.All(vm.ModuleNodes, m => Assert.NotEqual("In development", m.Detail));
                 Assert.All(vm.AllNodes, n => Assert.DoesNotContain("oming later", n.Detail + n.SpokenName + n.Tip));
                 var dashboard = vm.DashboardMarkdown();
-                Assert.Contains("In development", dashboard);
-                Assert.Contains("– in development.", dashboard);
                 Assert.DoesNotContain("coming later", dashboard, StringComparison.OrdinalIgnoreCase);
                 Assert.Contains("in PlusBook Tools at the top of the path", dashboard);
 
-                // A module in development: its own page says so.
+                // Module 9 (written 2026-12-01): its own page lists its items, not a notice.
                 vm.SelectModule(vm.ModuleNodes.Single(m => m.Module!.Number == 9).Module!);
                 WpfHost.Pump();
                 Assert.Equal(Visibility.Visible, window.ModulePage.Visibility);
-                Assert.StartsWith("In development", window.ModuleStatusText.Text);
-                Assert.StartsWith("Module 9 is in development", window.StatusText.Text); // and says what to do next
-                Assert.Equal("This screen: a module in development", window.HelpScreenTitle.Text);
+                Assert.DoesNotContain("In development", window.ModuleStatusText.Text);
+                Assert.NotEqual("This screen: a module in development", window.HelpScreenTitle.Text);
 
                 // Choosing PlusBook Tools opens it with My progress.
                 vm.Common.IsExpanded = false;

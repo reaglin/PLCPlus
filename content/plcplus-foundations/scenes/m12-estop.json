@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "m12-estop",
+  "title": "Extraction fan with an emergency stop",
+  "description": "An extraction fan with an emergency stop, a Reset button, Start and Stop. In a real panel the E-stop opens a safety relay that cuts the motor's power; here the PLC only watches it.",
+  "width": 560,
+  "height": 260,
+  "components": [
+    {
+      "type": "emergencyStop",
+      "id": "estop",
+      "label": "E-stop",
+      "tag": "EStop",
+      "x": 20,
+      "y": 20
+    },
+    {
+      "type": "pushButton",
+      "id": "reset",
+      "label": "Reset",
+      "tag": "ResetPB",
+      "color": "amber",
+      "x": 20,
+      "y": 110
+    },
+    {
+      "type": "pushButton",
+      "id": "start",
+      "label": "Start",
+      "tag": "StartPB",
+      "color": "green",
+      "x": 170,
+      "y": 20
+    },
+    {
+      "type": "pushButton",
+      "id": "stop",
+      "label": "Stop",
+      "tag": "StopPB",
+      "color": "red",
+      "x": 170,
+      "y": 110,
+      "normallyClosed": true
+    },
+    {
+      "type": "motor",
+      "id": "fan",
+      "label": "Fan",
+      "runTag": "Fan",
+      "startTimeMs": 500,
+      "x": 360,
+      "y": 20
+    },
+    {
+      "type": "pilotLight",
+      "id": "ready",
+      "label": "Ready",
+      "tag": "Ready",
+      "color": "green",
+      "x": 360,
+      "y": 150
+    }
+  ]
+}

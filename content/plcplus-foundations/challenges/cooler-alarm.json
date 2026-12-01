@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "u9.cooler-alarm",
+  "title": "An alarm with a deadband",
+  "brief": "High temperature comes on above -15 °C and goes off again only below -17 °C: a 2 °C deadband, so a temperature hovering near -15 °C does not switch the alarm on and off.",
+  "scene": "m9-cooler",
+  "passThreshold": 1.0,
+  "hints": [
+    "Set the alarm with one compare and reset it with another, lower one."
+  ],
+  "scenarios": [
+    {
+      "name": "Warming past -15 °C sets the alarm",
+      "points": 1,
+      "durationSeconds": 1.0,
+      "events": [
+        {
+          "t": 0,
+          "operate": "tt",
+          "value": -20
+        },
+        {
+          "t": 0.3,
+          "operate": "tt",
+          "value": -14
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.2,
+          "tag": "HighTemp",
+          "expect": "FALSE",
+          "says": "At -20 °C there is no alarm."
+        },
+        {
+          "at": 0.5,
+          "tag": "HighTemp",
+          "expect": "TRUE",
+          "says": "At -14 °C the room is too warm: the alarm should be on."
+        }
+      ]
+    },
+    {
+      "name": "Inside the deadband it stays on",
+      "points": 1,
+      "durationSeconds": 1.2,
+      "events": [
+        {
+          "t": 0,
+          "operate": "tt",
+          "value": -14
+        },
+        {
+          "t": 0.4,
+          "operate": "tt",
+          "value": -16
+        },
+        {
+          "t": 0.8,
+          "operate": "tt",
+          "value": -18
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.6,
+          "tag": "HighTemp",
+          "expect": "TRUE",
+          "says": "At -16 °C the alarm stays on: it clears only below -17 °C."
+        },
+        {
+          "at": 1.0,
+          "tag": "HighTemp",
+          "expect": "FALSE",
+          "says": "At -18 °C it is cold enough: the alarm clears."
+        }
+      ]
+    }
+  ]
+}

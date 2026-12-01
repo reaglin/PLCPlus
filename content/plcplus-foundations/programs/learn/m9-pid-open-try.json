@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "name": "A PID with no process: watch P, I and CV",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "PV",
+      "type": "REAL",
+      "io": "input",
+      "comment": "the measurement: change it and watch the error"
+    },
+    {
+      "name": "CV",
+      "type": "REAL",
+      "io": "output",
+      "comment": "the output, 0 to 100"
+    },
+    {
+      "name": "Loop",
+      "type": "PID"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "language": "st",
+      "text": "(* No process here: you are the process. SP is 50.0. With PV 40.0 the error is 10:\n   P = KP x E = 20 at once, and I grows by KP x E / TI = 2 each second. Set PV to 50.0: P drops to 0 but I stays. *)\nLoop(PV := PV, SP := 50.0, KP := 2.0, TI := T#10s, CV => CV);\n",
+      "rungs": []
+    }
+  ]
+}

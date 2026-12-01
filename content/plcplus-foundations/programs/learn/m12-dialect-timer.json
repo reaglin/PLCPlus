@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "name": "One timer, three dialects",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "Start",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "Lamp",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "T1",
+      "type": "TON"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "PLC+ (IEC): TON with PT T#5s, Q and ET. Allen-Bradley: TON with Preset 5000 (ms), .DN and .ACC. Siemens: TON with PT T#5S, Q and ET.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "Start",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "box",
+                "instruction": "TON",
+                "instance": "T1",
+                "operands": {
+                  "PT": "T#5s"
+                }
+              },
+              {
+                "kind": "coil",
+                "tag": "Lamp",
+                "coil": "normal"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

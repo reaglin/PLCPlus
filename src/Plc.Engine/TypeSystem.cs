@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using Plc.Engine.StructuredText;
 
 namespace Plc.Engine;
 
@@ -18,6 +19,8 @@ public abstract record TypeRef
     public sealed record Array(long Low, long High, TypeRef Element) : TypeRef;
     public sealed record Struct(StructType Definition) : TypeRef;
     public sealed record FunctionBlock(string Name) : TypeRef;
+    /// <summary>A function block written in Structured Text (FUNCTION_BLOCK … END_FUNCTION_BLOCK).</summary>
+    public sealed record UserBlock(StFunctionBlock Definition) : TypeRef;
 }
 
 /// <summary>
@@ -33,14 +36,20 @@ public sealed class TypeSystem
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private readonly Dictionary<string, StructType> _structs;
+    private readonly Dictionary<string, StFunctionBlock> _blocks;
     private readonly IDialect _dialect;
 
     public TypeSystem(PlcProject project, IDialect dialect)
     {
         _structs = new(StringComparer.OrdinalIgnoreCase);
         foreach (var s in project.Types) _structs.TryAdd(s.Name, s);
+        _blocks = new(StringComparer.OrdinalIgnoreCase);
+        foreach (var fb in StProgram.FunctionBlocks(project)) _blocks.TryAdd(fb.Name, fb);
         _dialect = dialect;
     }
+
+    /// <summary>The function blocks the project's Structured Text declares.</summary>
+    public IReadOnlyDictionary<string, StFunctionBlock> UserBlocks => _blocks;
 
     /// <summary>Parses a type name, or returns null with a reason a beginner can act on.</summary>
     public TypeRef? Parse(string? text, out string? error) => Parse(text, out error, depth: 0);
@@ -61,7 +70,7 @@ public sealed class TypeSystem
             if (hi - lo >= 10_000) { error = $"'{text}' is too big: an array can have at most 10,000 elements."; return null; }
             var element = Parse(m.Groups[3].Value, out error, depth + 1);
             if (element is null) return null;
-            if (element is TypeRef.Array or TypeRef.FunctionBlock)
+            if (element is TypeRef.Array or TypeRef.FunctionBlock or TypeRef.UserBlock)
             {
                 error = $"'{text}': an array's elements must be BOOL, INT, DINT, REAL, TIME or a structure.";
                 return null;
@@ -75,12 +84,19 @@ public sealed class TypeSystem
             {
                 var mt = Parse(member.Type, out error, depth + 1);
                 if (mt is null) return null;
-                if (mt is TypeRef.FunctionBlock) { error = $"Structure {s.Name}: a member cannot be a timer or counter."; return null; }
+                if (mt is TypeRef.FunctionBlock or TypeRef.UserBlock) { error = $"Structure {s.Name}: a member cannot be a timer, counter or function block."; return null; }
             }
             return new TypeRef.Struct(s);
         }
 
         if (_dialect.Find(text)?.FunctionBlockType is not null) return new TypeRef.FunctionBlock(text.ToUpperInvariant());
+        if (_blocks.TryGetValue(text, out var block))
+        {
+            if (depth > 6) { error = $"Function block {block.Name} contains itself, or blocks inside blocks go too deep."; return null; }
+            foreach (var v in block.Variables)
+                if (Parse(v.Type, out error, depth + 1) is null) { error = $"In {block.Name}, {v.Name}: {error}"; return null; }
+            return new TypeRef.UserBlock(block);
+        }
 
         error = $"'{text}' is not a type this PLC knows. Use BOOL, INT, DINT, REAL, TIME, ARRAY[0..9] OF INT, a structure you declared, or a timer or counter type such as TON.";
         return null;
@@ -105,6 +121,43 @@ public sealed class TypeSystem
                     foreach (var x in Flatten($"{prefix}.{m.Name}", mt)) yield return x;
                 }
                 break;
+            case TypeRef.UserBlock u:
+                foreach (var v in u.Definition.Variables)
+                {
+                    var vt = Parse(v.Type, out _) ?? throw new InvalidOperationException($"{u.Definition.Name}.{v.Name}: bad type.");
+                    foreach (var x in Flatten($"{prefix}.{v.Name}", vt)) yield return x;
+                }
+                break;
+        }
+    }
+
+    /// <summary>The timers, counters and other built-in blocks a tag of this type holds (itself, or inside a function block of the learner's).</summary>
+    public IEnumerable<(string Name, string Type)> Instances(string prefix, TypeRef type)
+    {
+        switch (type)
+        {
+            case TypeRef.FunctionBlock f:
+                yield return (prefix, f.Name);
+                break;
+            case TypeRef.UserBlock u:
+                foreach (var v in u.Definition.Variables)
+                    if (Parse(v.Type, out _) is { } vt)
+                        foreach (var x in Instances($"{prefix}.{v.Name}", vt)) yield return x;
+                break;
+        }
+    }
+
+    /// <summary>The starting values of a function block's own variables (prefix.Name, value), from their declarations.</summary>
+    public IEnumerable<(string Name, PlcValue Value)> Initials(string prefix, TypeRef type)
+    {
+        if (type is not TypeRef.UserBlock u) yield break;
+        foreach (var v in u.Definition.Variables)
+        {
+            var vt = Parse(v.Type, out _);
+            if (vt is TypeRef.Elementary e && v.Initial is not null && PlcValue.TryParseLiteral(v.Initial, out var init))
+                yield return ($"{prefix}.{v.Name}", init.ConvertTo(e.Type));
+            else if (vt is TypeRef.UserBlock)
+                foreach (var x in Initials($"{prefix}.{v.Name}", vt)) yield return x;
         }
     }
 
@@ -202,6 +255,12 @@ public sealed class TypeSystem
                     sb.Append('.').Append(member.Name);
                     type = Parse(member.Type, out _) ?? throw new PlcFaultException(FaultKind.Configuration, $"Bad type on {member.Name}.");
                     break;
+                case (Step.Member m, TypeRef.UserBlock u):
+                    var variable = u.Definition.Find(m.Name)
+                        ?? throw new PlcFaultException(FaultKind.Configuration, $"{u.Definition.Name} has no variable called {m.Name}.");
+                    sb.Append('.').Append(variable.Name);
+                    type = Parse(variable.Type, out _) ?? throw new PlcFaultException(FaultKind.Configuration, $"Bad type on {variable.Name}.");
+                    break;
                 default:
                     throw new PlcFaultException(FaultKind.Configuration, $"'{path}' does not fit the type of {sb}.");
             }
@@ -248,6 +307,19 @@ public sealed class TypeSystem
                     sb.Append('.').Append(member.Name);
                     type = Parse(member.Type, out error);
                     if (type is null) return null;
+                    break;
+                case (Step.Member m, TypeRef.UserBlock u):
+                    var variable = u.Definition.Find(m.Name);
+                    if (variable is null) { error = $"'{path}': {u.Definition.Name} has no variable called {m.Name}."; return null; }
+                    sb.Append('.').Append(variable.Name);
+                    type = Parse(variable.Type, out error);
+                    if (type is null) return null;
+                    break;
+                case (Step.Member m, TypeRef.FunctionBlock f):
+                    var spec = _dialect.Find(f.Name)?.Members.FirstOrDefault(x => x.Name.Equals(m.Name, StringComparison.OrdinalIgnoreCase));
+                    if (spec is null) { error = $"'{path}': a {f.Name} has no member called {m.Name}."; return null; }
+                    sb.Append('.').Append(spec.Name);
+                    type = new TypeRef.Elementary(spec.Type);
                     break;
                 case (Step.Index, _):
                     error = $"'{path}': {sb} is not an array, so it has no [index].";

@@ -38,6 +38,8 @@ public sealed class ChallengeConstraints
     public List<string>? RequiredInstructions { get; set; }
     public List<string>? ForbiddenInstructions { get; set; }
     public int? MaxRungs { get; set; }
+    /// <summary>"st" when the program must be written in Structured Text (module 10).</summary>
+    public string? Language { get; set; }
 }
 
 public sealed class Scenario
@@ -56,6 +58,8 @@ public sealed class Scenario
     public List<TimingWindow> Windows { get; set; } = [];
     /// <summary>Ordering: one tag must come on before another ("Yellow before Red").</summary>
     public List<Ordering> Order { get; set; } = [];
+    /// <summary>Faults put into the machine for this test only, written the short way (<c>GuardB:shorted</c>, <c>Run:failed</c>).</summary>
+    public List<string> Faults { get; set; } = [];
 }
 
 /// <summary>
@@ -116,6 +120,11 @@ public sealed class Invariant
     /// open"). One entry means it must never be TRUE at all (<c>@tank.overflow</c>).
     /// </summary>
     public List<string> NeverAllTrue { get; set; } = [];
+    /// <summary>A number (a tag or a probe, such as @tank.level) that must stay between <see cref="Min"/> and <see cref="Max"/> from <see cref="After"/> seconds.</summary>
+    public string? Tag { get; set; }
+    public double? Min { get; set; }
+    public double? Max { get; set; }
+    public double After { get; set; }
     public string? Says { get; set; }
 }
 
@@ -169,8 +178,11 @@ public sealed class PlcChallengeRunner(Func<string, string> loadSceneJson) : ICh
     private static IEnumerable<string> CheckConstraints(PlcProject project, ChallengeConstraints? constraints)
     {
         if (constraints is null) yield break;
+        if (string.Equals(constraints.Language, "st", StringComparison.OrdinalIgnoreCase) && !project.Programs.Any(p => p.IsStructuredText))
+            yield return "This exercise asks for a program in Structured Text.";
         var used = project.Programs.SelectMany(p => p.Rungs).SelectMany(r => Boxes(r.Logic))
             .Select(b => b.Instruction.ToUpperInvariant()).ToHashSet();
+        used.UnionWith(Plc.Engine.StructuredText.StProgram.BlocksCalled(project, IecDialect.Instance).Select(n => n.ToUpperInvariant()));
         foreach (var name in constraints.RequiredInstructions ?? [])
             if (!used.Contains(name.ToUpperInvariant()))
                 yield return $"This challenge asks you to use {name.ToUpperInvariant()}.";
@@ -268,6 +280,12 @@ public sealed class PlcChallengeRunner(Func<string, string> loadSceneJson) : ICh
         return c switch
         {
             SelectorSwitch s => $"{label} switch turned to {(s.Positions.Count == 2 ? s.Positions[active ? 1 : 0] : active ? "On" : "Off")}",
+            Transmitter => active ? $"the {label}'s wire broke" : $"the {label}'s wire is mended",
+            HandValve => $"{label} {(active ? "opened" : "shut")} by hand",
+            Process p => $"{label}: {p.LoadLabel.ToLowerInvariant()} {(active ? "opened" : "shut")}",
+            Vfd => active ? $"{label} tripped on overload" : $"{label}'s overload cleared",
+            Heartbeat => active ? $"{label}'s network cable unplugged" : $"{label}'s network cable plugged back in",
+            GuardDoor => $"{label} {(active ? "opened" : "shut")}",
             SafetyEye => active ? $"something stepped into the {label} beam" : $"the {label} beam is clear again",
             EmergencyStop => active ? $"{label} pressed (latched)" : $"{label} pulled out (released)",
             _ => $"{label} {(active ? "pressed" : "released")}",
@@ -296,6 +314,8 @@ public sealed class PlcChallengeRunner(Func<string, string> loadSceneJson) : ICh
     private static ScenarioOutcome RunScenario(PlcProject project, Scene scene, Scenario scenario,
         Action<PlcRuntime>? attach, List<CheckResult>? checks = null)
     {
+        foreach (var f in scenario.Faults)
+            scene.WiringFaults.Add(WiringFault.Parse(f) ?? throw new InvalidOperationException($"The test's fault '{f}' cannot be read."));
         var runtime = new PlcRuntime(project, IecDialect.Instance, scene);
         attach?.Invoke(runtime);
         var events = scenario.Events.OrderBy(e => e.T).ToList();
@@ -333,6 +353,17 @@ public sealed class PlcChallengeRunner(Func<string, string> loadSceneJson) : ICh
                     failure = inv.Says ?? $"{string.Join(" and ", inv.NeverAllTrue.Select(x => Name(scene, x)))} must never all be on at once.";
                     failedAt = t / 1000.0;
                     break;
+                }
+                if (inv.Tag is { } watched && t >= Ms(inv.After))
+                {
+                    var v = ReadAny(runtime, scene, watched).AsReal;
+                    if (inv.Min is { } min && v < min - 1e-9 || inv.Max is { } max && v > max + 1e-9)
+                    {
+                        failure = (inv.Says ?? $"{Name(scene, watched)} should stay between {inv.Min} and {inv.Max}.")
+                                  + $" At {Seconds(t / 1000.0)} s it was {v.ToString("0.##", CultureInfo.InvariantCulture)}.";
+                        failedAt = t / 1000.0;
+                        break;
+                    }
                 }
             }
 

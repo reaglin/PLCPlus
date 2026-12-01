@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "name": "A thermostat's differential",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "Temp",
+      "type": "INT",
+      "io": "input",
+      "comment": "the room's temperature, °C"
+    },
+    {
+      "name": "Heat",
+      "type": "BOOL",
+      "io": "output"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "19 °C or colder: heat.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "LE",
+                "operands": {
+                  "IN1": "Temp",
+                  "IN2": "19"
+                }
+              },
+              {
+                "kind": "coil",
+                "tag": "Heat",
+                "coil": "set"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "21 °C or warmer: stop.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "GE",
+                "operands": {
+                  "IN1": "Temp",
+                  "IN2": "21"
+                }
+              },
+              {
+                "kind": "coil",
+                "tag": "Heat",
+                "coil": "reset"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

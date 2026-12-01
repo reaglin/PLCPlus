@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "id": "m9-level-pid",
+  "title": "Tank on PID level control",
+  "description": "A tank filled through a control valve (0-100 % open, up to 5 % of the tank a second) and emptied through an outlet the operator opens or shuts. A level transmitter, the set point on a thumbwheel, and a trend.",
+  "width": 700,
+  "height": 360,
+  "components": [
+    {
+      "type": "tank",
+      "id": "tank",
+      "label": "Tank",
+      "initialLevelPercent": 20,
+      "width": 110,
+      "height": 150,
+      "x": 30,
+      "y": 40
+    },
+    {
+      "type": "transmitter",
+      "id": "lt",
+      "label": "Level transmitter",
+      "tag": "LevelRaw",
+      "units": "%",
+      "rangeLow": 0,
+      "rangeHigh": 100,
+      "x": 170,
+      "y": 30,
+      "source": "@tank.level"
+    },
+    {
+      "type": "controlValve",
+      "id": "fv",
+      "label": "Fill valve",
+      "tag": "FillValve",
+      "tank": "tank",
+      "inlet": true,
+      "maxRatePercentPerSecond": 5,
+      "x": 170,
+      "y": 150
+    },
+    {
+      "type": "handValve",
+      "id": "outlet",
+      "label": "Outlet",
+      "tank": "tank",
+      "inlet": false,
+      "ratePercentPerSecond": 2,
+      "x": 170,
+      "y": 200,
+      "open": true
+    },
+    {
+      "type": "thumbwheel",
+      "id": "sp",
+      "label": "Level set point, %",
+      "tag": "LevelSP",
+      "digits": 2,
+      "value": 50,
+      "x": 420,
+      "y": 30
+    },
+    {
+      "type": "trend",
+      "id": "trend",
+      "label": "Trend",
+      "pens": [
+        {
+          "source": "@tank.level",
+          "label": "Level",
+          "color": "blue"
+        },
+        {
+          "source": "@sp.value",
+          "label": "Set point",
+          "color": "black"
+        },
+        {
+          "source": "FillValve",
+          "label": "Valve %",
+          "color": "orange"
+        }
+      ],
+      "spanSeconds": 60,
+      "min": 0,
+      "max": 100,
+      "units": "%",
+      "width": 240,
+      "height": 120,
+      "x": 420,
+      "y": 110
+    }
+  ]
+}

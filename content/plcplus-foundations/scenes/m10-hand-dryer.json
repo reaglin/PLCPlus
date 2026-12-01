@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "m10-hand-dryer",
+  "title": "Hand dryer",
+  "description": "A hand dryer: a sensor sees hands; the fan runs while they are there and for 3 s after; the heater only while they are there.",
+  "width": 520,
+  "height": 260,
+  "components": [
+    {
+      "type": "pushButton",
+      "id": "hands",
+      "label": "Hands under the dryer",
+      "tag": "Hands",
+      "color": "green",
+      "x": 20,
+      "y": 30
+    },
+    {
+      "type": "motor",
+      "id": "fan",
+      "label": "Dryer fan",
+      "runTag": "DryerFan",
+      "startTimeMs": 500,
+      "x": 300,
+      "y": 30
+    },
+    {
+      "type": "pilotLight",
+      "id": "heat",
+      "label": "Heater",
+      "tag": "HeatLamp",
+      "color": "amber",
+      "x": 300,
+      "y": 160
+    }
+  ]
+}

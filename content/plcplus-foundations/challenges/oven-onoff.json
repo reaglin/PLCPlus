@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "u9.oven-onoff",
+  "title": "On/off control with a deadband",
+  "brief": "Keep the oven near the set point by switching the heater fully on (100 %) below set point - 3 °C and fully off above set point + 3 °C.",
+  "scene": "m9-oven-onoff",
+  "passThreshold": 1.0,
+  "hints": [
+    "Heating: on when it is too cold, off when it is too hot."
+  ],
+  "scenarios": [
+    {
+      "name": "Warming up to 150 °C",
+      "points": 1,
+      "durationSeconds": 120.0,
+      "events": [],
+      "assertions": [
+        {
+          "at": 1.0,
+          "tag": "HeaterOut",
+          "expect": "100.0",
+          "says": "The oven starts cold: the heater should be fully on."
+        }
+      ],
+      "invariants": [
+        {
+          "tag": "@oven.pv",
+          "after": 30,
+          "says": "After warming up the temperature should stay near 150 °C, swinging a little each way.",
+          "min": 130,
+          "max": 165
+        }
+      ]
+    }
+  ]
+}

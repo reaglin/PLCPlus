@@ -1,0 +1,159 @@
+{
+  "id": "plc.m9.check.quiz",
+  "title": "Module 9 check: analog and process control",
+  "passThreshold": 0.8,
+  "practice": false,
+  "questions": [
+    {
+      "id": "q1",
+      "kind": "numeric",
+      "objective": "plc.m9.o1",
+      "prompt": "A 0–10 bar pressure transmitter is on PLC+'s analog input (4000 counts at 4 mA, 20000 at 20 mA). What raw count does it give at **2.5 bar**?",
+      "answer": 8000,
+      "tolerance": 0,
+      "explanation": "2.5 bar is a quarter of the range: 4 mA + 16 mA × 0.25 = 8 mA, which the input gives as 8000.",
+      "unit": "counts"
+    },
+    {
+      "id": "q2",
+      "kind": "choice",
+      "objective": "plc.m9.o1",
+      "prompt": "A level transmitter's raw count reads **0**. What does that most likely mean?",
+      "options": [
+        "The wire to the transmitter is broken (or the transmitter has failed): no current flows",
+        "The tank is empty",
+        "The tank is exactly half full",
+        "The transmitter is over its range"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "An empty tank still gives 4 mA, 4000 counts: the live zero. 0 mA (below 3.6 mA, NAMUR NE 43) means the loop is broken."
+    },
+    {
+      "id": "q3",
+      "kind": "numeric",
+      "objective": "plc.m9.o1",
+      "prompt": "A cold room's transmitter covers **−30 to +10 °C** (4000 to 20000 counts). The raw count is **14000**. What temperature is that?",
+      "answer": -5,
+      "tolerance": 0.01,
+      "explanation": "(14000 − 4000) × 40 ÷ 16000 − 30 = 25 − 30 = −5 °C.",
+      "unit": "°C"
+    },
+    {
+      "id": "q4",
+      "kind": "choice",
+      "objective": "plc.m9.o1",
+      "prompt": "A scaling routine does SUB Raw 4000 into Counts, then DIV Counts 16000 into Fraction, then MUL Fraction 100 into Percent, all **INT**. The tank is half full. What does Percent show?",
+      "options": [
+        "0",
+        "50",
+        "100",
+        "The PLC faults"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "8000 ÷ 16000 in whole numbers is 0 (the remainder is dropped), and 0 × 100 is 0. Multiply first, or work in REAL, or use SCP."
+    },
+    {
+      "id": "q5",
+      "kind": "choice",
+      "objective": "plc.m9.o1",
+      "prompt": "A high-level alarm is set at 85 % and reset below 80 %. The level rises to 86 %, then falls to 82 %. Is the alarm on?",
+      "options": [
+        "Yes: between 80 and 85 % it keeps its state, and it was on",
+        "No: 82 % is below 85 %",
+        "Only while the horn sounds",
+        "It flickers on and off"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "That is the deadband: the alarm clears only below 80 %, so a level hovering near 85 % does not make it chatter."
+    },
+    {
+      "id": "q6",
+      "kind": "choice",
+      "objective": "plc.m9.o2",
+      "prompt": "A PID loop drives a **cooling** valve on a chiller: more valve makes the temperature fall. How is it set up?",
+      "options": [
+        "DIRECT on: the error is PV − SP, so a temperature above the set point opens the valve",
+        "DIRECT off: the error is SP − PV",
+        "Either: the integral sorts it out",
+        "With TI at T#0s"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "When more output lowers the PV the loop must act directly. Set it the wrong way and the valve shuts as the chiller warms, all the way to its limit."
+    },
+    {
+      "id": "q7",
+      "kind": "choice",
+      "objective": "plc.m9.o2",
+      "prompt": "A tank's level loop has **P only** (no integral). With the outlet open, the level settles 4 % below the set point. Why?",
+      "options": [
+        "To hold the fill valve open, P needs an error: with no integral, some error must remain (the offset)",
+        "The gain is too high",
+        "The transmitter is badly scaled",
+        "The derivative is fighting the proportional"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "P = KP × error. The valve must stay part open to match the outflow, so the error cannot reach 0. The integral grows until the error is gone."
+    },
+    {
+      "id": "q8",
+      "kind": "choice",
+      "objective": "plc.m9.o2",
+      "prompt": "On a trend, a temperature swings above and below its set point and keeps swinging. Which change is most likely to settle it?",
+      "options": [
+        "Lower KP (and lengthen TI if the swings are slow and large)",
+        "Raise KP",
+        "Shorten TI",
+        "Turn on a large TD"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A loop that oscillates has too much gain, or an integral that acts too fast. Less gain first, one change at a time."
+    },
+    {
+      "id": "q9",
+      "kind": "choice",
+      "objective": "plc.m9.o2",
+      "prompt": "The lab's Allen-Bradley PID has an integral time of **0.5** minutes per repeat. What is that in PLC+'s TIME?",
+      "options": [
+        "T#30s",
+        "T#500ms",
+        "T#5s",
+        "T#0.5s"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Allen-Bradley's PID integral time is in minutes per repeat: 0.5 min is 30 s."
+    },
+    {
+      "id": "q10",
+      "kind": "fault",
+      "objective": "plc.m9.o1",
+      "machine": "u9.tank-alarms",
+      "program": "Works",
+      "fault": "LevelRaw:open",
+      "prompt": "This tank-alarm machine runs the working program, but something is wrong. Look at the level transmitter's words under the machine, the tank, and the alarms. Which fault does it have?",
+      "options": [
+        "The level transmitter's input is open: the PLC reads 0 counts, about −25 %, so the low alarm is on whatever the tank holds",
+        "The tank is really empty",
+        "The high alarm's lamp has failed",
+        "The supply valve is stuck open"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The tank is half full, but the PLC's raw count is 0: (0 − 4000) × 100 ÷ 16000 = −25 %. A reading below the range is the sign of a broken loop."
+    }
+  ]
+}

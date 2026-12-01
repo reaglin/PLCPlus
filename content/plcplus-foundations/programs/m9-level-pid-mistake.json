@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "name": "Hold a level with a PID loop (P only)",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "LevelRaw",
+      "type": "INT",
+      "io": "input",
+      "comment": "4000 at 0 %, 20000 at 100 %"
+    },
+    {
+      "name": "LevelSP",
+      "type": "INT",
+      "io": "input",
+      "comment": "the level set point, %"
+    },
+    {
+      "name": "FillValve",
+      "type": "REAL",
+      "io": "output",
+      "comment": "the fill valve: 0.0 (shut) to 100.0 (fully open) %"
+    },
+    {
+      "name": "Level",
+      "type": "REAL"
+    },
+    {
+      "name": "LevelLoop",
+      "type": "PID"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "Scale to %.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "SCP",
+                "operands": {
+                  "IN": "LevelRaw",
+                  "INMIN": "4000",
+                  "INMAX": "20000",
+                  "SCMIN": "0.0",
+                  "SCMAX": "100.0",
+                  "OUT": "Level"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "P only.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "PID",
+                "instance": "LevelLoop",
+                "operands": {
+                  "PV": "Level",
+                  "SP": "LevelSP",
+                  "KP": "10.0",
+                  "CV": "FillValve"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

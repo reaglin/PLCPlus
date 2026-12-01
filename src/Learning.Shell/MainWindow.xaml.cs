@@ -1694,7 +1694,7 @@ public partial class MainWindow : Window
             Example = item => _plc.Find(item.Example) is { } c ? new Learning.Core.Content.PrintedTask("The machine: " + c.Challenge.Title, c.Challenge.Brief) : null,
             Exercise = item => _plc.Find(item.Exercise) is { } c ? new Learning.Core.Content.PrintedTask(c.Challenge.Title, c.Challenge.Brief) : null,
             ExampleHeading = "Example to try",
-            // A module still being written (9, 10, 12) says so, not that it is locked.
+            // A module still being written says so, not that it is locked.
             LockedNotice = m => m.Status == ModuleStatus.ComingLater
                 ? $"*Module {m.Number} is in development: it is written after this version, so there is nothing of it to print yet. Its outcomes are on its first page.*"
                 : Learning.Core.Content.ModulePrint.Notice(m),

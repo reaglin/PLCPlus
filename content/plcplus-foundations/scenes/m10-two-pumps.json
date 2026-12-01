@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "m10-two-pumps",
+  "title": "Two pumps",
+  "description": "Two pumps, each with Start and Stop buttons (Stop wired normally closed), running feedback (it comes 1 s after the motor is told to run) and a fault light.",
+  "width": 640,
+  "height": 260,
+  "components": [
+    {
+      "type": "pushButton",
+      "id": "start1",
+      "label": "Start 1",
+      "tag": "Start1",
+      "color": "green",
+      "x": 20,
+      "y": 20
+    },
+    {
+      "type": "pushButton",
+      "id": "stop1",
+      "label": "Stop 1",
+      "tag": "Stop1",
+      "color": "red",
+      "x": 20,
+      "y": 110,
+      "normallyClosed": true
+    },
+    {
+      "type": "motor",
+      "id": "pump1",
+      "label": "Pump 1",
+      "runTag": "Pump1",
+      "startTimeMs": 1000,
+      "x": 150,
+      "y": 30,
+      "runningTag": "Pump1Running"
+    },
+    {
+      "type": "pilotLight",
+      "id": "fault1",
+      "label": "Fault 1",
+      "tag": "Fault1",
+      "color": "red",
+      "x": 150,
+      "y": 140
+    },
+    {
+      "type": "pushButton",
+      "id": "start2",
+      "label": "Start 2",
+      "tag": "Start2",
+      "color": "green",
+      "x": 330,
+      "y": 20
+    },
+    {
+      "type": "pushButton",
+      "id": "stop2",
+      "label": "Stop 2",
+      "tag": "Stop2",
+      "color": "red",
+      "x": 330,
+      "y": 110,
+      "normallyClosed": true
+    },
+    {
+      "type": "motor",
+      "id": "pump2",
+      "label": "Pump 2",
+      "runTag": "Pump2",
+      "startTimeMs": 1000,
+      "x": 460,
+      "y": 30,
+      "runningTag": "Pump2Running"
+    },
+    {
+      "type": "pilotLight",
+      "id": "fault2",
+      "label": "Fault 2",
+      "tag": "Fault2",
+      "color": "red",
+      "x": 460,
+      "y": 140
+    }
+  ]
+}

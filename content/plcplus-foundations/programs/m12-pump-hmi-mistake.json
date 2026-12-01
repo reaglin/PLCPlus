@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "name": "Pump status for the HMI (a common mistake)",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "HMI Start button: TRUE while touched"
+    },
+    {
+      "name": "StopPB",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "HMI Stop button: TRUE while touched"
+    },
+    {
+      "name": "ResetPB",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "HMI Reset fault button"
+    },
+    {
+      "name": "PumpRunning",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "the pump's running feedback"
+    },
+    {
+      "name": "PumpRun",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "PumpStatus",
+      "type": "INT",
+      "io": "output",
+      "comment": "HMI status: 0 Stopped, 1 Starting, 2 Running, 3 Failed to start"
+    },
+    {
+      "name": "Failed",
+      "type": "BOOL"
+    },
+    {
+      "name": "StartTimer",
+      "type": "TON"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "Told to run, no feedback for 3 s: failed to start.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "PumpRun",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "contact",
+                "tag": "PumpRunning",
+                "contact": "normallyClosed"
+              },
+              {
+                "kind": "box",
+                "instruction": "TON",
+                "instance": "StartTimer",
+                "operands": {
+                  "PT": "T#3s"
+                }
+              },
+              {
+                "kind": "coil",
+                "tag": "Failed",
+                "coil": "set"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Reset fault.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "ResetPB",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "coil",
+                "tag": "Failed",
+                "coil": "reset"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "The pump.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "parallel",
+                "branches": [
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "StartPB",
+                        "contact": "normallyOpen"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "PumpRun",
+                        "contact": "normallyOpen"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "contact",
+                "tag": "StopPB",
+                "contact": "normallyClosed"
+              },
+              {
+                "kind": "contact",
+                "tag": "Failed",
+                "contact": "normallyClosed"
+              },
+              {
+                "kind": "coil",
+                "tag": "PumpRun",
+                "coil": "normal"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Default: Stopped.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "0",
+                  "OUT": "PumpStatus"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Told to run: Running?",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "PumpRun",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "2",
+                  "OUT": "PumpStatus"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Failed to start.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "Failed",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "3",
+                  "OUT": "PumpStatus"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

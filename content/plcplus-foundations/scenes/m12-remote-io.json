@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "m12-remote-io",
+  "title": "Conveyor on remote I/O",
+  "description": "A conveyor whose starter is on a remote I/O rack across the network. The rack toggles a heartbeat bit every 0.5 s while the link is up; unplug the cable to see a lost connection.",
+  "width": 540,
+  "height": 310,
+  "components": [
+    {
+      "type": "pushButton",
+      "id": "start",
+      "label": "Start",
+      "tag": "StartPB",
+      "color": "green",
+      "x": 20,
+      "y": 20
+    },
+    {
+      "type": "pushButton",
+      "id": "stop",
+      "label": "Stop",
+      "tag": "StopPB",
+      "color": "red",
+      "x": 20,
+      "y": 110,
+      "normallyClosed": true
+    },
+    {
+      "type": "heartbeat",
+      "id": "rack",
+      "label": "Remote I/O rack",
+      "tag": "RackHeartbeat",
+      "periodMs": 500,
+      "x": 20,
+      "y": 210
+    },
+    {
+      "type": "motor",
+      "id": "conv",
+      "label": "Conveyor",
+      "runTag": "Conveyor",
+      "startTimeMs": 500,
+      "x": 320,
+      "y": 20
+    },
+    {
+      "type": "pilotLight",
+      "id": "comm",
+      "label": "Comm fault",
+      "tag": "CommFault",
+      "color": "red",
+      "x": 320,
+      "y": 150
+    }
+  ]
+}

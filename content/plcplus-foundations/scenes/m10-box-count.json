@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "m10-box-count",
+  "title": "Box counting conveyor",
+  "description": "A conveyor with Start, Stop and Reset buttons, a box sensor (its button stands for a box passing), a count display and a Batch full light.",
+  "width": 520,
+  "height": 320,
+  "components": [
+    {
+      "type": "pushButton",
+      "id": "start",
+      "label": "Start",
+      "tag": "StartPB",
+      "color": "green",
+      "x": 20,
+      "y": 20
+    },
+    {
+      "type": "pushButton",
+      "id": "stop",
+      "label": "Stop",
+      "tag": "StopPB",
+      "color": "red",
+      "x": 20,
+      "y": 110,
+      "normallyClosed": true
+    },
+    {
+      "type": "pushButton",
+      "id": "reset",
+      "label": "Reset",
+      "tag": "ResetPB",
+      "color": "amber",
+      "x": 20,
+      "y": 200
+    },
+    {
+      "type": "pushButton",
+      "id": "eye",
+      "label": "Box passes the sensor",
+      "tag": "BoxEye",
+      "color": "black",
+      "x": 170,
+      "y": 200
+    },
+    {
+      "type": "motor",
+      "id": "conv",
+      "label": "Conveyor",
+      "runTag": "Conveyor",
+      "startTimeMs": 500,
+      "x": 330,
+      "y": 30
+    },
+    {
+      "type": "numericDisplay",
+      "id": "count",
+      "label": "Boxes",
+      "tag": "BoxCount",
+      "digits": 2,
+      "x": 330,
+      "y": 140
+    },
+    {
+      "type": "pilotLight",
+      "id": "full",
+      "label": "Batch full",
+      "tag": "BatchFull",
+      "color": "green",
+      "x": 330,
+      "y": 230
+    }
+  ]
+}

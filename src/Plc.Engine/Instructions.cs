@@ -39,6 +39,12 @@ public interface IInstruction
     /// <summary>The instance members a program can read (empty for a function).</summary>
     IReadOnlyList<MemberSpec> Members { get; }
 
+    /// <summary>
+    /// In Structured Text, the name of the input that is the power flowing in on a rung (IN for a timer, CU for an up counter), or
+    /// null when the block runs on every call (PID). Structured Text must give it: <c>T1(IN := Start, PT := T#2s);</c>.
+    /// </summary>
+    string? PowerInput => FunctionBlockType is not null && Members.Count > 0 && Members[0].Type == DataType.Bool ? Members[0].Name : null;
+
     /// <summary>One sentence for a beginner: what it does.</summary>
     string Summary { get; }
 
@@ -76,36 +82,59 @@ public sealed class FbInstance(string name, string type)
 public sealed class InstructionContext
 {
     private readonly PlcRuntime _runtime;
-    private readonly BoxElement _box;
+    private readonly string _instruction;
+    private readonly Func<string, PlcValue?> _value;
+    private readonly Func<string, string?> _target;
 
+    /// <summary>A ladder box: its operands are literals or tag names.</summary>
     internal InstructionContext(PlcRuntime runtime, BoxElement box, FbInstance? instance)
+        : this(runtime, box.Instruction, instance,
+            operand => box.Operands.TryGetValue(operand, out var text) && !string.IsNullOrWhiteSpace(text)
+                ? PlcValue.TryParseLiteral(text, out var literal) ? literal : runtime.Read(text)
+                : null,
+            operand => box.Operands.TryGetValue(operand, out var t) && !string.IsNullOrWhiteSpace(t) ? t : null)
+    {
+    }
+
+    /// <summary>
+    /// A call from Structured Text: <paramref name="value"/> gives each input already worked out (null when it was not given), and
+    /// <paramref name="target"/> the tag an output is written to (null when it was not given: the output stays in the instance only).
+    /// </summary>
+    internal InstructionContext(PlcRuntime runtime, string instruction, FbInstance? instance, Func<string, PlcValue?> value, Func<string, string?> target)
     {
         _runtime = runtime;
-        _box = box;
+        _instruction = instruction;
+        _value = value;
+        _target = target;
         Instance = instance;
     }
 
     /// <summary>The simulated clock, in milliseconds since the last reset.</summary>
     public long NowMs => _runtime.NowMs;
 
+    /// <summary>The scan time, in milliseconds.</summary>
+    public int ScanTimeMs => _runtime.Project.ScanTimeMs;
+
     /// <summary>The instance state of a function block (null for a function).</summary>
     public FbInstance? Instance { get; }
 
-    public bool Has(string operand) => _box.Operands.TryGetValue(operand, out var o) && !string.IsNullOrWhiteSpace(o);
+    public bool Has(string operand) => _value(operand) is not null;
 
     /// <summary>Reads an operand: a literal, or the current value of the tag it names.</summary>
-    public PlcValue Read(string operand)
+    public PlcValue Read(string operand) =>
+        _value(operand) ?? throw new PlcFaultException(FaultKind.Configuration, $"{_instruction} needs a value for {operand}.");
+
+    /// <summary>Reads an optional operand, or gives <paramref name="fallback"/> when it was left out.</summary>
+    public PlcValue ReadOr(string operand, PlcValue fallback) => _value(operand) ?? fallback;
+
+    /// <summary>The declared type of the tag an output operand writes to (REAL when it writes nowhere).</summary>
+    public DataType TypeOf(string operand) => _target(operand) is { } t ? _runtime.TypeOf(t) : DataType.Real;
+
+    /// <summary>Writes an output operand; the value is converted to the tag's type. An output with no tag is not written.</summary>
+    public void Write(string operand, PlcValue value)
     {
-        if (!_box.Operands.TryGetValue(operand, out var text) || string.IsNullOrWhiteSpace(text))
-            throw new PlcFaultException(FaultKind.Configuration, $"{_box.Instruction} needs a value for {operand}.");
-        return PlcValue.TryParseLiteral(text, out var literal) ? literal : _runtime.Read(text);
+        if (_target(operand) is { } t) _runtime.Write(t, value);
     }
-
-    /// <summary>The declared type of the tag an output operand writes to.</summary>
-    public DataType TypeOf(string operand) => _runtime.TypeOf(_box.Operands[operand]);
-
-    /// <summary>Writes an output operand; the value is converted to the tag's type.</summary>
-    public void Write(string operand, PlcValue value) => _runtime.Write(_box.Operands[operand], value);
 
     /// <summary>Stops the PLC with a fault, the way a real PLC does (divide by zero, …).</summary>
     public void Fault(FaultKind kind, string message) => throw new PlcFaultException(kind, message);

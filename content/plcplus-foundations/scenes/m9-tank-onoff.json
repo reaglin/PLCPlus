@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "m9-tank-onoff",
+  "title": "Tank on on/off level control",
+  "description": "A tank with an on/off fill valve the PLC opens, a drain valve the operator opens by hand (the demand), and a level transmitter.",
+  "width": 640,
+  "height": 330,
+  "components": [
+    {
+      "type": "tank",
+      "id": "tank",
+      "label": "Tank",
+      "initialLevelPercent": 30,
+      "width": 110,
+      "height": 150,
+      "x": 30,
+      "y": 40
+    },
+    {
+      "type": "transmitter",
+      "id": "lt",
+      "label": "Level transmitter",
+      "tag": "LevelRaw",
+      "units": "%",
+      "rangeLow": 0,
+      "rangeHigh": 100,
+      "x": 170,
+      "y": 30,
+      "source": "@tank.level"
+    },
+    {
+      "type": "solenoidValve",
+      "id": "fill",
+      "label": "Fill valve",
+      "tag": "FillValve",
+      "tank": "tank",
+      "inlet": true,
+      "ratePercentPerSecond": 4,
+      "x": 170,
+      "y": 140
+    },
+    {
+      "type": "handValve",
+      "id": "drain",
+      "label": "Drain valve",
+      "tank": "tank",
+      "inlet": false,
+      "ratePercentPerSecond": 2,
+      "x": 170,
+      "y": 200
+    },
+    {
+      "type": "trend",
+      "id": "trend",
+      "label": "Level",
+      "pens": [
+        {
+          "source": "@tank.level",
+          "label": "Level",
+          "color": "blue"
+        }
+      ],
+      "spanSeconds": 60,
+      "min": 0,
+      "max": 100,
+      "units": "%",
+      "width": 220,
+      "height": 120,
+      "x": 400,
+      "y": 30
+    }
+  ]
+}

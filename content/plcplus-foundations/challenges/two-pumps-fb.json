@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "id": "u10.two-pumps-fb",
+  "title": "One function block for two pumps",
+  "brief": "Write it in Structured Text with one function block, PumpControl, used for both pumps. Its inputs: Start, Stop (wired normally closed) and Running (the motor's feedback); its outputs: Run (to the motor) and Fault. Run seals in on Start and drops on Stop or Fault. Fault comes on if the motor has not reported running 2 s after Run came on; it stops the pump and stays on until Stop is pressed. Declare two instances and call each one for its pump.",
+  "scene": "m10-two-pumps",
+  "startProgram": "programs/m10-two-pumps-start.json",
+  "constraints": {
+    "language": "st",
+    "requiredInstructions": [
+      "PumpControl"
+    ]
+  },
+  "passThreshold": 1.0,
+  "hints": [
+    "Write the block once, between FUNCTION_BLOCK and END_FUNCTION_BLOCK, using only its own variables.",
+    "Inside: NoFeedback(IN := Run AND NOT Running, PT := T#2s); IF NoFeedback.Q THEN Fault := TRUE; END_IF;",
+    "Then two instances in VAR (P1, P2 : PumpControl;) and a call for each pump."
+  ],
+  "scenarios": [
+    {
+      "name": "Pump 1 starts and keeps running",
+      "points": 1,
+      "durationSeconds": 3.0,
+      "events": [
+        {
+          "t": 0.1,
+          "operate": "start1",
+          "active": true
+        },
+        {
+          "t": 0.3,
+          "operate": "start1",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.5,
+          "tag": "Pump1",
+          "expect": "TRUE",
+          "says": "Start 1 runs pump 1."
+        },
+        {
+          "at": 2.8,
+          "tag": "Pump1",
+          "expect": "TRUE",
+          "says": "Its feedback came after 1 s: it keeps running."
+        },
+        {
+          "at": 2.8,
+          "tag": "Fault1",
+          "expect": "FALSE",
+          "says": "No fault."
+        },
+        {
+          "at": 2.8,
+          "tag": "Pump2",
+          "expect": "FALSE",
+          "says": "Pump 2 is not told to run."
+        }
+      ]
+    },
+    {
+      "name": "The pumps work on their own",
+      "points": 1,
+      "durationSeconds": 2.0,
+      "events": [
+        {
+          "t": 0.1,
+          "operate": "start1",
+          "active": true
+        },
+        {
+          "t": 0.3,
+          "operate": "start1",
+          "active": false
+        },
+        {
+          "t": 0.5,
+          "operate": "start2",
+          "active": true
+        },
+        {
+          "t": 0.7,
+          "operate": "start2",
+          "active": false
+        },
+        {
+          "t": 1.2,
+          "operate": "stop1",
+          "active": true
+        },
+        {
+          "t": 1.4,
+          "operate": "stop1",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 1.0,
+          "tag": "Pump2",
+          "expect": "TRUE",
+          "says": "Start 2 runs pump 2."
+        },
+        {
+          "at": 1.5,
+          "tag": "Pump1",
+          "expect": "FALSE",
+          "says": "Stop 1 stops pump 1."
+        },
+        {
+          "at": 1.5,
+          "tag": "Pump2",
+          "expect": "TRUE",
+          "says": "Stop 1 does not stop pump 2."
+        }
+      ]
+    },
+    {
+      "name": "Pump 2's motor does not start",
+      "points": 1,
+      "durationSeconds": 4.5,
+      "faults": [
+        "Pump2:failed"
+      ],
+      "events": [
+        {
+          "t": 0.1,
+          "operate": "start2",
+          "active": true
+        },
+        {
+          "t": 0.3,
+          "operate": "start2",
+          "active": false
+        },
+        {
+          "t": 3.5,
+          "operate": "stop2",
+          "active": true
+        },
+        {
+          "t": 3.7,
+          "operate": "stop2",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 1.5,
+          "tag": "Fault2",
+          "expect": "FALSE",
+          "says": "Not yet: it has 2 s to report running."
+        },
+        {
+          "at": 2.6,
+          "tag": "Fault2",
+          "expect": "TRUE",
+          "says": "No feedback 2 s after the start: Fault 2 should light."
+        },
+        {
+          "at": 2.6,
+          "tag": "Pump2",
+          "expect": "FALSE",
+          "says": "A fault stops the pump."
+        },
+        {
+          "at": 3.3,
+          "tag": "Fault2",
+          "expect": "TRUE",
+          "says": "The fault stays on until Stop 2 is pressed."
+        },
+        {
+          "at": 3.9,
+          "tag": "Fault2",
+          "expect": "FALSE",
+          "says": "Stop 2 clears the fault."
+        }
+      ]
+    },
+    {
+      "name": "A fault does not stop the other pump",
+      "points": 1,
+      "durationSeconds": 3.0,
+      "hidden": true,
+      "faults": [
+        "Pump1:failed"
+      ],
+      "events": [
+        {
+          "t": 0.1,
+          "operate": "start1",
+          "active": true
+        },
+        {
+          "t": 0.3,
+          "operate": "start1",
+          "active": false
+        },
+        {
+          "t": 0.1,
+          "operate": "start2",
+          "active": true
+        },
+        {
+          "t": 0.3,
+          "operate": "start2",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 2.8,
+          "tag": "Pump2",
+          "expect": "TRUE",
+          "says": ""
+        },
+        {
+          "at": 2.8,
+          "tag": "Fault1",
+          "expect": "TRUE",
+          "says": ""
+        }
+      ]
+    }
+  ]
+}

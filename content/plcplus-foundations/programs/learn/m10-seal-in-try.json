@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "name": "A seal-in in one line",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "Start",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "Stop",
+      "type": "BOOL",
+      "initial": "TRUE",
+      "io": "input",
+      "comment": "normally closed: TRUE until pressed"
+    },
+    {
+      "name": "Motor",
+      "type": "BOOL",
+      "io": "output"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "language": "st",
+      "text": "(* Motor appears on both sides: its own value keeps it on. *)\nMotor := (Start OR Motor) AND Stop;\n",
+      "rungs": []
+    }
+  ]
+}

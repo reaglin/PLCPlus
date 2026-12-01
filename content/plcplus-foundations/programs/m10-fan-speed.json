@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "name": "Fan speed with IF and ELSIF (works)",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "Temp",
+      "type": "INT",
+      "io": "input",
+      "comment": "the temperature, °C"
+    },
+    {
+      "name": "FanRun",
+      "type": "BOOL",
+      "io": "output",
+      "comment": "runs the fan's drive"
+    },
+    {
+      "name": "FanSpeed",
+      "type": "REAL",
+      "io": "output",
+      "comment": "the drive's speed reference, Hz"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "language": "st",
+      "text": "(* The first true condition wins, so the highest band is tested first. *)\nIF Temp >= 35 THEN\n    FanSpeed := 60.0;\nELSIF Temp >= 30 THEN\n    FanSpeed := 40.0;\nELSIF Temp >= 25 THEN\n    FanSpeed := 20.0;\nELSE\n    FanSpeed := 0.0;\nEND_IF;\nFanRun := FanSpeed > 0.0;\n",
+      "rungs": []
+    }
+  ]
+}

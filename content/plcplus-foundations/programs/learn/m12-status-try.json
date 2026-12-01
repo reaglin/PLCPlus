@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "name": "A status number for an HMI",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "Running",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "Faulted",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "Status",
+      "type": "INT",
+      "io": "output",
+      "comment": "0 Stopped, 1 Running, 2 Faulted"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "Default: 0, Stopped.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "0",
+                  "OUT": "Status"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Running: 1.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "Running",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "1",
+                  "OUT": "Status"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Faulted: 2, last, so it wins.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "Faulted",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "2",
+                  "OUT": "Status"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

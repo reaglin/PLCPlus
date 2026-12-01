@@ -1,0 +1,86 @@
+ETS1540 Industrial Applications Using PLCs and Robotics: Florida Course Repository curriculum guide v1.0
+https://floridacourserepo.com/courses/ets1540/guide (read 2026-12-01)
+
+Industrial Applications Using PLCs and Robotics
+
+ETS1540 — Industrial Applications Using Plc's & Robotics
+
+← Course Modules
+
+3 credit hours
+45 contact hours
+Prerequisites: None printed by North Florida or Hillsborough; CF and SCF entries not read. Usually taken after ETS 1542 Introduction to Programmable Logic Controllers. Check the college's catalogue.
+v1.0
+
+Course Description
+ETS1540 Industrial Applications Using PLCs and Robotics applies programmable logic controllers (PLCs) to automated production: conveyors, robotic lines, sensors and material handling. Four state colleges carry the number, all at 3 credits, and their entries differ:
+- North Florida College (Industrial Application of PLCs and Robotics, 3 credits, 3 hours): “Industrial uses of PLCs are explored and covered during several presentations, labs, and research. Multi-function PLCs and their applications are studied in class and in real-world industrial sites. Supply chain/logistics and materials flow; high-tech manufacturing and processing uses for robotic lines, conveyors, switches; and PLCs in various settings are explored, including ladder logic, video feed, and IR control for product movement and identification. Industry representatives provide hands-on experiences within the local workforce where allowable, and computer simulations and labs provide instruction in PLC and robotic placement and use in industrial settings.” It is one of the elective courses of the Advanced Manufacturing specialisation of North Florida’s A.S. in Engineering Technology (2026–27 catalogue).
+- Hillsborough College (Industrial Applications Using Programmable Logic Controllers and Robotics): “Provides basic operational concepts common for the control of multi station industrial robotic systems. Topics include the role of programmable controllers, interface of analog and digital components in robotic systems and writing ladder diagram programs” (2026–27 catalogue). ⚠ None of Hillsborough’s 2026–27 programmes lists it: its Engineering Technology A.S. uses ETS1542 and ETS 2604 Robotics Applications. Ask whether it is scheduled.
+- College of Central Florida (Industrial Applications using PLC’s and Robotics): part of the Advanced Manufacturing specialisation of its A.S. in Engineering Technology, and listed on its programme page before the Fanuc Certified Robotic Training credential (CF Engineering Technology). Its catalogue entry could not be read.
+- State College of Florida, Manatee-Sarasota: carries the number in the statewide course file; its catalogue entry could not be read for this guide.
+The same course is filed as ETS1540C (combined lecture and lab) at FSCJ, Lake-Sumter and Pensacola State; that guide covers the hardware and lab work in more detail. Despite the bare number, ETS1540 is not lecture only: North Florida names labs, simulations and industry visits, and Hillsborough’s description has students writing ladder programs. It usually follows ETS1542 Introduction to Programmable Logic Controllers.
+Learning Outcomes
+Required Outcomes
+- Explain the role of a PLC in an automated industrial system and how it interfaces with sensors, actuators, conveyors and robots.
+- Interface digital (discrete) and analog inputs and outputs to a PLC.
+- Write, enter and test ladder-logic programs for industrial sequences, using timers, counters and interlocks.
+- Describe the types and parts of industrial robots and how a PLC coordinates a multi-station robotic cell.
+- Apply PLCs and robots to material flow: moving, identifying and sorting product.
+- Work safely around automated machinery: lockout/tagout, guarding and robot safety zones.
+Optional Outcomes
+- Use vision (video feed) and infrared sensing to identify and track product (North Florida).
+- Relate automation to supply-chain and logistics operations (North Florida).
+- Simulate a PLC or robot program before running it on equipment.
+- Build or modify a human-machine interface (HMI) screen.
+- Teach and run a robot program on an industrial robot (prepares for Fanuc training at CF).
+- Troubleshoot a faulted automated system.
+Major Topics
+Required Topics
+- PLCs in industry: architecture and I/O
+- Discrete and analog interfacing
+- Ladder diagram programming
+- Timers, counters and sequencing
+- Industrial robot types and components
+- Robotic cells and conveyors
+- Automation safety
+Optional Topics
+- Machine vision and infrared identification
+- Supply chain, logistics and material flow
+- Simulation software
+- Human-machine interfaces
+- Robot teach-pendant programming
+- Troubleshooting automated systems
+- Industry site visits
+Resources & Tools
+- PLC trainers and software from the college’s lab: commonly Allen-Bradley (Rockwell Studio 5000 or RSLogix) or Siemens (TIA Portal).
+- Industrial robots and simulation where the college has them (Fanuc robots and ROBOGUIDE at colleges that offer Fanuc training).
+- Free references: Kuphaldt, Lessons In Industrial Instrumentation and the Socratic Instrumentation worksheets (CC BY); All About Circuits: Programmable Logic Controllers.
+- Safety: OSHA’s robotics page (no robot-specific OSHA standard exists; general machine-guarding and lockout rules apply).
+Career Pathways
+- Industrial engineering technicians (SOC 17-3026), electro-mechanical and mechatronics technicians (17-3024), industrial machinery mechanics and maintenance technicians (49-9041), and electrical and electronics engineering technicians (17-3023).
+- Robot operators and automation technicians in manufacturing, distribution and logistics centres.
+- Florida employers include manufacturers in the Tampa Bay and Ocala areas, distribution and fulfilment centres along the I-4 and I-75 corridors, food and beverage processors, and aerospace manufacturers on the Space Coast.
+Where to Learn More
+- The institutions’ own pages: College of Central Florida Engineering Technology; Hillsborough Engineering Technology; Hillsborough 2026–27 catalogue.
+- The same subject in Florida under other numbers: ETS1540C (the lab-integrated filing), ETS1542 (Introduction to PLCs, usually taken first).
+- A similar programme outside Florida (a similar course, not an equivalent for transfer): Sinclair College (Ohio) Industrial Robotics & PLC Programming Technician certificate, which builds in FANUC Handling Tool certification.
+- Free open materials: Socratic Instrumentation; All About Circuits, PLC chapter.
+Special Information
+Offering Notes
+InstitutionTitleCreditsContact hours
+College of Central FloridaIndustrial Applications using PLC’s and Robotics3not read
+Hillsborough CollegeIndustrial Applications Using Programmable Logic Controllers and Robotics3not published
+North Florida CollegeIndustrial Application of PLCs and Robotics33 hours a week (45)
+State College of Florida, Manatee-SarasotaIndustrial Applications Using PLC’s & Robotics3not read
+All four carry it at 3 credits. North Florida publishes 3 hours a week, which is 45 contact hours over a term; the guide uses that figure. The lab-integrated ETS1540C runs at 60.
+Prerequisites
+No carrier whose entry could be read prints a prerequisite. In practice it follows ETS1542 Introduction to PLCs, which North Florida requires in the same specialisation; ETS1540C at other colleges requires it or an electronics course. Ask before registering.
+Credentials
+The course supports industry credentials the A.S. in Engineering Technology is built around: the MSSC Certified Production Technician (which can count for 15 credits of the degree’s core under the statewide articulation agreement, as North Florida notes) and, at CF, Fanuc robot training.
+⚠ The Advanced Manufacturing specialisation is changing
+ETS1540 belongs to the Advanced Manufacturing specialisation of the Florida A.S. in Engineering Technology, whose standards include operating, troubleshooting and maintaining industrial automation, applying robotics, and building human-machine interfaces. The state has been revising the degree’s specialisations; a student starting now should ask the college which track and courses its current catalogue uses.
+AI Integration (Optional)
+AI assistants can draft ladder logic and structured text, explain an instruction, and suggest causes for a fault. They also produce programs that look right and are unsafe: missing interlocks, wrong stop logic, outputs that energise on power-up. PLC and robot programs move real machinery, so every AI-suggested change must be understood, simulated and tested with the machine safe. Vendors are adding AI assistants to their own programming software, and industry is adopting AI vision for inspection; the technician remains responsible for what runs.
+
+Generated December 1, 2026
+· Updated December 1, 2026

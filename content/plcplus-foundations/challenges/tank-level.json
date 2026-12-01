@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "id": "u9.tank-level",
+  "title": "Show a tank's level and volume",
+  "brief": "LevelRaw is 4000 at an empty tank (0 %) and 20000 at a full one (100 %). Scale it to the level in percent, a REAL tag you declare (such as Level), and show it on Level, % (LevelPct). The tank holds 2000 litres: show the volume on Volume, litres (LevelLitres). The displays take whole numbers; moving a REAL into one rounds it.",
+  "scene": "m9-tank-level",
+  "passThreshold": 1.0,
+  "hints": [
+    "Declare Level as a REAL (type it into SCP's OUT and change its type to REAL in the tag list, or write it into a MUL's OUT as you go).",
+    "SCP LevelRaw from 4000-20000 to 0.0-100.0, into Level.",
+    "MOVE Level into LevelPct; MUL Level by 20.0 into LevelLitres (2000 litres / 100 %)."
+  ],
+  "scenarios": [
+    {
+      "name": "At the start: 25 %",
+      "points": 1,
+      "durationSeconds": 0.5,
+      "events": [],
+      "assertions": [
+        {
+          "at": 0.1,
+          "tag": "LevelPct",
+          "expect": "25",
+          "says": "The tank starts a quarter full: Level, % should show 25."
+        },
+        {
+          "at": 0.1,
+          "tag": "LevelLitres",
+          "expect": "500",
+          "says": "A quarter of 2000 litres is 500."
+        }
+      ]
+    },
+    {
+      "name": "Filling to 60 %",
+      "points": 1,
+      "durationSeconds": 8.5,
+      "events": [
+        {
+          "t": 0.5,
+          "operate": "supply",
+          "active": true
+        },
+        {
+          "t": 7.5,
+          "operate": "supply",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 8.0,
+          "tag": "LevelPct",
+          "expect": "60",
+          "says": "The supply valve filled the tank to 60 %: Level, % should show 60."
+        },
+        {
+          "at": 8.0,
+          "tag": "LevelLitres",
+          "expect": "1200",
+          "says": "60 % of 2000 litres is 1200."
+        }
+      ]
+    },
+    {
+      "name": "Draining to 5 %",
+      "points": 1,
+      "durationSeconds": 5.5,
+      "hidden": true,
+      "events": [
+        {
+          "t": 0.5,
+          "operate": "drain",
+          "active": true
+        },
+        {
+          "t": 4.5,
+          "operate": "drain",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 5.0,
+          "tag": "LevelPct",
+          "expect": "5",
+          "says": ""
+        },
+        {
+          "at": 5.0,
+          "tag": "LevelLitres",
+          "expect": "100",
+          "says": ""
+        }
+      ]
+    }
+  ]
+}

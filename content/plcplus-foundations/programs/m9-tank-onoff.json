@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "name": "Keep a tank between two levels (works)",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "LevelRaw",
+      "type": "INT",
+      "io": "input",
+      "comment": "4000 at 0 %, 20000 at 100 %"
+    },
+    {
+      "name": "FillValve",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Level",
+      "type": "REAL"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "Scale to %.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "SCP",
+                "operands": {
+                  "IN": "LevelRaw",
+                  "INMIN": "4000",
+                  "INMAX": "20000",
+                  "SCMIN": "0.0",
+                  "SCMAX": "100.0",
+                  "OUT": "Level"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "45 % or less: open the fill valve.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "LE",
+                "operands": {
+                  "IN1": "Level",
+                  "IN2": "45.0"
+                }
+              },
+              {
+                "kind": "coil",
+                "tag": "FillValve",
+                "coil": "set"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "55 % or more: shut it.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "GE",
+                "operands": {
+                  "IN1": "Level",
+                  "IN2": "55.0"
+                }
+              },
+              {
+                "kind": "coil",
+                "tag": "FillValve",
+                "coil": "reset"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

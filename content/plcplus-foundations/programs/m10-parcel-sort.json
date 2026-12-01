@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "name": "Choose a chute with CASE (works)",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "Weight",
+      "type": "INT",
+      "io": "input",
+      "comment": "the parcel's weight, kg (0: no parcel)"
+    },
+    {
+      "name": "ChuteA",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "ChuteB",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "ChuteC",
+      "type": "BOOL",
+      "io": "output"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "language": "st",
+      "text": "(* Every output to FALSE first: then exactly one is turned on below. *)\nChuteA := FALSE;\nChuteB := FALSE;\nChuteC := FALSE;\nCASE Weight OF\n    1..4:   ChuteA := TRUE;\n    5..19:  ChuteB := TRUE;\nELSE\n    IF Weight >= 20 THEN\n        ChuteC := TRUE;\n    END_IF;\nEND_CASE;\n",
+      "rungs": []
+    }
+  ]
+}

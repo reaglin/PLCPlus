@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "id": "u10.parcel-sort",
+  "title": "Choose a chute with CASE",
+  "brief": "Exactly one chute light is lit for a parcel: A for 1 to 4 kg, B for 5 to 19 kg, C for 20 kg and over; none at 0 (no parcel).",
+  "scene": "m10-parcel-sort",
+  "passThreshold": 1.0,
+  "hints": [
+    "Set every chute FALSE first, then let CASE turn one on."
+  ],
+  "scenarios": [
+    {
+      "name": "A light parcel, then a heavier one",
+      "points": 1,
+      "durationSeconds": 1.0,
+      "events": [
+        {
+          "t": 0,
+          "operate": "weight",
+          "value": 3
+        },
+        {
+          "t": 0.5,
+          "operate": "weight",
+          "value": 12
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.3,
+          "tag": "ChuteA",
+          "expect": "TRUE",
+          "says": "3 kg goes down chute A."
+        },
+        {
+          "at": 0.8,
+          "tag": "ChuteB",
+          "expect": "TRUE",
+          "says": "12 kg goes down chute B."
+        },
+        {
+          "at": 0.8,
+          "tag": "ChuteA",
+          "expect": "FALSE",
+          "says": "Only one chute at a time: A should be off now."
+        }
+      ]
+    },
+    {
+      "name": "Heavy, then no parcel",
+      "points": 1,
+      "durationSeconds": 1.0,
+      "events": [
+        {
+          "t": 0,
+          "operate": "weight",
+          "value": 25
+        },
+        {
+          "t": 0.5,
+          "operate": "weight",
+          "value": 0
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.3,
+          "tag": "ChuteC",
+          "expect": "TRUE",
+          "says": "25 kg goes down chute C."
+        },
+        {
+          "at": 0.8,
+          "tag": "ChuteC",
+          "expect": "FALSE",
+          "says": "No parcel: no chute."
+        }
+      ]
+    }
+  ]
+}

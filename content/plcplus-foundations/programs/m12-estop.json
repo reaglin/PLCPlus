@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "name": "An emergency stop that needs a reset (works)",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "EStop",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "E-stop, normally closed: TRUE while NOT pressed"
+    },
+    {
+      "name": "ResetPB",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "StopPB",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "wired normally closed"
+    },
+    {
+      "name": "Fan",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Ready",
+      "type": "BOOL",
+      "io": "output"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "Reset with the E-stop released: ready.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "ResetPB",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "contact",
+                "tag": "EStop",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "coil",
+                "tag": "Ready",
+                "coil": "set"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "E-stop pressed: not ready.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "EStop",
+                "contact": "normallyClosed"
+              },
+              {
+                "kind": "coil",
+                "tag": "Ready",
+                "coil": "reset"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "The fan, only while ready.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "parallel",
+                "branches": [
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "StartPB",
+                        "contact": "normallyOpen"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "Fan",
+                        "contact": "normallyOpen"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "contact",
+                "tag": "StopPB",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "contact",
+                "tag": "Ready",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "coil",
+                "tag": "Fan",
+                "coil": "normal"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

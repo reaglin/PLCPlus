@@ -1,3 +1,5 @@
+using Plc.Engine.StructuredText;
+
 namespace Plc.Engine;
 
 public enum Severity { Error, Warning }
@@ -8,7 +10,7 @@ public enum Severity { Error, Warning }
 /// </summary>
 public sealed record Diagnostic(Severity Severity, string Program, int Rung, string ElementPath, string Message)
 {
-    public override string ToString() => $"{Program}, rung {Rung}: {Message}";
+    public override string ToString() => ElementPath == "st" ? $"{Program}, line {Rung}: {Message}" : $"{Program}, rung {Rung}: {Message}";
 }
 
 /// <summary>Checks a project before it runs: every tag exists, every type fits, every box has what it needs.</summary>
@@ -32,7 +34,7 @@ public static class ProjectValidator
                 list.Add(new(Severity.Error, "Types", 0, "", structError!));
         }
 
-        foreach (var tag in project.Tags)
+        foreach (var tag in StProgram.AllTags(project))
         {
             if (string.IsNullOrWhiteSpace(tag.Name))
             {
@@ -51,9 +53,8 @@ public static class ProjectValidator
             var isElementary = typeRef is TypeRef.Elementary;
             if (tag.Io != IoDirection.None && !isElementary)
                 list.Add(new(Severity.Error, "Tags", 0, "", $"'{tag.Name}' is wired to the machine, so it must be a single value (BOOL), not {tag.Type}."));
-            // Whole numbers on the machine are thumbwheels and displays; a REAL there would be an analog signal, not wired yet.
-            else if (tag.Io != IoDirection.None && typeRef is TypeRef.Elementary { Type: not (DataType.Bool or DataType.Int or DataType.DInt) })
-                list.Add(new(Severity.Warning, "Tags", 0, "", $"'{tag.Name}' is wired to the machine as {tag.Type}. Only BOOL (switches, lights) and whole numbers, INT or DINT (thumbwheels, displays), are wired so far; analog I/O comes in a later unit."));
+            else if (tag.Io != IoDirection.None && typeRef is TypeRef.Elementary { Type: DataType.Time })
+                list.Add(new(Severity.Warning, "Tags", 0, "", $"'{tag.Name}' is wired to the machine as a TIME. A machine sends and takes on/off signals (BOOL) and numbers (INT, DINT or REAL), not times."));
             if (tag.Initial is not null && !isElementary)
                 list.Add(new(Severity.Error, "Tags", 0, "", $"'{tag.Name}' is {tag.Type}: only a single value (BOOL, INT, DINT, REAL, TIME) can have a starting value. Arrays and structures start at zero."));
             else if (tag.Initial is not null && !PlcValue.TryParseLiteral(tag.Initial, out _))
@@ -66,6 +67,11 @@ public static class ProjectValidator
 
         foreach (var unit in project.Programs)
         {
+            if (unit.IsStructuredText)
+            {
+                StProgram.Check(unit, types, dialect, roots, tags, list);
+                continue;
+            }
             for (var r = 0; r < unit.Rungs.Count; r++)
             {
                 var ctx = new Ctx(list, unit.Name, r + 1, tags, roots, types, dialect) { Written = written };

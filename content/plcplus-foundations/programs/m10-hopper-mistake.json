@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "name": "Load cells with a FOR loop (a common mistake)",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "Cell1",
+      "type": "INT",
+      "io": "input",
+      "comment": "load cell 1, kg"
+    },
+    {
+      "name": "Cell2",
+      "type": "INT",
+      "io": "input",
+      "comment": "load cell 2, kg"
+    },
+    {
+      "name": "Cell3",
+      "type": "INT",
+      "io": "input",
+      "comment": "load cell 3, kg"
+    },
+    {
+      "name": "Cell4",
+      "type": "INT",
+      "io": "input",
+      "comment": "load cell 4, kg"
+    },
+    {
+      "name": "TotalKg",
+      "type": "INT",
+      "io": "output",
+      "comment": "display: the total, kg"
+    },
+    {
+      "name": "MaxKg",
+      "type": "INT",
+      "io": "output",
+      "comment": "display: the heaviest cell, kg"
+    },
+    {
+      "name": "Uneven",
+      "type": "BOOL",
+      "io": "output"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "language": "st",
+      "text": "VAR\n    Cells : ARRAY[1..4] OF INT;   (* the four cells, copied in *)\n    i : INT;                      (* the loop's counter *)\n    Sum, Heaviest, Lightest : INT;\nEND_VAR\n\nCells[1] := Cell1;\nCells[2] := Cell2;\nCells[3] := Cell3;\nCells[4] := Cell4;\nSum := 0;\nHeaviest := Cells[1];\nLightest := Cells[1];\nFOR i := 0 TO 4 DO\n    Sum := Sum + Cells[i];\n    IF Cells[i] > Heaviest THEN Heaviest := Cells[i]; END_IF;\n    IF Cells[i] < Lightest THEN Lightest := Cells[i]; END_IF;\nEND_FOR;\nTotalKg := Sum;\nMaxKg := Heaviest;\nUneven := Heaviest - Lightest > 50;\n",
+      "rungs": []
+    }
+  ]
+}

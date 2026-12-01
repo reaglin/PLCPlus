@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "id": "u10.fan-st",
+  "title": "A fan in Structured Text",
+  "brief": "In Auto the fan runs while the room is above 26 °C; in Hand it runs while the Hand switch is On. Fan on is lit while the fan runs.",
+  "scene": "m10-vent-fan",
+  "passThreshold": 1.0,
+  "hints": [
+    "Fan := (AutoMode AND RoomTemp > 26) OR (NOT AutoMode AND HandOn);"
+  ],
+  "scenarios": [
+    {
+      "name": "Auto: warm runs it, cool stops it",
+      "points": 1,
+      "durationSeconds": 1.0,
+      "events": [
+        {
+          "t": 0,
+          "operate": "temp",
+          "value": 28
+        },
+        {
+          "t": 0.5,
+          "operate": "temp",
+          "value": 24
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.3,
+          "tag": "Fan",
+          "expect": "TRUE",
+          "says": "In Auto at 28 °C the fan should run."
+        },
+        {
+          "at": 0.8,
+          "tag": "Fan",
+          "expect": "FALSE",
+          "says": "In Auto at 24 °C it should stop."
+        }
+      ]
+    },
+    {
+      "name": "Auto ignores the Hand switch",
+      "points": 1,
+      "durationSeconds": 1.0,
+      "events": [
+        {
+          "t": 0,
+          "operate": "hand",
+          "active": true
+        },
+        {
+          "t": 0,
+          "operate": "temp",
+          "value": 20
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.3,
+          "tag": "Fan",
+          "expect": "FALSE",
+          "says": "In Auto the Hand switch does nothing: at 20 °C the fan stays off."
+        }
+      ]
+    },
+    {
+      "name": "Hand: the Hand switch runs it",
+      "points": 1,
+      "durationSeconds": 1.0,
+      "events": [
+        {
+          "t": 0,
+          "operate": "mode",
+          "active": false
+        },
+        {
+          "t": 0.2,
+          "operate": "hand",
+          "active": true
+        },
+        {
+          "t": 0.6,
+          "operate": "hand",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.4,
+          "tag": "Fan",
+          "expect": "TRUE",
+          "says": "In Hand, the Hand switch On runs the fan."
+        },
+        {
+          "at": 0.8,
+          "tag": "Fan",
+          "expect": "FALSE",
+          "says": "Hand switch Off: the fan stops."
+        }
+      ]
+    }
+  ]
+}

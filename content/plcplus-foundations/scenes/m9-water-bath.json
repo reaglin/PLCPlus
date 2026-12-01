@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "m9-water-bath",
+  "title": "Laboratory water bath",
+  "description": "A water bath with a heater (an analog output, 0-100 %), a temperature transmitter (0-100 °C), the set point on a thumbwheel, a lid to lift, and a trend.",
+  "width": 640,
+  "height": 420,
+  "components": [
+    {
+      "type": "process",
+      "id": "bath",
+      "label": "Water bath",
+      "inputTag": "HeaterOut",
+      "gain": 0.8,
+      "timeConstantMs": 30000,
+      "deadTimeMs": 3000,
+      "ambient": 20,
+      "loadDrop": 15,
+      "loadLabel": "Lid",
+      "units": "°C",
+      "x": 30,
+      "y": 40
+    },
+    {
+      "type": "transmitter",
+      "id": "tt",
+      "label": "Bath temperature",
+      "tag": "TempRaw",
+      "units": "°C",
+      "rangeLow": 0,
+      "rangeHigh": 100,
+      "x": 30,
+      "y": 200,
+      "source": "@bath.pv"
+    },
+    {
+      "type": "thumbwheel",
+      "id": "sp",
+      "label": "Set point, °C",
+      "tag": "TempSP",
+      "digits": 2,
+      "value": 60,
+      "x": 300,
+      "y": 30
+    },
+    {
+      "type": "trend",
+      "id": "trend",
+      "label": "Trend",
+      "pens": [
+        {
+          "source": "@bath.pv",
+          "label": "Temperature",
+          "color": "red"
+        },
+        {
+          "source": "@sp.value",
+          "label": "Set point",
+          "color": "black"
+        },
+        {
+          "source": "HeaterOut",
+          "label": "Heater %",
+          "color": "orange"
+        }
+      ],
+      "spanSeconds": 120,
+      "min": 0,
+      "max": 100,
+      "units": "",
+      "width": 300,
+      "height": 120,
+      "x": 300,
+      "y": 110
+    }
+  ]
+}

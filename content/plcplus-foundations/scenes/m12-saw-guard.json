@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "m12-saw-guard",
+  "title": "Saw with a two-channel guard",
+  "description": "A saw behind a guard door whose switch has two channels, A and B, both closed while the guard is shut. On a real machine a safety relay or a safety PLC does this monitoring; here you write it to see what they do.",
+  "width": 600,
+  "height": 300,
+  "components": [
+    {
+      "type": "guardDoor",
+      "id": "guard",
+      "label": "Guard",
+      "channelATag": "GuardA",
+      "channelBTag": "GuardB",
+      "x": 20,
+      "y": 20
+    },
+    {
+      "type": "pushButton",
+      "id": "reset",
+      "label": "Reset",
+      "tag": "ResetPB",
+      "color": "amber",
+      "x": 20,
+      "y": 120
+    },
+    {
+      "type": "pushButton",
+      "id": "start",
+      "label": "Start",
+      "tag": "StartPB",
+      "color": "green",
+      "x": 200,
+      "y": 20
+    },
+    {
+      "type": "pushButton",
+      "id": "stop",
+      "label": "Stop",
+      "tag": "StopPB",
+      "color": "red",
+      "x": 200,
+      "y": 120,
+      "normallyClosed": true
+    },
+    {
+      "type": "motor",
+      "id": "saw",
+      "label": "Saw",
+      "runTag": "Saw",
+      "startTimeMs": 500,
+      "x": 400,
+      "y": 20
+    },
+    {
+      "type": "pilotLight",
+      "id": "ready",
+      "label": "Ready",
+      "tag": "Ready",
+      "color": "green",
+      "x": 400,
+      "y": 140
+    },
+    {
+      "type": "pilotLight",
+      "id": "fault",
+      "label": "Guard fault",
+      "tag": "GuardFault",
+      "color": "red",
+      "x": 400,
+      "y": 210
+    }
+  ]
+}

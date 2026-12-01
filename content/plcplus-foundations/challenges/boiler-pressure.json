@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "u9.boiler-pressure",
+  "title": "Scale a pressure to bar",
+  "brief": "Scale PressRaw (4000 at 0 bar, 20000 at 16 bar) to Pressure in bar, a REAL, with SCP, and show it on the display (PressBar).",
+  "scene": "m9-boiler",
+  "passThreshold": 1.0,
+  "hints": [
+    "SCP with INMIN 4000, INMAX 20000, SCMIN 0.0, SCMAX 16.0."
+  ],
+  "scenarios": [
+    {
+      "name": "0 bar shows 0",
+      "points": 1,
+      "durationSeconds": 0.5,
+      "events": [
+        {
+          "t": 0,
+          "operate": "pt",
+          "value": 0
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.2,
+          "tag": "PressBar",
+          "expect": "0",
+          "says": "At 0 bar (4 mA) the display should show 0."
+        }
+      ]
+    },
+    {
+      "name": "8 bar shows 8",
+      "points": 1,
+      "durationSeconds": 0.5,
+      "events": [
+        {
+          "t": 0,
+          "operate": "pt",
+          "value": 8
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.2,
+          "tag": "PressBar",
+          "expect": "8",
+          "says": "Half the range, 12 mA, is 8 bar."
+        }
+      ]
+    },
+    {
+      "name": "16 bar shows 16",
+      "points": 1,
+      "durationSeconds": 0.5,
+      "events": [
+        {
+          "t": 0,
+          "operate": "pt",
+          "value": 16
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.2,
+          "tag": "PressBar",
+          "expect": "16",
+          "says": "The top of the range, 20 mA, is 16 bar."
+        }
+      ]
+    }
+  ]
+}

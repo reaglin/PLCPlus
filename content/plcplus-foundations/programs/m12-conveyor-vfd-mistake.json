@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "name": "A conveyor on a drive (a common mistake)",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "StopPB",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "wired normally closed"
+    },
+    {
+      "name": "ResetPB",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "Fault reset button"
+    },
+    {
+      "name": "SpeedSet",
+      "type": "INT",
+      "io": "input",
+      "comment": "the speed the operator asks for, Hz"
+    },
+    {
+      "name": "DriveAtSpeed",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "DriveFault",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "DriveRun",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "DriveSpeed",
+      "type": "REAL",
+      "io": "output",
+      "comment": "speed reference, Hz"
+    },
+    {
+      "name": "DriveReset",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "AtSpeedLight",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "FaultLight",
+      "type": "BOOL",
+      "io": "output"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "Below 10 Hz: 10 Hz.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "LT",
+                "operands": {
+                  "IN1": "SpeedSet",
+                  "IN2": "10"
+                }
+              },
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "10.0",
+                  "OUT": "DriveSpeed"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Above 60 Hz: 60 Hz.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "GT",
+                "operands": {
+                  "IN1": "SpeedSet",
+                  "IN2": "60"
+                }
+              },
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "60.0",
+                  "OUT": "DriveSpeed"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "In between.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "LIM",
+                "operands": {
+                  "LOW": "10",
+                  "TEST": "SpeedSet",
+                  "HIGH": "60"
+                }
+              },
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "SpeedSet",
+                  "OUT": "DriveSpeed"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Run: a seal-in, dropped only by Stop.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "parallel",
+                "branches": [
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "StartPB",
+                        "contact": "normallyOpen"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "DriveRun",
+                        "contact": "normallyOpen"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "contact",
+                "tag": "StopPB",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "coil",
+                "tag": "DriveRun",
+                "coil": "normal"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "At speed.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "DriveAtSpeed",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "coil",
+                "tag": "AtSpeedLight",
+                "coil": "normal"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Drive fault.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "DriveFault",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "coil",
+                "tag": "FaultLight",
+                "coil": "normal"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Fault reset to the drive.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "ResetPB",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "coil",
+                "tag": "DriveReset",
+                "coil": "normal"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

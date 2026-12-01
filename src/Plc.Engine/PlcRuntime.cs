@@ -1,3 +1,5 @@
+using Plc.Engine.StructuredText;
+
 namespace Plc.Engine;
 
 /// <summary>
@@ -36,6 +38,8 @@ public sealed class PlcRuntime
     private readonly TypeSystem _typeSystem;
     private readonly List<TagDeclaration> _inputs;
     private readonly List<TagDeclaration> _outputs;
+    private readonly IReadOnlyList<TagDeclaration> _allTags;
+    private readonly StExecutor _st;
 
     public PlcProject Project { get; }
     public IDialect Dialect { get; }
@@ -62,6 +66,8 @@ public sealed class PlcRuntime
         Dialect = dialect;
         Io = io;
         _typeSystem = new TypeSystem(project, dialect);
+        _allTags = StProgram.AllTags(project);
+        _st = new StExecutor(this, dialect, _typeSystem);
         _inputs = project.Tags.Where(t => t.Io == IoDirection.Input).ToList();
         _outputs = project.Tags.Where(t => t.Io == IoDirection.Output).ToList();
         Reset();
@@ -76,15 +82,15 @@ public sealed class PlcRuntime
         _edgeMemory.Clear();
         _powerOut.Clear();
         _roots.Clear();
-        foreach (var tag in Project.Tags)
+        _st.Blocks.Clear();
+        foreach (var tag in _allTags)
         {
             var typeRef = _typeSystem.Parse(tag.Type, out _)!; // the validator has checked every type
             _roots[tag.Name] = typeRef;
-            if (typeRef is TypeRef.FunctionBlock fb)
-            {
-                _instances[tag.Name] = new FbInstance(tag.Name, fb.Name);
-                continue;
-            }
+            foreach (var (name, type) in _typeSystem.Instances(tag.Name, typeRef))
+                _instances[name] = new FbInstance(name, type);
+            if (typeRef is TypeRef.FunctionBlock) continue;
+            RegisterBlocks(tag.Name, typeRef);
             foreach (var (name, type) in _typeSystem.Flatten(tag.Name, typeRef))
             {
                 _types[name] = type;
@@ -92,12 +98,23 @@ public sealed class PlcRuntime
             }
             if (typeRef is TypeRef.Elementary e && tag.Initial is not null && PlcValue.TryParseLiteral(tag.Initial, out var initial))
                 _tags[tag.Name] = initial.ConvertTo(e.Type);
+            foreach (var (name, value) in _typeSystem.Initials(tag.Name, typeRef))
+                _tags[name] = value;
         }
         NowMs = 0;
         LastScanStartMs = 0;
         ScanCount = 0;
         State = RunState.Running;
         Fault = null;
+    }
+
+    /// <summary>Notes every function block of the learner's own inside a tag, so a call finds its statements.</summary>
+    private void RegisterBlocks(string prefix, TypeRef type)
+    {
+        if (type is not TypeRef.UserBlock u) return;
+        _st.Blocks[prefix] = u.Definition;
+        foreach (var v in u.Definition.Variables)
+            if (_typeSystem.Parse(v.Type, out _) is { } vt) RegisterBlocks($"{prefix}.{v.Name}", vt);
     }
 
     // ---- Tags -------------------------------------------------------------------------------
@@ -107,7 +124,7 @@ public sealed class PlcRuntime
     {
         name = Resolve(name);
         if (_tags.TryGetValue(name, out var v)) return v;
-        var dot = name.IndexOf('.', StringComparison.Ordinal);
+        var dot = name.LastIndexOf('.');
         if (dot > 0 && _instances.TryGetValue(name[..dot], out var fb))
         {
             var member = name[(dot + 1)..];
@@ -141,6 +158,9 @@ public sealed class PlcRuntime
         name.Contains('[', StringComparison.Ordinal)
             ? _typeSystem.Canonical(name, _roots, index => Read(index).AsLong)
             : name;
+
+    /// <summary>The Structured Text line running when the PLC last stopped or was last stepped (0 before any).</summary>
+    public int StructuredTextLine => _st.Line;
 
     /// <summary>Every stored value, by canonical name (array elements and structure members each have their own).</summary>
     public IReadOnlyDictionary<string, PlcValue> Tags => _tags;
@@ -209,6 +229,12 @@ public sealed class PlcRuntime
             foreach (var unit in Project.Programs)
             {
                 program = unit.Name;
+                rung = 0;
+                if (unit.IsStructuredText)
+                {
+                    _st.Run(StProgram.Parse(unit, out _)!);
+                    continue;
+                }
                 for (rung = 0; rung < unit.Rungs.Count; rung++)
                 {
                     var passed = Evaluate(unit.Rungs[rung].Logic, true);
@@ -220,7 +246,8 @@ public sealed class PlcRuntime
         catch (PlcFaultException ex)
         {
             State = RunState.Faulted;
-            Fault = new PlcFault(ex.Kind, ex.Message, program, rung + 1, NowMs);
+            var st = Project.Programs.FirstOrDefault(u => u.Name == program)?.IsStructuredText == true;
+            Fault = new PlcFault(ex.Kind, ex.Message, program, st ? _st.Line : rung + 1, NowMs);
         }
 
         // 3. The output image to the machine. A faulted PLC turns its outputs off.

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "m9-loop-check",
+  "title": "Flow transmitter loop check",
+  "description": "A 0-50 m³/h flow transmitter, set by hand with its slider, on an analog input. Two lamps say whether the signal is good, and a display shows the loop current in tenths of a milliamp, as a technician checks a loop.",
+  "width": 520,
+  "height": 280,
+  "components": [
+    {
+      "type": "transmitter",
+      "id": "ft",
+      "label": "Flow transmitter (0-50 m³/h)",
+      "tag": "FlowRaw",
+      "units": "m³/h",
+      "rangeLow": 0,
+      "rangeHigh": 50,
+      "x": 20,
+      "y": 20,
+      "value": 0
+    },
+    {
+      "type": "pilotLight",
+      "id": "ok",
+      "label": "Signal OK",
+      "tag": "SignalOk",
+      "color": "green",
+      "x": 300,
+      "y": 20
+    },
+    {
+      "type": "pilotLight",
+      "id": "fault",
+      "label": "Wire broken",
+      "tag": "WireFault",
+      "color": "red",
+      "x": 300,
+      "y": 100
+    },
+    {
+      "type": "numericDisplay",
+      "id": "ma",
+      "label": "Loop current, tenths of a mA",
+      "tag": "LoopTenths",
+      "digits": 3,
+      "x": 300,
+      "y": 180
+    }
+  ]
+}

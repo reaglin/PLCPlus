@@ -1,0 +1,275 @@
+{
+  "schemaVersion": 1,
+  "name": "Monitor a two-channel guard (works)",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "GuardA",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "guard switch channel A: TRUE while shut"
+    },
+    {
+      "name": "GuardB",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "guard switch channel B: TRUE while shut"
+    },
+    {
+      "name": "ResetPB",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "StopPB",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "wired normally closed"
+    },
+    {
+      "name": "Saw",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Ready",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "GuardFault",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Disagree",
+      "type": "TON"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "The channels disagree for 0.5 s: a guard fault.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "parallel",
+                "branches": [
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "GuardA",
+                        "contact": "normallyOpen"
+                      },
+                      {
+                        "kind": "contact",
+                        "tag": "GuardB",
+                        "contact": "normallyClosed"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "GuardA",
+                        "contact": "normallyClosed"
+                      },
+                      {
+                        "kind": "contact",
+                        "tag": "GuardB",
+                        "contact": "normallyOpen"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "box",
+                "instruction": "TON",
+                "instance": "Disagree",
+                "operands": {
+                  "PT": "T#500ms"
+                }
+              },
+              {
+                "kind": "coil",
+                "tag": "GuardFault",
+                "coil": "set"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Reset clears it only with both channels seen open.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "ResetPB",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "contact",
+                "tag": "GuardA",
+                "contact": "normallyClosed"
+              },
+              {
+                "kind": "contact",
+                "tag": "GuardB",
+                "contact": "normallyClosed"
+              },
+              {
+                "kind": "coil",
+                "tag": "GuardFault",
+                "coil": "reset"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Reset with the guard shut and no fault: ready.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "ResetPB",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "contact",
+                "tag": "GuardA",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "contact",
+                "tag": "GuardB",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "contact",
+                "tag": "GuardFault",
+                "contact": "normallyClosed"
+              },
+              {
+                "kind": "coil",
+                "tag": "Ready",
+                "coil": "set"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Either channel open, or a fault: not ready.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "parallel",
+                "branches": [
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "GuardA",
+                        "contact": "normallyClosed"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "GuardB",
+                        "contact": "normallyClosed"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "GuardFault",
+                        "contact": "normallyOpen"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "coil",
+                "tag": "Ready",
+                "coil": "reset"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "The saw, only while ready.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "parallel",
+                "branches": [
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "StartPB",
+                        "contact": "normallyOpen"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "Saw",
+                        "contact": "normallyOpen"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "contact",
+                "tag": "StopPB",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "contact",
+                "tag": "Ready",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "coil",
+                "tag": "Saw",
+                "coil": "normal"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

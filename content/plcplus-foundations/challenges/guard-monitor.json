@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "id": "u12.guard-monitor",
+  "title": "Monitor a two-channel guard",
+  "brief": "Both channels, GuardA and GuardB, are TRUE while the guard is shut. Ready comes on when Reset is pressed with both channels TRUE and no guard fault; it goes off the moment either channel goes FALSE. The saw runs (Start/Stop seal-in, Stop wired normally closed) only while Ready. If the two channels disagree for more than 0.5 s, Guard fault comes on and stays on; Reset clears it only while both channels are FALSE (the guard open and both contacts seen to open), so a stuck channel cannot be reset away.",
+  "scene": "m12-saw-guard",
+  "passThreshold": 1.0,
+  "hints": [
+    "Ready: Reset AND GuardA AND GuardB AND NOT GuardFault sets it; NOT GuardA OR NOT GuardB resets it (write the reset rung after the set rung).",
+    "Disagreement: (GuardA AND NOT GuardB) OR (NOT GuardA AND GuardB) into a TON of 0.5 s that sets GuardFault.",
+    "Reset AND NOT GuardA AND NOT GuardB resets GuardFault."
+  ],
+  "scenarios": [
+    {
+      "name": "Reset, then the saw runs",
+      "points": 1,
+      "durationSeconds": 1.2,
+      "events": [
+        {
+          "t": 0.2,
+          "operate": "reset",
+          "active": true
+        },
+        {
+          "t": 0.4,
+          "operate": "reset",
+          "active": false
+        },
+        {
+          "t": 0.6,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 0.8,
+          "operate": "start",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.5,
+          "tag": "Ready",
+          "expect": "TRUE",
+          "says": "Reset with the guard shut: Ready."
+        },
+        {
+          "at": 1.0,
+          "tag": "Saw",
+          "expect": "TRUE",
+          "says": "Start runs the saw."
+        }
+      ]
+    },
+    {
+      "name": "Opening the guard stops the saw; it needs a reset",
+      "points": 1,
+      "durationSeconds": 4.2,
+      "events": [
+        {
+          "t": 0.2,
+          "operate": "reset",
+          "active": true
+        },
+        {
+          "t": 0.4,
+          "operate": "reset",
+          "active": false
+        },
+        {
+          "t": 0.6,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 0.8,
+          "operate": "start",
+          "active": false
+        },
+        {
+          "t": 1.5,
+          "operate": "guard",
+          "active": true
+        },
+        {
+          "t": 2.0,
+          "operate": "guard",
+          "active": false
+        },
+        {
+          "t": 2.6,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 2.8,
+          "operate": "start",
+          "active": false
+        },
+        {
+          "t": 3.2,
+          "operate": "reset",
+          "active": true
+        },
+        {
+          "t": 3.4,
+          "operate": "reset",
+          "active": false
+        },
+        {
+          "t": 3.6,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 3.8,
+          "operate": "start",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 1.6,
+          "tag": "Saw",
+          "expect": "FALSE",
+          "says": "The guard opened: the saw stops at once."
+        },
+        {
+          "at": 1.6,
+          "tag": "Ready",
+          "expect": "FALSE",
+          "says": "And Ready goes off."
+        },
+        {
+          "at": 2.5,
+          "tag": "Ready",
+          "expect": "FALSE",
+          "says": "Shutting the guard does not make it ready."
+        },
+        {
+          "at": 3.0,
+          "tag": "Saw",
+          "expect": "FALSE",
+          "says": "Start does nothing until Reset."
+        },
+        {
+          "at": 4.0,
+          "tag": "Saw",
+          "expect": "TRUE",
+          "says": "After Reset, Start runs the saw."
+        }
+      ]
+    },
+    {
+      "name": "Channel B is shorted",
+      "points": 1,
+      "durationSeconds": 5.0,
+      "hint": "Compare the two channels: if they differ for more than 0.5 s (a TON), set a Guard fault that only Reset with both channels FALSE clears.",
+      "faults": [
+        "GuardB:shorted"
+      ],
+      "events": [
+        {
+          "t": 0.2,
+          "operate": "reset",
+          "active": true
+        },
+        {
+          "t": 0.4,
+          "operate": "reset",
+          "active": false
+        },
+        {
+          "t": 1.0,
+          "operate": "guard",
+          "active": true
+        },
+        {
+          "t": 2.0,
+          "operate": "guard",
+          "active": false
+        },
+        {
+          "t": 3.0,
+          "operate": "reset",
+          "active": true
+        },
+        {
+          "t": 3.2,
+          "operate": "reset",
+          "active": false
+        },
+        {
+          "t": 4.0,
+          "operate": "guard",
+          "active": true
+        },
+        {
+          "t": 4.2,
+          "operate": "reset",
+          "active": true
+        },
+        {
+          "t": 4.4,
+          "operate": "reset",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 1.2,
+          "tag": "Ready",
+          "expect": "FALSE",
+          "says": "The guard opened (channel A): Ready goes off."
+        },
+        {
+          "at": 1.7,
+          "tag": "GuardFault",
+          "expect": "TRUE",
+          "says": "A says open, B says shut, for more than 0.5 s: Guard fault."
+        },
+        {
+          "at": 2.5,
+          "tag": "GuardFault",
+          "expect": "TRUE",
+          "says": "Shutting the guard does not clear it."
+        },
+        {
+          "at": 3.5,
+          "tag": "GuardFault",
+          "expect": "TRUE",
+          "says": "Reset with the channels TRUE does not clear it."
+        },
+        {
+          "at": 3.5,
+          "tag": "Ready",
+          "expect": "FALSE",
+          "says": "No Ready while there is a guard fault."
+        },
+        {
+          "at": 4.6,
+          "tag": "GuardFault",
+          "expect": "TRUE",
+          "says": "Channel B never opens, so Reset can never clear it: fix the wiring."
+        }
+      ]
+    },
+    {
+      "name": "Reset with the guard open",
+      "points": 1,
+      "durationSeconds": 1.5,
+      "hidden": true,
+      "events": [
+        {
+          "t": 0.2,
+          "operate": "guard",
+          "active": true
+        },
+        {
+          "t": 0.5,
+          "operate": "reset",
+          "active": true
+        },
+        {
+          "t": 0.7,
+          "operate": "reset",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 1.0,
+          "tag": "Ready",
+          "expect": "FALSE",
+          "says": ""
+        }
+      ]
+    }
+  ]
+}

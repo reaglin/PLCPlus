@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "m9-cooler",
+  "title": "Cold room temperature alarm",
+  "description": "A cold room's temperature transmitter (-30 to +10 °C), set by hand, and a high-temperature alarm lamp.",
+  "width": 520,
+  "height": 200,
+  "components": [
+    {
+      "type": "transmitter",
+      "id": "tt",
+      "label": "Cold room temperature (-30 to +10 °C)",
+      "tag": "TempRaw",
+      "units": "°C",
+      "rangeLow": -30,
+      "rangeHigh": 10,
+      "x": 20,
+      "y": 20,
+      "value": -20
+    },
+    {
+      "type": "pilotLight",
+      "id": "high",
+      "label": "High temperature",
+      "tag": "HighTemp",
+      "color": "red",
+      "x": 300,
+      "y": 40
+    }
+  ]
+}

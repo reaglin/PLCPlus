@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "u12.compressor-hmi",
+  "title": "A status code for the HMI",
+  "brief": "CompStatus tells the HMI what to show: 0 Off; 1 Running and loading (pressure low); 2 Running and unloaded (full pressure).",
+  "scene": "m12-compressor",
+  "passThreshold": 1.0,
+  "hints": [
+    "Write the default first, then the cases that change it: the last rung to write a tag wins."
+  ],
+  "scenarios": [
+    {
+      "name": "Off, loading, unloaded",
+      "points": 1,
+      "durationSeconds": 1.5,
+      "events": [
+        {
+          "t": 0.2,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 0.4,
+          "operate": "start",
+          "active": false
+        },
+        {
+          "t": 0.9,
+          "operate": "pressure",
+          "active": true
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.1,
+          "tag": "CompStatus",
+          "expect": "0",
+          "says": "Before Start: Off (0)."
+        },
+        {
+          "at": 0.6,
+          "tag": "CompStatus",
+          "expect": "1",
+          "says": "Running with low pressure: Loading (1)."
+        },
+        {
+          "at": 1.2,
+          "tag": "CompStatus",
+          "expect": "2",
+          "says": "At full pressure: Unloaded (2)."
+        }
+      ]
+    }
+  ]
+}

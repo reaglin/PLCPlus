@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "name": "One function block, two lamps",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "Enable",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "Slow",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Fast",
+      "type": "BOOL",
+      "io": "output"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "language": "st",
+      "text": "FUNCTION_BLOCK Blinker\nVAR_INPUT\n    Run : BOOL;\n    Half : TIME;       (* how long on, and how long off *)\nEND_VAR\nVAR_OUTPUT\n    Lamp : BOOL;\nEND_VAR\nVAR\n    OnTime, OffTime : TON;\nEND_VAR\n    OnTime(IN := Run AND NOT OffTime.Q, PT := Half);\n    OffTime(IN := OnTime.Q, PT := Half);\n    Lamp := Run AND NOT OnTime.Q;\nEND_FUNCTION_BLOCK\n\nVAR\n    B1, B2 : Blinker;   (* two instances: each keeps its own timers *)\nEND_VAR\nB1(Run := Enable, Half := T#1s, Lamp => Slow);\nB2(Run := Enable, Half := T#250ms, Lamp => Fast);\n",
+      "rungs": []
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "m10-hopper",
+  "title": "Hopper on four load cells",
+  "description": "A hopper stands on four load cells; each is set on a thumbwheel. Two displays show the total and the heaviest cell; a light warns of an uneven load.",
+  "width": 520,
+  "height": 320,
+  "components": [
+    {
+      "type": "thumbwheel",
+      "id": "c1",
+      "label": "Load cell 1, kg",
+      "tag": "Cell1",
+      "digits": 3,
+      "value": 100,
+      "x": 20,
+      "y": 20
+    },
+    {
+      "type": "thumbwheel",
+      "id": "c2",
+      "label": "Load cell 2, kg",
+      "tag": "Cell2",
+      "digits": 3,
+      "value": 120,
+      "x": 20,
+      "y": 90
+    },
+    {
+      "type": "thumbwheel",
+      "id": "c3",
+      "label": "Load cell 3, kg",
+      "tag": "Cell3",
+      "digits": 3,
+      "value": 110,
+      "x": 20,
+      "y": 160
+    },
+    {
+      "type": "thumbwheel",
+      "id": "c4",
+      "label": "Load cell 4, kg",
+      "tag": "Cell4",
+      "digits": 3,
+      "value": 90,
+      "x": 20,
+      "y": 230
+    },
+    {
+      "type": "numericDisplay",
+      "id": "total",
+      "label": "Total, kg",
+      "tag": "TotalKg",
+      "digits": 4,
+      "x": 300,
+      "y": 20
+    },
+    {
+      "type": "numericDisplay",
+      "id": "max",
+      "label": "Heaviest cell, kg",
+      "tag": "MaxKg",
+      "digits": 3,
+      "x": 300,
+      "y": 110
+    },
+    {
+      "type": "pilotLight",
+      "id": "uneven",
+      "label": "Uneven load",
+      "tag": "Uneven",
+      "color": "amber",
+      "x": 300,
+      "y": 200
+    }
+  ]
+}

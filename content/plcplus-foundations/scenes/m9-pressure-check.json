@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "m9-pressure-check",
+  "title": "Pressure transmitter on a test bench",
+  "description": "A 0-10 bar pressure transmitter, set by hand with its slider, wired to an analog input: 4000 at 4 mA (0 bar) to 20000 at 20 mA (10 bar). Two lamps: one for pressure above 5 bar, one for a lost signal.",
+  "width": 520,
+  "height": 260,
+  "components": [
+    {
+      "type": "transmitter",
+      "id": "pt",
+      "label": "Pressure transmitter (0-10 bar)",
+      "tag": "PressRaw",
+      "units": "bar",
+      "rangeLow": 0,
+      "rangeHigh": 10,
+      "x": 20,
+      "y": 20,
+      "value": 2
+    },
+    {
+      "type": "pilotLight",
+      "id": "high",
+      "label": "Above 5 bar",
+      "tag": "Above5",
+      "color": "amber",
+      "x": 300,
+      "y": 30
+    },
+    {
+      "type": "pilotLight",
+      "id": "lost",
+      "label": "Signal lost",
+      "tag": "SignalLost",
+      "color": "red",
+      "x": 300,
+      "y": 130
+    }
+  ]
+}

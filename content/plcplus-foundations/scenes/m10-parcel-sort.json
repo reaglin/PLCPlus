@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "m10-parcel-sort",
+  "title": "Parcel sorter",
+  "description": "A scale weighs each parcel; three lights say which chute it goes down.",
+  "width": 520,
+  "height": 260,
+  "components": [
+    {
+      "type": "thumbwheel",
+      "id": "weight",
+      "label": "Parcel weight, kg",
+      "tag": "Weight",
+      "digits": 2,
+      "value": 0,
+      "x": 20,
+      "y": 30
+    },
+    {
+      "type": "pilotLight",
+      "id": "a",
+      "label": "Chute A (1 to 4 kg)",
+      "tag": "ChuteA",
+      "color": "green",
+      "x": 300,
+      "y": 20
+    },
+    {
+      "type": "pilotLight",
+      "id": "b",
+      "label": "Chute B (5 to 19 kg)",
+      "tag": "ChuteB",
+      "color": "green",
+      "x": 300,
+      "y": 100
+    },
+    {
+      "type": "pilotLight",
+      "id": "c",
+      "label": "Chute C (20 kg and over)",
+      "tag": "ChuteC",
+      "color": "green",
+      "x": 300,
+      "y": 180
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "name": "A FOR loop over an array",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "A",
+      "type": "INT",
+      "io": "input"
+    },
+    {
+      "name": "B",
+      "type": "INT",
+      "io": "input"
+    },
+    {
+      "name": "C",
+      "type": "INT",
+      "io": "input"
+    },
+    {
+      "name": "Total",
+      "type": "INT",
+      "io": "output"
+    },
+    {
+      "name": "Largest",
+      "type": "INT",
+      "io": "output"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "language": "st",
+      "text": "VAR\n    Values : ARRAY[0..2] OF INT;\n    k : INT;\nEND_VAR\nValues[0] := A;\nValues[1] := B;\nValues[2] := C;\nTotal := 0;\nLargest := Values[0];\nFOR k := 0 TO 2 DO\n    Total := Total + Values[k];\n    IF Values[k] > Largest THEN\n        Largest := Values[k];\n    END_IF;\nEND_FOR;\n",
+      "rungs": []
+    }
+  ]
+}

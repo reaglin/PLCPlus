@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "id": "u12.conveyor-vfd",
+  "title": "A conveyor on a drive",
+  "brief": "Start and Stop (wired normally closed) run the drive: a seal-in on DriveRun. The speed reference DriveSpeed is the Speed thumbwheel in Hz, but never below 10 Hz or above 60 Hz (this conveyor's limits). At speed lights while the drive reports DriveAtSpeed. When the drive faults, light Drive fault and drop DriveRun, so the conveyor needs Start again; while Fault reset is held, send the drive DriveReset.",
+  "scene": "m12-conveyor-vfd",
+  "passThreshold": 1.0,
+  "hints": [
+    "The limits: LT SpeedSet 10 → MOVE 10.0; GT SpeedSet 60 → MOVE 60.0; LIM 10 ≤ SpeedSet ≤ 60 → MOVE SpeedSet.",
+    "The run rung: (StartPB OR DriveRun) AND StopPB AND NOT DriveFault.",
+    "Three plain rungs: DriveAtSpeed → AtSpeedLight, DriveFault → FaultLight, ResetPB → DriveReset."
+  ],
+  "scenarios": [
+    {
+      "name": "Start at 45 Hz",
+      "points": 1,
+      "durationSeconds": 4.0,
+      "events": [
+        {
+          "t": 0.1,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 0.3,
+          "operate": "start",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.5,
+          "tag": "DriveRun",
+          "expect": "TRUE",
+          "says": "Start runs the drive."
+        },
+        {
+          "at": 0.5,
+          "tag": "DriveSpeed",
+          "expect": "45.0",
+          "says": "The reference is the thumbwheel's 45 Hz."
+        },
+        {
+          "at": 3.8,
+          "tag": "@drive.frequency",
+          "expect": "45.0",
+          "says": "After the 3 s ramp the conveyor runs at 45 Hz.",
+          "tolerance": 0.1
+        },
+        {
+          "at": 3.8,
+          "tag": "AtSpeedLight",
+          "expect": "TRUE",
+          "says": "At speed should be lit."
+        }
+      ]
+    },
+    {
+      "name": "The speed limits",
+      "points": 1,
+      "durationSeconds": 1.0,
+      "events": [
+        {
+          "t": 0,
+          "operate": "speed",
+          "value": 5
+        },
+        {
+          "t": 0.5,
+          "operate": "speed",
+          "value": 80
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.3,
+          "tag": "DriveSpeed",
+          "expect": "10.0",
+          "says": "Asked for 5 Hz, the reference stops at 10 Hz."
+        },
+        {
+          "at": 0.8,
+          "tag": "DriveSpeed",
+          "expect": "60.0",
+          "says": "Asked for 80 Hz, the reference stops at 60 Hz."
+        }
+      ]
+    },
+    {
+      "name": "A drive fault",
+      "points": 1,
+      "durationSeconds": 7.5,
+      "hint": "The fault must break the seal-in (a normally closed DriveFault in the run rung), so the drive's Run goes off and a new Start is needed.",
+      "events": [
+        {
+          "t": 0.1,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 0.3,
+          "operate": "start",
+          "active": false
+        },
+        {
+          "t": 4.0,
+          "operate": "drive",
+          "active": true
+        },
+        {
+          "t": 5.0,
+          "operate": "drive",
+          "active": false
+        },
+        {
+          "t": 5.5,
+          "operate": "reset",
+          "active": true
+        },
+        {
+          "t": 5.7,
+          "operate": "reset",
+          "active": false
+        },
+        {
+          "t": 6.2,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 6.4,
+          "operate": "start",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 4.2,
+          "tag": "FaultLight",
+          "expect": "TRUE",
+          "says": "The drive tripped: Drive fault should light."
+        },
+        {
+          "at": 4.2,
+          "tag": "DriveRun",
+          "expect": "FALSE",
+          "says": "A fault drops DriveRun."
+        },
+        {
+          "at": 6.0,
+          "tag": "FaultLight",
+          "expect": "FALSE",
+          "says": "Fault reset cleared the fault."
+        },
+        {
+          "at": 6.0,
+          "tag": "@drive.running",
+          "expect": "FALSE",
+          "says": "The conveyor does not restart on its own."
+        },
+        {
+          "at": 7.2,
+          "tag": "@drive.running",
+          "expect": "TRUE",
+          "says": "Start runs it again."
+        }
+      ]
+    },
+    {
+      "name": "Stop",
+      "points": 1,
+      "durationSeconds": 2.0,
+      "hidden": true,
+      "events": [
+        {
+          "t": 0.1,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 0.3,
+          "operate": "start",
+          "active": false
+        },
+        {
+          "t": 1.0,
+          "operate": "stop",
+          "active": true
+        },
+        {
+          "t": 1.2,
+          "operate": "stop",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 1.4,
+          "tag": "DriveRun",
+          "expect": "FALSE",
+          "says": ""
+        }
+      ]
+    }
+  ]
+}

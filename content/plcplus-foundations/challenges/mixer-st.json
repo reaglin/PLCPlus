@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "id": "u10.mixer-st",
+  "title": "A mixer in Structured Text",
+  "brief": "Write it in Structured Text. Start runs the mixer, and it keeps running after Start is let go; Stop (wired normally closed) stops it. It must not run while the lid is open, and opening the lid stops it: shutting the lid again does not restart it. Running is lit while the mixer runs; Lid open while the lid is open.",
+  "scene": "m10-mixer",
+  "startProgram": "programs/m10-mixer-start.json",
+  "constraints": {
+    "language": "st"
+  },
+  "passThreshold": 1.0,
+  "hints": [
+    "One line can do the whole seal-in: Mixer := (StartPB OR Mixer) AND StopPB AND …;",
+    "NOT LidOpen is TRUE while the lid is shut."
+  ],
+  "scenarios": [
+    {
+      "name": "Start, then it keeps running",
+      "points": 1,
+      "durationSeconds": 1.0,
+      "events": [
+        {
+          "t": 0.1,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 0.3,
+          "operate": "start",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.4,
+          "tag": "Mixer",
+          "expect": "TRUE",
+          "says": "Start pressed: the mixer should run."
+        },
+        {
+          "at": 0.8,
+          "tag": "Mixer",
+          "expect": "TRUE",
+          "says": "Start let go: it keeps running (a seal-in)."
+        },
+        {
+          "at": 0.8,
+          "tag": "RunLight",
+          "expect": "TRUE",
+          "says": "Running should be lit."
+        }
+      ]
+    },
+    {
+      "name": "Stop stops it",
+      "points": 1,
+      "durationSeconds": 1.2,
+      "events": [
+        {
+          "t": 0.1,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 0.3,
+          "operate": "start",
+          "active": false
+        },
+        {
+          "t": 0.6,
+          "operate": "stop",
+          "active": true
+        },
+        {
+          "t": 0.8,
+          "operate": "stop",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.7,
+          "tag": "Mixer",
+          "expect": "FALSE",
+          "says": "Stop pressed: the mixer should stop."
+        },
+        {
+          "at": 1.0,
+          "tag": "Mixer",
+          "expect": "FALSE",
+          "says": "It stays stopped."
+        }
+      ]
+    },
+    {
+      "name": "Opening the lid stops it for good",
+      "points": 1,
+      "durationSeconds": 1.5,
+      "events": [
+        {
+          "t": 0.1,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 0.3,
+          "operate": "start",
+          "active": false
+        },
+        {
+          "t": 0.6,
+          "operate": "lid",
+          "active": true
+        },
+        {
+          "t": 0.9,
+          "operate": "lid",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.7,
+          "tag": "Mixer",
+          "expect": "FALSE",
+          "says": "The lid opened: the mixer should stop."
+        },
+        {
+          "at": 0.7,
+          "tag": "LidLight",
+          "expect": "TRUE",
+          "says": "Lid open should be lit."
+        },
+        {
+          "at": 1.2,
+          "tag": "Mixer",
+          "expect": "FALSE",
+          "says": "Shutting the lid does not restart it."
+        }
+      ]
+    },
+    {
+      "name": "Start with the lid open",
+      "points": 1,
+      "durationSeconds": 1.0,
+      "hidden": true,
+      "events": [
+        {
+          "t": 0,
+          "operate": "lid",
+          "active": true
+        },
+        {
+          "t": 0.2,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 0.4,
+          "operate": "start",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.3,
+          "tag": "Mixer",
+          "expect": "FALSE",
+          "says": ""
+        }
+      ]
+    }
+  ]
+}

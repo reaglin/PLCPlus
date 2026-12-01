@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "id": "u12.remote-io",
+  "title": "A heartbeat watchdog",
+  "brief": "The rack toggles RackHeartbeat every 0.5 s while the network link is up. If it has not changed for 2 s, light Comm fault and stop the conveyor. When the link comes back, Comm fault goes off, but the conveyor must not restart on its own: Start runs it again. Start and Stop (wired normally closed) run the conveyor as a seal-in.",
+  "scene": "m12-remote-io",
+  "passThreshold": 1.0,
+  "hints": [
+    "A change is a rising edge OR a falling edge: -|P|- and -|N|- side by side, into a memory bit (Beat).",
+    "A TON that runs while Beat is FALSE: each beat resets it; 2 s without one and its Q is the comm fault.",
+    "The seal-in: (Start OR Conveyor) AND Stop AND NOT CommFault."
+  ],
+  "scenarios": [
+    {
+      "name": "No fault while the link is up",
+      "points": 1,
+      "durationSeconds": 3.0,
+      "events": [
+        {
+          "t": 0.1,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 0.3,
+          "operate": "start",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 2.8,
+          "tag": "CommFault",
+          "expect": "FALSE",
+          "says": "The heartbeat keeps changing: no comm fault."
+        },
+        {
+          "at": 2.8,
+          "tag": "Conveyor",
+          "expect": "TRUE",
+          "says": "The conveyor runs."
+        }
+      ]
+    },
+    {
+      "name": "The cable is unplugged",
+      "points": 1,
+      "durationSeconds": 8.0,
+      "hint": "Watch for a change of the heartbeat, not its value: a lost link can leave it stuck TRUE or stuck FALSE.",
+      "events": [
+        {
+          "t": 0.1,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 0.3,
+          "operate": "start",
+          "active": false
+        },
+        {
+          "t": 2.7,
+          "operate": "rack",
+          "active": true
+        },
+        {
+          "t": 6.0,
+          "operate": "rack",
+          "active": false
+        },
+        {
+          "t": 7.2,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 7.4,
+          "operate": "start",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 4.2,
+          "tag": "CommFault",
+          "expect": "FALSE",
+          "says": "Less than 2 s since the last change: not yet."
+        },
+        {
+          "at": 4.8,
+          "tag": "CommFault",
+          "expect": "TRUE",
+          "says": "No change for 2 s: Comm fault should light."
+        },
+        {
+          "at": 4.8,
+          "tag": "Conveyor",
+          "expect": "FALSE",
+          "says": "A comm fault stops the conveyor."
+        },
+        {
+          "at": 6.8,
+          "tag": "CommFault",
+          "expect": "FALSE",
+          "says": "The link is back: Comm fault goes off."
+        },
+        {
+          "at": 6.8,
+          "tag": "Conveyor",
+          "expect": "FALSE",
+          "says": "The conveyor must not restart on its own."
+        },
+        {
+          "at": 7.6,
+          "tag": "Conveyor",
+          "expect": "TRUE",
+          "says": "Start runs it again."
+        }
+      ]
+    },
+    {
+      "name": "Unplugged while the bit is FALSE",
+      "points": 1,
+      "durationSeconds": 6.0,
+      "hidden": true,
+      "events": [
+        {
+          "t": 0.1,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 0.3,
+          "operate": "start",
+          "active": false
+        },
+        {
+          "t": 3.2,
+          "operate": "rack",
+          "active": true
+        }
+      ],
+      "assertions": [
+        {
+          "at": 5.4,
+          "tag": "CommFault",
+          "expect": "TRUE",
+          "says": ""
+        }
+      ]
+    }
+  ]
+}

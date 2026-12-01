@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "u9.tank-onoff",
+  "title": "Keep a tank between two levels",
+  "brief": "Scale LevelRaw to the level in %. Open the fill valve when the level is 45 % or less, and keep it open until the level reaches 55 %; then keep it shut until the level is back down to 45 %. The operator may open the drain valve at any time.",
+  "scene": "m9-tank-onoff",
+  "passThreshold": 1.0,
+  "hints": [
+    "Two limits and memory again: set the valve at 45 % or less, reset it at 55 % or more.",
+    "Scale first: SCP LevelRaw, 4000-20000 to 0.0-100.0, into a REAL Level."
+  ],
+  "scenarios": [
+    {
+      "name": "Filling from 30 % to 55 %",
+      "points": 1,
+      "durationSeconds": 8.0,
+      "events": [],
+      "assertions": [
+        {
+          "at": 0.2,
+          "tag": "FillValve",
+          "expect": "TRUE",
+          "says": "The tank starts at 30 %, below 45 %: the fill valve should open."
+        },
+        {
+          "at": 5.6,
+          "tag": "FillValve",
+          "expect": "TRUE",
+          "says": "At about 52 % it keeps filling: it shuts only at 55 %."
+        },
+        {
+          "at": 7.0,
+          "tag": "FillValve",
+          "expect": "FALSE",
+          "says": "The level reached 55 %: the fill valve should be shut."
+        }
+      ],
+      "invariants": [
+        {
+          "tag": "@tank.level",
+          "after": 0,
+          "says": "The level should not go much past 55 %.",
+          "max": 57
+        }
+      ]
+    },
+    {
+      "name": "With the drain open, it cycles between 45 and 55 %",
+      "points": 1,
+      "durationSeconds": 60.0,
+      "events": [
+        {
+          "t": 0.0,
+          "operate": "drain",
+          "active": true
+        }
+      ],
+      "assertions": [
+        {
+          "at": 15.0,
+          "tag": "FillValve",
+          "expect": "FALSE",
+          "says": "Draining down from 55 %, the valve stays shut until 45 %."
+        }
+      ],
+      "invariants": [
+        {
+          "tag": "@tank.level",
+          "after": 20,
+          "says": "With the drain open, the level should stay between about 45 % and 55 %.",
+          "min": 43,
+          "max": 57
+        }
+      ]
+    }
+  ]
+}

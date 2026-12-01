@@ -89,7 +89,7 @@ GUIDES = [
          'Structured Text or FBD', ['plc.m10.o1', 'plc.m10.o2']),
         ('Interface a PLC with an HMI for basic operator display and control.', 'An HMI', ['plc.m12.o1']),
         ('Configure basic industrial communication networks such as DeviceNet, EtherNet/IP, or Modbus.', 'Industrial networks', ['plc.m12.o1']),
-        ('Apply PLC programming techniques to control Variable Frequency Drives (VFDs) for motor speed regulation.', 'VFDs', []),
+        ('Apply PLC programming techniques to control Variable Frequency Drives (VFDs) for motor speed regulation.', 'VFDs', ['plc.m12.o3']),
     ]),
     ('ETS1542', 'Introduction to Programmable Logic Controllers', 'lecture, 3 credits, 45 contact hours; offered at 5 colleges', [
         ('Explain what a PLC is, why it replaced relay panels, and how the scan cycle decides what the machine does.',
@@ -164,6 +164,25 @@ GUIDES = [
          'Simulation before deployment', ['plc.m11.o1']),
         ('Analyze cybersecurity considerations for OT and ICS environments.', 'OT cybersecurity', []),
     ]),
+    # ETS1540: its guide was requested in the readiness round and published 2026-12-01 (Ron); docs/sources/guides/ets1540.txt.
+    ('ETS1540', 'Industrial Applications Using PLCs and Robotics', 'lecture, 3 credits, 45 contact hours; offered at 4 colleges, usually after ETS1542', [
+        ('Explain the role of a PLC in an automated industrial system and how it interfaces with sensors, actuators, conveyors and robots.',
+         'The PLC in an automated system', ['plc.m4.o1', 'plc.m4.o2', 'plc.m4.o3']),
+        ('Interface digital (discrete) and analog inputs and outputs to a PLC.', 'Discrete and analog I/O', ['plc.m4.o2', 'plc.m9.o1']),
+        ('Write, enter and test ladder-logic programs for industrial sequences, using timers, counters and interlocks.',
+         'Ladder sequences with timers, counters and interlocks', ['plc.m5.o3', 'plc.m6.o1', 'plc.m6.o3', 'plc.m8.o1', 'plc.m8.o2']),
+        ('Describe the types and parts of industrial robots and how a PLC coordinates a multi-station robotic cell.', 'Industrial robots and robotic cells', []),
+        ('Apply PLCs and robots to material flow: moving, identifying and sorting product.', 'Material flow: moving and sorting product',
+         ['plc.m6.o3', 'plc.m8.o1', 'plc.m12.o3']),
+        ('Work safely around automated machinery: lockout/tagout, guarding and robot safety zones.', 'Safety around automation', ['plc.m1.o4', 'plc.m12.o2']),
+    ], [
+        ('Use vision (video feed) and infrared sensing to identify and track product (North Florida).', 'Vision and infrared sensing', []),
+        ('Relate automation to supply-chain and logistics operations (North Florida).', 'Supply chain and logistics', []),
+        ('Simulate a PLC or robot program before running it on equipment.', 'Simulation before running', ['plc.m11.o1']),
+        ('Build or modify a human-machine interface (HMI) screen.', 'An HMI screen', ['plc.m12.o1']),
+        ('Teach and run a robot program on an industrial robot (prepares for Fanuc training at CF).', 'Teaching a robot', []),
+        ('Troubleshoot a faulted automated system.', 'Troubleshooting', ['plc.m11.o1', 'plc.m11.o2', 'plc.m11.o3']),
+    ]),
 ]
 
 # Every id the mapping names must be an outcome the content has (a renamed outcome stops the script here).
@@ -198,7 +217,7 @@ lines = ['# PLC+ — outcomes', '',
          'Every module\'s outcomes with their **stable IDs** (progress, mastery and reports key off them), the items that teach each one,',
          'and the questions that give evidence for it — the grant\'s outcomes (Ron, question 12: written with each unit, plan 9.6) — and',
          'how they meet **Florida\'s PLC course guides** on the Florida Course Repository (the readiness round, D9, 2026-12-01: the four',
-         'with the most offerings; their text is saved in `docs/sources/guides/`). Each module\'s page in PLC+ shows its part of this',
+         'with the most offerings, and ETS1540, whose guide was published at the book\'s request the same day; their text is saved in `docs/sources/guides/`). Each module\'s page in PLC+ shows its part of this',
          'mapping under *What you will be able to do* (`content/plcplus-foundations/outcome-map.json`, W.13).', '',
          '**Written by `tools/make_outcomes.py`; do not edit by hand.** The tables are generated from the content; only the guides\'',
          'wording and which book outcomes meet each one are written by hand, in that script, and it stops if they name an outcome the',
@@ -206,14 +225,13 @@ lines = ['# PLC+ — outcomes', '',
          '## The guides', '',
          '| Course | Title | What it is |', '|---|---|---|']
 lines += [f'| [{code}](https://floridacourserepo.com/courses/{code.lower()}/guide) | {title} | {facts} |' for code, title, facts, _, _ in GUIDES]
-lines += ['', 'Other Florida PLC courses: ETS1540 and ETS1540C *Industrial Applications Using PLCs and Robotics* (4 and 3 colleges) — '
-          'ETS1540 has no guide yet, so one was **requested 2026-12-01** (the site\'s request queue); ETS3543 and ETS4543C are upper-division '
+lines += ['', 'Other Florida PLC courses: ETS1540C, the same course as ETS1540 with its lab (3 colleges; its guide is saved in '
+          '`docs/sources/guides/ets1540c.txt`, and ETS1540 above stands for both); ETS3543 and ETS4543C are upper-division '
           'courses at one or two colleges; EET2525C at one. ETS1542 and ETS1542C are the same course without and with its lab '
           '(ETS1542 says ETS2542 is equivalent in SCNS).', '',
          '## Summary', '',
-         f'- **{outcome_count} outcomes** in 12 modules; {written_count} in the written modules (1–8 and 11). Modules 9, 10 and 12 are '
-         '**in development** (written after the readiness round, D3): their outcomes are listed and mapped so an instructor sees where '
-         'they will fit, but no item teaches them yet.',
+         f'- **{outcome_count} outcomes** in 12 modules, all of them written (modules 9, 10 and 12 on 2026-12-01, after the readiness '
+         'round, D3).',
          f'- **Outcomes of written modules no item teaches:** {", ".join(untaught) or "none"}.',
          f'- **Outcomes of written modules no module-check question tests:** {", ".join(untested) or "none"}.',
          f'- **Outcomes that meet no guide** (the book\'s own, mostly the electrical and logic foundations the guides take as a '
@@ -256,10 +274,13 @@ lines += ['## What the book leaves to the course', '',
           'vendor\'s software (RSLogix 500, Studio 5000, TIA Portal), status LEDs and wiring a real chassis are the lab\'s (the guides\' '
           '"enter, edit, download and monitor" outcomes are met here only for entering, editing and monitoring). The Laboratory tab is '
           'where the instructor\'s lab exercises go (plan 13.5).',
-          '- **VFDs and motion control** (ETS1542C optional 6, ETS2544C optional 2), **SCADA** (ETS2544C 5), **IIoT** and **OT '
-          'cybersecurity** (ETS2544C optional 3 and 5): not in the book.',
-          '- **Modules 9, 10 and 12** (analog and PID; Structured Text and function blocks; HMI, networks, safety systems and vendor '
-          'dialects) are in development: until they are written, the outcomes mapped to them are the course\'s.', '']
+          '- **Motion control** (servo axes; ETS2544C optional 2), **SCADA** (ETS2544C 5), **IIoT** and **OT cybersecurity** (ETS2544C '
+          'optional 3 and 5): not in the book. Drives (VFDs) are in module 12; servo motion is not.',
+          '- **Robots** (ETS1540 required 4, optional 5): the types and parts of industrial robots, robotic cells, teaching a robot; '
+          'and **vision and infrared identification** and **supply chain** (ETS1540 optional 1 and 2). PLC+ has no robot; the PLC side '
+          'of a cell (sequences, interlocks, safety) is in modules 8 and 12.',
+          '- **Analog output wiring and transmitter calibration** on real hardware: PLC+ simulates the signals (module 9); wiring a '
+          'loop and calibrating a transmitter with a loop calibrator are the lab\'s.', '']
 
 open(os.path.join(REPO, 'docs', 'OUTCOMES.md'), 'w', encoding='utf-8', newline='\n').write('\n'.join(lines))
 print(f'Wrote docs/OUTCOMES.md: {outcome_count} outcomes; untaught {len(untaught)}, untested {len(untested)}, '

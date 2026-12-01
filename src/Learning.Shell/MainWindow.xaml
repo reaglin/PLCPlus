@@ -336,7 +336,7 @@
                                ToolTip="In the modules written so far. Go ▸ My progress has the detail" />
                     <TextBlock x:Name="PathTime" Text="{Binding TimeText}" Style="{StaticResource Lead}" Margin="0,2,0,0" Foreground="{DynamicResource InkBrush}"
                                ToolTip="Time counts while you are using PLC+ (a key or the mouse in the last two minutes), not while it sits idle" />
-                    <TextBlock x:Name="PathKey" Text="+ PlusBook Tools · ⚒ Tools · ★ mastered · ✓ complete · ↺ review · ◐ started · ○ not started · – in development (Modules 9, 10 and 12)" Style="{StaticResource Lead}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap" />
+                    <TextBlock x:Name="PathKey" Text="+ PlusBook Tools · ⚒ Tools · ★ mastered · ✓ complete · ↺ review · ◐ started · ○ not started · – in development" Style="{StaticResource Lead}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap" />
                     <!-- Plan W.1: PLC+ is one part, so it has no part rows. W.11 (Ron, 2026-11-25): Collapse Menu says what it does; with no
                          parts it folds the modules, so it is "Fold the modules" (Hide menu, above, hides the whole path). -->
                     <Button x:Name="FoldPartsButton" Content="Fold the modules" Click="FoldParts_Click" Margin="0,6,0,0" HorizontalAlignment="Left"

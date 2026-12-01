@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "id": "u9.oven-tune",
+  "title": "Retune an oscillating loop",
+  "brief": "This oven's loop swings and never settles. Retune it: change only KP, TI and TD in the PID box. From a cold start the temperature must settle within 3 °C of the set point within 40 s and never go more than 10 °C over it; when the door is opened it must come back within 3 °C within 30 s.",
+  "scene": "m9-oven-tune",
+  "startProgram": "programs/m9-oven-tune-mistake.json",
+  "constraints": {
+    "requiredInstructions": [
+      "PID"
+    ]
+  },
+  "passThreshold": 1.0,
+  "hints": [
+    "A loop that swings has too much gain, or an integral that acts too fast, or both.",
+    "Halve KP and make TI about the oven's time constant (8 s), then check again.",
+    "KP between 1.5 and 2.5 with TI between T#6s and T#10s works for this oven."
+  ],
+  "scenarios": [
+    {
+      "name": "Start-up to 120 °C",
+      "points": 1,
+      "durationSeconds": 60.0,
+      "hint": "Watch the trend: if it swings, lower KP; if it creeps up slowly to the set point, shorten TI a little. The oven's own time constant is about 8 s.",
+      "events": [],
+      "assertions": [
+        {
+          "at": 60.0,
+          "tag": "@oven.pv",
+          "expect": "120.0",
+          "says": "After 60 s the oven should be at 120 °C.",
+          "tolerance": 3.0
+        }
+      ],
+      "invariants": [
+        {
+          "tag": "@oven.pv",
+          "after": 0,
+          "says": "The temperature must never go more than 10 °C over the 120 °C set point.",
+          "max": 130
+        },
+        {
+          "tag": "@oven.pv",
+          "after": 40,
+          "says": "From 40 s the temperature should stay within 3 °C of 120.",
+          "min": 117,
+          "max": 123
+        }
+      ]
+    },
+    {
+      "name": "The door opens at 60 s",
+      "points": 1,
+      "durationSeconds": 100.0,
+      "events": [
+        {
+          "t": 60.0,
+          "operate": "oven",
+          "active": true
+        }
+      ],
+      "assertions": [
+        {
+          "at": 100.0,
+          "tag": "@oven.pv",
+          "expect": "120.0",
+          "says": "With the door open the loop should still hold 120 °C.",
+          "tolerance": 3.0
+        }
+      ],
+      "invariants": [
+        {
+          "tag": "@oven.pv",
+          "after": 90,
+          "says": "Within 30 s of the door opening the temperature should be back within 3 °C.",
+          "min": 117,
+          "max": 123
+        }
+      ]
+    },
+    {
+      "name": "A set point of 80 °C",
+      "points": 1,
+      "durationSeconds": 60.0,
+      "hidden": true,
+      "events": [
+        {
+          "t": 0,
+          "operate": "sp",
+          "value": 80
+        }
+      ],
+      "assertions": [],
+      "invariants": [
+        {
+          "tag": "@oven.pv",
+          "after": 0,
+          "says": "",
+          "max": 90
+        },
+        {
+          "tag": "@oven.pv",
+          "after": 40,
+          "says": "",
+          "min": 77,
+          "max": 83
+        }
+      ]
+    }
+  ]
+}

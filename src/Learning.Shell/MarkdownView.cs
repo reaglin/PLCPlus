@@ -505,9 +505,40 @@ public sealed partial class MarkdownView : FlowDocumentScrollViewer
             table.Clear();
         }
 
+        // A code block (```), for Structured Text in module 10: kept line by line, in a fixed-width font, never folded into a paragraph.
+        List<string>? code = null;
+        void FlushCode()
+        {
+            var text = string.Join(Environment.NewLine, code!);
+            var block = new Paragraph(new Run(text))
+            {
+                FontFamily = new FontFamily("Consolas"), FontSize = 14, Margin = new Thickness(0, 0, 0, 10), Padding = new Thickness(10, 6, 10, 6),
+                Background = (Brush)Application.Current.Resources["PageBrush"], BorderBrush = (Brush)Application.Current.Resources["LineBrush"], BorderThickness = new Thickness(1),
+            };
+            System.Windows.Automation.AutomationProperties.SetName(block, "Code: " + string.Join(" ", code!.Select(l => l.Trim())));
+            document.Blocks.Add(Noted(block, string.Join(" ", code!.Select(l => l.Trim()))));
+            code = null;
+        }
+
         foreach (string raw in lines)
         {
             string line = raw.TrimEnd();
+
+            if (code is not null)
+            {
+                if (line.TrimStart().StartsWith("```", StringComparison.Ordinal)) FlushCode();
+                else code.Add(line);
+                continue;
+            }
+            if (line.TrimStart().StartsWith("```", StringComparison.Ordinal))
+            {
+                FlushParagraph();
+                FlushBullets();
+                FlushNumbered();
+                FlushTable();
+                code = [];
+                continue;
+            }
 
             if (line.TrimStart().StartsWith('|'))
             {
@@ -590,6 +621,7 @@ public sealed partial class MarkdownView : FlowDocumentScrollViewer
         FlushBullets();
         FlushNumbered();
         FlushTable();
+        if (code is not null) FlushCode();
 
         Document = document;
         MarkTerms(document);

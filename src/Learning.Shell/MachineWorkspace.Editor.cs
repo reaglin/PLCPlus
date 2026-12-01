@@ -70,6 +70,11 @@ public partial class MachineWorkspace
 
     private void StartEditing(PlcProject project)
     {
+        if (project.Programs.Any(p => p.IsStructuredText))
+        {
+            StartTextEditing(project);
+            return;
+        }
         if (_editor is not null) _editor.Changed -= Editor_Changed;
         _editor = new LadderEditor(project, IecDialect.Instance);
         _editor.Changed += Editor_Changed;
@@ -92,6 +97,7 @@ public partial class MachineWorkspace
 
     private void LeaveEditor()
     {
+        LeaveTextEditor();
         if (_editor is null) return;
         _editor.Changed -= Editor_Changed;
         _editor = null;
@@ -169,7 +175,8 @@ public partial class MachineWorkspace
         _ladder.Show(project, new LadderViewOptions
         {
             Selection = _editor?.Selection,
-            Diagnostics = _editor?.Diagnostics ?? [],
+            Diagnostics = _stEditing ? _stDiagnostics : _editor?.Diagnostics ?? [],
+            ValuesOnly = _stEditing,
             ElementClicked = _editor is null ? null : (rung, path) =>
             {
                 CommitPending();
@@ -218,6 +225,12 @@ public partial class MachineWorkspace
 
     private void ProblemsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (_stEditing && ProblemsList.SelectedItem is ProblemItem textItem)
+        {
+            GoToTextLine(textItem.Diagnostic);
+            Dispatcher.BeginInvoke(() => ProblemsList.SelectedIndex = -1);
+            return;
+        }
         if (_editor is null || ProblemsList.SelectedItem is not ProblemItem item || item.Diagnostic.Rung <= 0) return;
         var d = item.Diagnostic;
         var parts = d.ElementPath.Split('.', StringSplitOptions.RemoveEmptyEntries).Skip(1)
@@ -368,6 +381,7 @@ public partial class MachineWorkspace
 
     private void CommitPending()
     {
+        FlushText();
         var commit = _pendingCommit;
         _pendingCommit = null;
         commit?.Invoke();
@@ -461,6 +475,7 @@ public partial class MachineWorkspace
             ("Timers", ["TON", "TOF", "TP", "TONR"]), ("Counters", ["CTU", "CTD", "CTUD"]),
             ("Compare", ["EQ", "NE", "GT", "GE", "LT", "LE"]), ("Math", ["ADD", "SUB", "MUL", "DIV", "MOD"]),
             ("Move and bit logic", ["MOVE", "AND", "OR", "XOR", "NOT"]),
+            ("Analog and PID", ["SCP", "LIM", "PID"]),
         ];
         foreach (var (group, names) in groups)
         {
@@ -480,6 +495,11 @@ public partial class MachineWorkspace
 
     private void StartAgain_Click(object sender, RoutedEventArgs e)
     {
+        if (_stEditing)
+        {
+            StartAgainText();
+            return;
+        }
         if (_current is null) return;
         var menu = new ContextMenu { PlacementTarget = StartAgainButton };
         void Add(string header, string tip, Func<PlcProject> make)

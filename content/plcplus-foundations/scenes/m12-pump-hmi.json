@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "m12-pump-hmi",
+  "title": "Pump with an HMI",
+  "description": "A pump started and stopped from an HMI's touch buttons. Its running feedback comes 1.5 s after it is told to run. The HMI shows the message for the status number the PLC sends.",
+  "width": 540,
+  "height": 320,
+  "components": [
+    {
+      "type": "pushButton",
+      "id": "start",
+      "label": "Start (HMI)",
+      "tag": "StartPB",
+      "color": "green",
+      "x": 20,
+      "y": 20
+    },
+    {
+      "type": "pushButton",
+      "id": "stop",
+      "label": "Stop (HMI)",
+      "tag": "StopPB",
+      "color": "black",
+      "x": 20,
+      "y": 110
+    },
+    {
+      "type": "pushButton",
+      "id": "reset",
+      "label": "Reset fault (HMI)",
+      "tag": "ResetPB",
+      "color": "amber",
+      "x": 20,
+      "y": 200
+    },
+    {
+      "type": "motor",
+      "id": "pump",
+      "label": "Pump",
+      "runTag": "PumpRun",
+      "startTimeMs": 1500,
+      "x": 320,
+      "y": 20,
+      "runningTag": "PumpRunning"
+    },
+    {
+      "type": "hmiIndicator",
+      "id": "status",
+      "label": "Pump status",
+      "tag": "PumpStatus",
+      "x": 260,
+      "y": 150,
+      "width": 240,
+      "states": [
+        {
+          "value": 0,
+          "text": "Stopped",
+          "style": "normal"
+        },
+        {
+          "value": 1,
+          "text": "Starting…",
+          "style": "normal"
+        },
+        {
+          "value": 2,
+          "text": "Running",
+          "style": "running"
+        },
+        {
+          "value": 3,
+          "text": "FAILED TO START: press Reset fault",
+          "style": "alarm"
+        }
+      ]
+    }
+  ]
+}

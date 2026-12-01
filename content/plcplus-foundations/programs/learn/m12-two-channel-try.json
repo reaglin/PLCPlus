@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "name": "Two channels that must agree",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "ChannelA",
+      "type": "BOOL",
+      "initial": "TRUE",
+      "io": "input",
+      "comment": "normally closed: TRUE until opened"
+    },
+    {
+      "name": "ChannelB",
+      "type": "BOOL",
+      "initial": "TRUE",
+      "io": "input",
+      "comment": "normally closed: TRUE until opened"
+    },
+    {
+      "name": "Agree",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Fault",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Differ",
+      "type": "TON"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "Both the same: they agree.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "parallel",
+                "branches": [
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "ChannelA",
+                        "contact": "normallyOpen"
+                      },
+                      {
+                        "kind": "contact",
+                        "tag": "ChannelB",
+                        "contact": "normallyOpen"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "ChannelA",
+                        "contact": "normallyClosed"
+                      },
+                      {
+                        "kind": "contact",
+                        "tag": "ChannelB",
+                        "contact": "normallyClosed"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "coil",
+                "tag": "Agree",
+                "coil": "normal"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Different for more than 0.5 s: a fault.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "Agree",
+                "contact": "normallyClosed"
+              },
+              {
+                "kind": "box",
+                "instruction": "TON",
+                "instance": "Differ",
+                "operands": {
+                  "PT": "T#500ms"
+                }
+              },
+              {
+                "kind": "coil",
+                "tag": "Fault",
+                "coil": "normal"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "u10.hand-dryer",
+  "title": "A run-on timer in Structured Text",
+  "brief": "The fan runs while hands are under the dryer and for 3 s after they leave; the heater is on only while hands are there.",
+  "scene": "m10-hand-dryer",
+  "passThreshold": 1.0,
+  "hints": [
+    "Call the TOF on every scan: RunOn(IN := Hands, PT := T#3s);"
+  ],
+  "scenarios": [
+    {
+      "name": "The fan runs on for 3 s",
+      "points": 1,
+      "durationSeconds": 5.0,
+      "events": [
+        {
+          "t": 0.2,
+          "operate": "hands",
+          "active": true
+        },
+        {
+          "t": 1.0,
+          "operate": "hands",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.5,
+          "tag": "DryerFan",
+          "expect": "TRUE",
+          "says": "Hands under the dryer: the fan runs."
+        },
+        {
+          "at": 0.5,
+          "tag": "HeatLamp",
+          "expect": "TRUE",
+          "says": "And the heater is on."
+        },
+        {
+          "at": 1.2,
+          "tag": "HeatLamp",
+          "expect": "FALSE",
+          "says": "Hands gone: the heater goes off at once."
+        },
+        {
+          "at": 3.5,
+          "tag": "DryerFan",
+          "expect": "TRUE",
+          "says": "The fan runs on for 3 s after the hands leave."
+        },
+        {
+          "at": 4.5,
+          "tag": "DryerFan",
+          "expect": "FALSE",
+          "says": "3 s after the hands left, the fan stops."
+        }
+      ]
+    }
+  ]
+}

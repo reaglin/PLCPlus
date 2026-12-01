@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "name": "A TON in Structured Text",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "Go",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "Done",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Delay",
+      "type": "TON"
+    },
+    {
+      "name": "Elapsed",
+      "type": "TIME"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "language": "st",
+      "text": "(* Call it on every scan. IN is the condition; PT the time. *)\nDelay(IN := Go, PT := T#2s);\nDone := Delay.Q;\nElapsed := Delay.ET;\n",
+      "rungs": []
+    }
+  ]
+}

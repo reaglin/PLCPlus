@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "name": "A fan in ladder",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "AutoMode",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "Mode switch: TRUE in Auto, FALSE in Hand"
+    },
+    {
+      "name": "HandOn",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "Hand switch: TRUE when On"
+    },
+    {
+      "name": "RoomTemp",
+      "type": "INT",
+      "io": "input",
+      "comment": "the room's temperature, °C"
+    },
+    {
+      "name": "Fan",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "FanLight",
+      "type": "BOOL",
+      "io": "output"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "Auto and warm, OR Hand and the Hand switch.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "parallel",
+                "branches": [
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "AutoMode",
+                        "contact": "normallyOpen"
+                      },
+                      {
+                        "kind": "box",
+                        "instruction": "GT",
+                        "operands": {
+                          "IN1": "RoomTemp",
+                          "IN2": "26"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "AutoMode",
+                        "contact": "normallyClosed"
+                      },
+                      {
+                        "kind": "contact",
+                        "tag": "HandOn",
+                        "contact": "normallyOpen"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "coil",
+                "tag": "Fan",
+                "coil": "normal"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "The light follows the fan.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "Fan",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "coil",
+                "tag": "FanLight",
+                "coil": "normal"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

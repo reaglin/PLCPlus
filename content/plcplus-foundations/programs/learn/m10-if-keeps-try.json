@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "name": "An IF keeps its value",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "Hot",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "Fan",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Fan2",
+      "type": "BOOL",
+      "io": "output"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "language": "st",
+      "text": "(* Fan is set in the IF but never cleared: once TRUE it stays TRUE. *)\nIF Hot THEN\n    Fan := TRUE;\nEND_IF;\n(* Fan2 is given a value on every scan, so it follows Hot, like a coil. *)\nFan2 := Hot;\n",
+      "rungs": []
+    }
+  ]
+}

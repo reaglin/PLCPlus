@@ -218,6 +218,9 @@ public partial class MachineWorkspace : UserControl
         if (_current is null) return;
         _scene = Scene.Load(File.ReadAllText(_content!.ScenePath(_current.Challenge.Scene)));
         if (_fault is not null) _scene.WiringFaults.Add(_fault);
+        if (_replay is not null)
+            foreach (var f in _replay.Faults)
+                if (WiringFault.Parse(f) is { } wf) _scene.WiringFaults.Add(wf);
         var project = ProjectJson.Deserialize(_programJson);
         try
         {
@@ -302,7 +305,8 @@ public partial class MachineWorkspace : UserControl
             while (_replayNext < _replayEvents.Count && (long)Math.Round(_replayEvents[_replayNext].T * 1000) <= _runtime.NowMs)
             {
                 var ev = _replayEvents[_replayNext++];
-                _scene.Operate(ev.Operate, ev.Active);
+                if (ev.Value is { } number) _scene.SetValue(ev.Operate, number);
+                else _scene.Operate(ev.Operate, ev.Active);
             }
         _runtime.Scan();
     }
@@ -313,9 +317,9 @@ public partial class MachineWorkspace : UserControl
     {
         if (_current is null || _failedIndex < 0) return;
         var scenario = _current.Challenge.Scenarios[_failedIndex];
+        _replay = scenario; // set first, so PowerUp puts the test's own faults into the machine
         PowerUp();
-        if (_runtime is null) return;
-        _replay = scenario;
+        if (_runtime is null) { _replay = null; return; }
         _replayEvents = [.. scenario.Events.OrderBy(ev => ev.T)];
         _replayNext = 0;
         var failedAt = _replayFailedAt ?? scenario.DurationSeconds;

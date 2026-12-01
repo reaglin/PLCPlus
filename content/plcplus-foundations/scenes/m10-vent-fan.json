@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "m10-vent-fan",
+  "title": "Ventilation fan",
+  "description": "A ventilation fan with a Hand/Auto switch: in Hand, the Hand switch runs it; in Auto, it runs when the room is above 26 °C.",
+  "width": 520,
+  "height": 300,
+  "components": [
+    {
+      "type": "selectorSwitch",
+      "id": "mode",
+      "label": "Mode",
+      "tag": "AutoMode",
+      "positions": [
+        "Hand",
+        "Auto"
+      ],
+      "x": 20,
+      "y": 20,
+      "on": true
+    },
+    {
+      "type": "selectorSwitch",
+      "id": "hand",
+      "label": "Hand switch",
+      "tag": "HandOn",
+      "positions": [
+        "Off",
+        "On"
+      ],
+      "x": 20,
+      "y": 100
+    },
+    {
+      "type": "thumbwheel",
+      "id": "temp",
+      "label": "Room temperature, °C",
+      "tag": "RoomTemp",
+      "digits": 2,
+      "value": 22,
+      "x": 20,
+      "y": 190
+    },
+    {
+      "type": "motor",
+      "id": "fan",
+      "label": "Fan",
+      "runTag": "Fan",
+      "startTimeMs": 500,
+      "x": 330,
+      "y": 40
+    },
+    {
+      "type": "pilotLight",
+      "id": "light",
+      "label": "Fan on",
+      "tag": "FanLight",
+      "color": "green",
+      "x": 330,
+      "y": 180
+    }
+  ]
+}

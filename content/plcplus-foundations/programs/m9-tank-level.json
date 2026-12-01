@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "name": "Show a tank's level and volume (works)",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "LevelRaw",
+      "type": "INT",
+      "io": "input",
+      "comment": "the level transmitter: 4000 at 0 %, 20000 at 100 %"
+    },
+    {
+      "name": "LevelPct",
+      "type": "INT",
+      "io": "output",
+      "comment": "display: the level in %"
+    },
+    {
+      "name": "LevelLitres",
+      "type": "INT",
+      "io": "output",
+      "comment": "display: the volume in litres"
+    },
+    {
+      "name": "Level",
+      "type": "REAL",
+      "comment": "the level in %"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "Scale: 4000-20000 counts to 0-100 %.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "SCP",
+                "operands": {
+                  "IN": "LevelRaw",
+                  "INMIN": "4000",
+                  "INMAX": "20000",
+                  "SCMIN": "0.0",
+                  "SCMAX": "100.0",
+                  "OUT": "Level"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "The level, rounded, on its display.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "Level",
+                  "OUT": "LevelPct"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "2000 litres / 100 % = 20 litres for each %.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "MUL",
+                "operands": {
+                  "IN1": "Level",
+                  "IN2": "20.0",
+                  "OUT": "LevelLitres"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

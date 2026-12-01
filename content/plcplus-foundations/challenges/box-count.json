@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "id": "u10.box-count",
+  "title": "Count boxes in Structured Text",
+  "brief": "Write it in Structured Text. Start and Stop run the conveyor (a seal-in; Stop is wired normally closed). Count each box with an up counter (a CTU, instance Boxes) with a preset of 6, and show the count on the display. When the 6th box passes, the conveyor stops and Batch full lights; Start cannot run it until Reset is pressed. Reset sets the count back to 0.",
+  "scene": "m10-box-count",
+  "startProgram": "programs/m10-box-count-start.json",
+  "constraints": {
+    "language": "st",
+    "requiredInstructions": [
+      "CTU"
+    ]
+  },
+  "passThreshold": 1.0,
+  "hints": [
+    "Call the counter on every scan: Boxes(CU := BoxEye, R := ResetPB, PV := 6);",
+    "Its Q is TRUE from the 6th box; its CV is the count.",
+    "Conveyor := (StartPB OR Conveyor) AND StopPB AND NOT Boxes.Q;"
+  ],
+  "scenarios": [
+    {
+      "name": "Six boxes stop the conveyor",
+      "points": 1,
+      "durationSeconds": 3.5,
+      "events": [
+        {
+          "t": 0.1,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 0.2,
+          "operate": "start",
+          "active": false
+        },
+        {
+          "t": 0.4,
+          "operate": "eye",
+          "active": true
+        },
+        {
+          "t": 0.5,
+          "operate": "eye",
+          "active": false
+        },
+        {
+          "t": 0.7,
+          "operate": "eye",
+          "active": true
+        },
+        {
+          "t": 0.8,
+          "operate": "eye",
+          "active": false
+        },
+        {
+          "t": 1.0,
+          "operate": "eye",
+          "active": true
+        },
+        {
+          "t": 1.1,
+          "operate": "eye",
+          "active": false
+        },
+        {
+          "t": 1.2999999999999998,
+          "operate": "eye",
+          "active": true
+        },
+        {
+          "t": 1.4,
+          "operate": "eye",
+          "active": false
+        },
+        {
+          "t": 1.6,
+          "operate": "eye",
+          "active": true
+        },
+        {
+          "t": 1.7,
+          "operate": "eye",
+          "active": false
+        },
+        {
+          "t": 1.9,
+          "operate": "eye",
+          "active": true
+        },
+        {
+          "t": 2.0,
+          "operate": "eye",
+          "active": false
+        },
+        {
+          "t": 2.8,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 2.9,
+          "operate": "start",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.3,
+          "tag": "Conveyor",
+          "expect": "TRUE",
+          "says": "Start pressed: the conveyor runs."
+        },
+        {
+          "at": 0.9,
+          "tag": "BoxCount",
+          "expect": "2",
+          "says": "Two boxes have passed: the display shows 2."
+        },
+        {
+          "at": 0.9,
+          "tag": "Conveyor",
+          "expect": "TRUE",
+          "says": "Fewer than 6: it keeps running."
+        },
+        {
+          "at": 2.1,
+          "tag": "BatchFull",
+          "expect": "TRUE",
+          "says": "The 6th box: Batch full should light."
+        },
+        {
+          "at": 2.1,
+          "tag": "Conveyor",
+          "expect": "FALSE",
+          "says": "The 6th box stops the conveyor."
+        },
+        {
+          "at": 3.1,
+          "tag": "Conveyor",
+          "expect": "FALSE",
+          "says": "Start cannot run it until Reset."
+        }
+      ]
+    },
+    {
+      "name": "Reset starts a new batch",
+      "points": 1,
+      "durationSeconds": 4.0,
+      "events": [
+        {
+          "t": 0.1,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 0.2,
+          "operate": "start",
+          "active": false
+        },
+        {
+          "t": 0.4,
+          "operate": "eye",
+          "active": true
+        },
+        {
+          "t": 0.5,
+          "operate": "eye",
+          "active": false
+        },
+        {
+          "t": 0.7,
+          "operate": "eye",
+          "active": true
+        },
+        {
+          "t": 0.8,
+          "operate": "eye",
+          "active": false
+        },
+        {
+          "t": 1.0,
+          "operate": "eye",
+          "active": true
+        },
+        {
+          "t": 1.1,
+          "operate": "eye",
+          "active": false
+        },
+        {
+          "t": 1.2999999999999998,
+          "operate": "eye",
+          "active": true
+        },
+        {
+          "t": 1.4,
+          "operate": "eye",
+          "active": false
+        },
+        {
+          "t": 1.6,
+          "operate": "eye",
+          "active": true
+        },
+        {
+          "t": 1.7,
+          "operate": "eye",
+          "active": false
+        },
+        {
+          "t": 1.9,
+          "operate": "eye",
+          "active": true
+        },
+        {
+          "t": 2.0,
+          "operate": "eye",
+          "active": false
+        },
+        {
+          "t": 2.3,
+          "operate": "reset",
+          "active": true
+        },
+        {
+          "t": 2.5,
+          "operate": "reset",
+          "active": false
+        },
+        {
+          "t": 2.8,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 2.9,
+          "operate": "start",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 2.6,
+          "tag": "BoxCount",
+          "expect": "0",
+          "says": "Reset sets the count back to 0."
+        },
+        {
+          "at": 2.6,
+          "tag": "BatchFull",
+          "expect": "FALSE",
+          "says": "And clears Batch full."
+        },
+        {
+          "at": 3.1,
+          "tag": "Conveyor",
+          "expect": "TRUE",
+          "says": "After Reset, Start runs the conveyor again."
+        }
+      ]
+    }
+  ]
+}

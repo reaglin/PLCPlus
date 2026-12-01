@@ -1,0 +1,158 @@
+{
+  "id": "plc.m12.check.quiz",
+  "title": "Module 12 check: industrial systems",
+  "passThreshold": 0.8,
+  "practice": false,
+  "questions": [
+    {
+      "id": "q1",
+      "kind": "choice",
+      "objective": "plc.m12.o1",
+      "prompt": "A program writes a status number for the HMI: MOVE 0, then MOVE 1 if Running, then MOVE 2 if Faulted, in that order. The machine is running **and** faulted. What does the HMI show?",
+      "options": [
+        "2, the fault: the last rung to write the tag in a scan wins",
+        "1",
+        "0",
+        "1 and 2 in turn"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Put the default first and the most important state last, so nothing hides it."
+    },
+    {
+      "id": "q2",
+      "kind": "choice",
+      "objective": "plc.m12.o1",
+      "prompt": "A laptop at 192.168.1.50 with subnet mask 255.255.255.0 cannot reach a PLC. Which PLC address explains it?",
+      "options": [
+        "192.168.2.10",
+        "192.168.1.10",
+        "192.168.1.200",
+        "192.168.1.51"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "With mask 255.255.255.0 the first three numbers must match: 192.168.2.10 is on another subnet."
+    },
+    {
+      "id": "q3",
+      "kind": "numeric",
+      "objective": "plc.m12.o1",
+      "prompt": "A meter's manual lists its voltage in holding register **40011**. Which register number goes in the Modbus message (counting from 0)?",
+      "answer": 10,
+      "tolerance": 0,
+      "explanation": "40001 is holding register 0, so 40011 is 10. Being one out is the most common Modbus mistake."
+    },
+    {
+      "id": "q4",
+      "kind": "choice",
+      "objective": "plc.m12.o1",
+      "prompt": "Why does a heartbeat watchdog look for a **change** of the heartbeat bit, not for the bit being TRUE?",
+      "options": [
+        "A lost link can leave the bit stuck TRUE or stuck FALSE; only its changing shows the link is alive",
+        "Because the bit is always TRUE",
+        "Because edges are faster",
+        "It makes no difference"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Stuck at either value means the data has stopped arriving."
+    },
+    {
+      "id": "q5",
+      "kind": "choice",
+      "objective": "plc.m12.o2",
+      "prompt": "An emergency stop is pressed and then pulled out. What should the machine do?",
+      "options": [
+        "Stay stopped until someone presses Reset, and then Start",
+        "Restart where it left off",
+        "Restart after a short delay",
+        "Restart if the guard is shut"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Releasing the E-stop only removes the reason for stopping; a person decides it is safe (manual reset)."
+    },
+    {
+      "id": "q6",
+      "kind": "choice",
+      "objective": "plc.m12.o2",
+      "prompt": "A guard switch's channel A opens but channel B stays closed. What should the safety relay do?",
+      "options": [
+        "Stop the machine and lock out: it will not reset until the fault is fixed and both channels have been seen to open",
+        "Ignore it: channel A is enough",
+        "Reset itself after 0.5 s",
+        "Stop only if channel B also opens"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Two channels that disagree mean a fault (a welded contact, a short). Locking out stops one failure hiding a danger."
+    },
+    {
+      "id": "q7",
+      "kind": "choice",
+      "objective": "plc.m12.o2",
+      "prompt": "Which stop category removes power from the motors **at once**?",
+      "options": [
+        "Category 0",
+        "Category 1",
+        "Category 2",
+        "Category 3"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "IEC 60204-1: category 0 removes power immediately; 1 stops under control, then removes it; 2 stops under control and leaves it on."
+    },
+    {
+      "id": "q8",
+      "kind": "numeric",
+      "objective": "plc.m12.o3",
+      "prompt": "A 4-pole motor on a drive runs at **45 Hz**. What is its synchronous speed?",
+      "answer": 1350,
+      "tolerance": 0,
+      "explanation": "120 × 45 ÷ 4 = 1350 rpm (it runs a little slower, by its slip).",
+      "unit": "rpm"
+    },
+    {
+      "id": "q9",
+      "kind": "choice",
+      "objective": "plc.m12.o3",
+      "prompt": "A conveyor's drive trips on overload. Why should the PLC drop the drive's Run command when it sees the fault?",
+      "options": [
+        "So that resetting the fault does not start the conveyor by itself: the operator starts it again",
+        "Because the drive cannot be reset otherwise",
+        "To save energy",
+        "So the motor coasts faster"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A machine that leaps back into life when someone resets a drive can hurt the person standing beside it."
+    },
+    {
+      "id": "q10",
+      "kind": "fault",
+      "objective": "plc.m12.o1",
+      "machine": "u12.pump-hmi",
+      "program": "Works",
+      "fault": "PumpRunning:open",
+      "prompt": "This pump runs the working program, but something is wrong. Touch Start and watch the pump, its running feedback and the HMI message. Which fault does it have?",
+      "options": [
+        "The pump's running-feedback wire is broken: the pump turns, but the PLC never sees it running, so the HMI shows Starting and then Failed to start",
+        "The pump's motor has failed: it never turns",
+        "The HMI is showing the wrong messages for the numbers",
+        "The Start button's wire is broken"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The motor turns (its words under the machine say running) but PumpRunning stays FALSE, so after 3 s the program decides the pump failed to start."
+    }
+  ]
+}

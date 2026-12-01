@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "name": "On/off control with a deadband (a common mistake)",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "TempRaw",
+      "type": "INT",
+      "io": "input",
+      "comment": "4000 at 0 °C, 20000 at 300 °C"
+    },
+    {
+      "name": "TempSP",
+      "type": "INT",
+      "io": "input",
+      "comment": "the set point, °C"
+    },
+    {
+      "name": "HeaterOut",
+      "type": "REAL",
+      "io": "output",
+      "comment": "the heater: 0.0 to 100.0 %"
+    },
+    {
+      "name": "Temp",
+      "type": "REAL"
+    },
+    {
+      "name": "Low",
+      "type": "INT"
+    },
+    {
+      "name": "High",
+      "type": "INT"
+    },
+    {
+      "name": "HeatOn",
+      "type": "BOOL"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "Scale 0-300 °C.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "SCP",
+                "operands": {
+                  "IN": "TempRaw",
+                  "INMIN": "4000",
+                  "INMAX": "20000",
+                  "SCMIN": "0.0",
+                  "SCMAX": "300.0",
+                  "OUT": "Temp"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "The band: set point - 3 and + 3.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "SUB",
+                "operands": {
+                  "IN1": "TempSP",
+                  "IN2": "3",
+                  "OUT": "Low"
+                }
+              },
+              {
+                "kind": "box",
+                "instruction": "ADD",
+                "operands": {
+                  "IN1": "TempSP",
+                  "IN2": "3",
+                  "OUT": "High"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Heat when it is too hot?",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "GT",
+                "operands": {
+                  "IN1": "Temp",
+                  "IN2": "High"
+                }
+              },
+              {
+                "kind": "coil",
+                "tag": "HeatOn",
+                "coil": "set"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Stop when it is too cold?",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "LT",
+                "operands": {
+                  "IN1": "Temp",
+                  "IN2": "Low"
+                }
+              },
+              {
+                "kind": "coil",
+                "tag": "HeatOn",
+                "coil": "reset"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Heater fully on…",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "HeatOn",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "100.0",
+                  "OUT": "HeaterOut"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "…or fully off.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "HeatOn",
+                "contact": "normallyClosed"
+              },
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "0.0",
+                  "OUT": "HeaterOut"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

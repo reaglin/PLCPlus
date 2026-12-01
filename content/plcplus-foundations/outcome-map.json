@@ -20,6 +20,11 @@
    "code": "ETS2544C",
    "title": "Programmable Logic Controllers II",
    "guide": "https://floridacourserepo.com/courses/ets2544c/guide"
+  },
+  {
+   "code": "ETS1540",
+   "title": "Industrial Applications Using PLCs and Robotics",
+   "guide": "https://floridacourserepo.com/courses/ets1540/guide"
   }
  ],
  "modules": {
@@ -50,6 +55,10 @@
      {
       "course": "ETS2544C",
       "what": "8: Safe work practices (OSHA)"
+     },
+     {
+      "course": "ETS1540",
+      "what": "6: Safety around automation"
      }
     ]
    }
@@ -185,6 +194,10 @@
      {
       "course": "ETS2542C",
       "what": "1: PLC hardware components"
+     },
+     {
+      "course": "ETS1540",
+      "what": "1: The PLC in an automated system"
      }
     ]
    },
@@ -218,6 +231,14 @@
      {
       "course": "ETS2544C",
       "what": "3: Analog and discrete I/O, scaling"
+     },
+     {
+      "course": "ETS1540",
+      "what": "1: The PLC in an automated system"
+     },
+     {
+      "course": "ETS1540",
+      "what": "2: Discrete and analog I/O"
      }
     ]
    },
@@ -239,6 +260,10 @@
      {
       "course": "ETS2542C",
       "what": "optional outcome 5: Valves and sensors"
+     },
+     {
+      "course": "ETS1540",
+      "what": "1: The PLC in an automated system"
      }
     ]
    },
@@ -334,6 +359,10 @@
      {
       "course": "ETS1542",
       "what": "5: Motor control and sequencing"
+     },
+     {
+      "course": "ETS1540",
+      "what": "3: Ladder sequences with timers, counters and interlocks"
      }
     ]
    },
@@ -383,6 +412,10 @@
      {
       "course": "ETS2542C",
       "what": "4: Timers and counters"
+     },
+     {
+      "course": "ETS1540",
+      "what": "3: Ladder sequences with timers, counters and interlocks"
      }
     ]
    },
@@ -417,6 +450,14 @@
      {
       "course": "ETS2542C",
       "what": "4: Timers and counters"
+     },
+     {
+      "course": "ETS1540",
+      "what": "3: Ladder sequences with timers, counters and interlocks"
+     },
+     {
+      "course": "ETS1540",
+      "what": "5: Material flow: moving and sorting product"
      }
     ]
    },
@@ -531,6 +572,14 @@
      {
       "course": "ETS2542C",
       "what": "optional outcome 2: Sequencers"
+     },
+     {
+      "course": "ETS1540",
+      "what": "3: Ladder sequences with timers, counters and interlocks"
+     },
+     {
+      "course": "ETS1540",
+      "what": "5: Material flow: moving and sorting product"
      }
     ]
    },
@@ -540,6 +589,10 @@
      {
       "course": "ETS2544C",
       "what": "2: FBD and SFC"
+     },
+     {
+      "course": "ETS1540",
+      "what": "3: Ladder sequences with timers, counters and interlocks"
      }
     ]
    },
@@ -568,6 +621,10 @@
      {
       "course": "ETS2544C",
       "what": "3: Analog and discrete I/O, scaling"
+     },
+     {
+      "course": "ETS1540",
+      "what": "2: Discrete and analog I/O"
      }
     ]
    },
@@ -644,6 +701,14 @@
      {
       "course": "ETS2544C",
       "what": "optional outcome 4: Simulation before deployment"
+     },
+     {
+      "course": "ETS1540",
+      "what": "optional outcome 3: Simulation before running"
+     },
+     {
+      "course": "ETS1540",
+      "what": "optional outcome 6: Troubleshooting"
      }
     ]
    },
@@ -665,6 +730,10 @@
      {
       "course": "ETS2544C",
       "what": "7: Troubleshooting and diagnostics"
+     },
+     {
+      "course": "ETS1540",
+      "what": "optional outcome 6: Troubleshooting"
      }
     ]
    },
@@ -682,6 +751,10 @@
      {
       "course": "ETS2544C",
       "what": "7: Troubleshooting and diagnostics"
+     },
+     {
+      "course": "ETS1540",
+      "what": "optional outcome 6: Troubleshooting"
      }
     ]
    }
@@ -713,6 +786,10 @@
      {
       "course": "ETS2544C",
       "what": "6: Industrial protocols"
+     },
+     {
+      "course": "ETS1540",
+      "what": "optional outcome 4: An HMI screen"
      }
     ]
    },
@@ -722,6 +799,23 @@
      {
       "course": "ETS2544C",
       "what": "8: Safe work practices (OSHA)"
+     },
+     {
+      "course": "ETS1540",
+      "what": "6: Safety around automation"
+     }
+    ]
+   },
+   {
+    "outcome": "plc.m12.o3",
+    "meets": [
+     {
+      "course": "ETS1542C",
+      "what": "optional outcome 6: VFDs"
+     },
+     {
+      "course": "ETS1540",
+      "what": "5: Material flow: moving and sorting product"
      }
     ]
    }

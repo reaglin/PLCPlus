@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "name": "Expressions in Structured Text",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "A",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "B",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "N",
+      "type": "INT",
+      "io": "input",
+      "comment": "a whole number"
+    },
+    {
+      "name": "Both",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Either",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Big",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Half",
+      "type": "INT",
+      "io": "output"
+    },
+    {
+      "name": "Rest",
+      "type": "INT",
+      "io": "output"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "language": "st",
+      "text": "Both := A AND B;          (* a series rung *)\nEither := A OR B;         (* a parallel branch *)\nBig := N > 10 AND NOT A;  (* a compare and a normally closed contact *)\nHalf := N / 2;            (* whole numbers drop the remainder *)\nRest := N MOD 2;          (* ...which MOD gives *)\n",
+      "rungs": []
+    }
+  ]
+}

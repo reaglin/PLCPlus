@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "name": "Scale a raw count with SCP",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "Raw",
+      "type": "INT",
+      "io": "input",
+      "comment": "a raw count: type 4000 to 20000, or go past either end"
+    },
+    {
+      "name": "Percent",
+      "type": "REAL",
+      "io": "output",
+      "comment": "the scaled value, 0.0 to 100.0 %"
+    },
+    {
+      "name": "Bar",
+      "type": "REAL",
+      "io": "output",
+      "comment": "the same count as 0 to 16 bar"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "4000-20000 counts to 0-100 %.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "SCP",
+                "operands": {
+                  "IN": "Raw",
+                  "INMIN": "4000",
+                  "INMAX": "20000",
+                  "SCMIN": "0.0",
+                  "SCMAX": "100.0",
+                  "OUT": "Percent"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "The same count to 0-16 bar.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "SCP",
+                "operands": {
+                  "IN": "Raw",
+                  "INMIN": "4000",
+                  "INMAX": "20000",
+                  "SCMIN": "0.0",
+                  "SCMAX": "16.0",
+                  "OUT": "Bar"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

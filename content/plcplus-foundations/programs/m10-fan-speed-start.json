@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "name": "My program: the fan's speed",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "Temp",
+      "type": "INT",
+      "io": "input",
+      "comment": "the temperature, °C"
+    },
+    {
+      "name": "FanRun",
+      "type": "BOOL",
+      "io": "output",
+      "comment": "runs the fan's drive"
+    },
+    {
+      "name": "FanSpeed",
+      "type": "REAL",
+      "io": "output",
+      "comment": "the drive's speed reference, Hz"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "language": "st",
+      "text": "(* My program, in Structured Text. The tags are declared already:\n   Temp (an INT input, °C); FanRun (BOOL) and FanSpeed (REAL, Hz) are outputs.\n   Choose FanSpeed with IF ... ELSIF ... ELSE ... END_IF; then set FanRun. *)\n",
+      "rungs": []
+    }
+  ]
+}

@@ -32,6 +32,8 @@ public sealed class IecDialect : IDialect
             new Arithmetic("MOD", "gives the remainder of IN1 divided by IN2"),
             new Move(),
             new BitLogic("AND"), new BitLogic("OR"), new BitLogic("XOR"), new BitNot(),
+            // Module 9 (analog and process control): three Allen-Bradley instructions, as on the lab's PLC (Ron, D10).
+            new Scp(), new Lim(), new Pid(),
         ];
         _byName = all.ToDictionary(i => i.Name, StringComparer.OrdinalIgnoreCase);
     }

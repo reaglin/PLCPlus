@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "name": "My program: the load cells",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "Cell1",
+      "type": "INT",
+      "io": "input",
+      "comment": "load cell 1, kg"
+    },
+    {
+      "name": "Cell2",
+      "type": "INT",
+      "io": "input",
+      "comment": "load cell 2, kg"
+    },
+    {
+      "name": "Cell3",
+      "type": "INT",
+      "io": "input",
+      "comment": "load cell 3, kg"
+    },
+    {
+      "name": "Cell4",
+      "type": "INT",
+      "io": "input",
+      "comment": "load cell 4, kg"
+    },
+    {
+      "name": "TotalKg",
+      "type": "INT",
+      "io": "output",
+      "comment": "display: the total, kg"
+    },
+    {
+      "name": "MaxKg",
+      "type": "INT",
+      "io": "output",
+      "comment": "display: the heaviest cell, kg"
+    },
+    {
+      "name": "Uneven",
+      "type": "BOOL",
+      "io": "output"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "language": "st",
+      "text": "VAR\n    Cells : ARRAY[1..4] OF INT;   (* the four cells, copied in *)\n    i : INT;                      (* the loop's counter *)\n    Sum, Heaviest, Lightest : INT;\nEND_VAR\n\n(* My program, in Structured Text. Cell1 to Cell4 are INT inputs; TotalKg and MaxKg are INT outputs; Uneven a BOOL output.\n   The variables above are declared for you. Copy the cells into Cells, then loop over it. *)\n",
+      "rungs": []
+    }
+  ]
+}

@@ -20,6 +20,8 @@ internal sealed class LadderViewOptions
     public Func<string, bool>? CanForce { get; init; }
     /// <summary>Force a tag on or off, or remove the force (null).</summary>
     public Action<string, bool?>? Force { get; init; }
+    /// <summary>Structured Text being edited in a box above: show only the values now, not the text again.</summary>
+    public bool ValuesOnly { get; init; }
 }
 
 /// <summary>
@@ -28,7 +30,7 @@ internal sealed class LadderViewOptions
 /// bitmap) so a screen reader can read it, and so the same drawing prints (plan 3.6).
 /// Power is shown three ways, never by colour alone: green and thick, and the value TRUE.
 /// </summary>
-internal sealed class LadderView
+internal sealed partial class LadderView
 {
     private const double CellW = 120, CellH = 78, Mid = 34, Rail = 12, Left = 24;
 
@@ -66,6 +68,11 @@ internal sealed class LadderView
         _canvas.Children.Clear();
         _updates.Clear();
         _hits.Clear();
+        if (project.Programs.Any(p => p.IsStructuredText))
+        {
+            ShowStructuredText(project);
+            return;
+        }
         var rungs = project.Programs.SelectMany(p => p.Rungs).ToList();
         var width = Math.Max(4, rungs.Select(r => Measure(r.Logic).W).DefaultIfEmpty(1).Max()) * CellW + Left + 30;
 
@@ -126,7 +133,7 @@ internal sealed class LadderView
     {
         SeriesElement s => s.Items.Count == 0 ? (1, 1) : (s.Items.Sum(i => Measure(i).W), s.Items.Max(i => Measure(i).H)),
         ParallelElement p => p.Branches.Count == 0 ? (1, 1) : (p.Branches.Max(b => Measure(b).W), p.Branches.Sum(b => Measure(b).H)),
-        BoxElement => (2, 2),
+        BoxElement b => (2, BoxRows(b)),
         _ => (1, 1),
     };
 
@@ -232,14 +239,18 @@ internal sealed class LadderView
         return powerOut;
     }
 
+    /// <summary>How many rows of cells a box takes: two, or more for a box with many operands (SCP, PID).</summary>
+    private static int BoxRows(BoxElement b) => Math.Max(2, (int)Math.Ceiling((40 + 17.0 * b.Operands.Count + 34) / CellH));
+
     private Func<PlcRuntime, bool> Box(BoxElement box, double x, double y, Func<PlcRuntime, bool> powerIn, IReadOnlyList<int> path)
     {
-        var problems = Marks(x, y, 2 * CellW, 2 * CellH - 6, path);
+        var rows = BoxRows(box);
+        var problems = Marks(x, y, 2 * CellW, rows * CellH - 6, path);
         var cy = y + Mid;
         Func<PlcRuntime, bool> powerOut = rt => rt.PowerOut(box);
         Wire(x, cy, x + 30, cy, powerIn);
         Wire(x + 2 * CellW - 30, cy, x + 2 * CellW, cy, powerOut);
-        var rect = new Rectangle { Width = 2 * CellW - 60, Height = 2 * CellH - 30, Stroke = _off, StrokeThickness = 2 };
+        var rect = new Rectangle { Width = 2 * CellW - 60, Height = rows * CellH - 30, Stroke = _off, StrokeThickness = 2 };
         Canvas.SetLeft(rect, x + 30);
         Canvas.SetTop(rect, y + 14);
         _canvas.Children.Add(rect);
@@ -247,15 +258,15 @@ internal sealed class LadderView
         Text(box.Instruction, x + 30, y + 18, _ink, 14, 2 * CellW - 60, center: true, bold: true);
         var ops = string.Join("\n", box.Operands.Select(o => $"{o.Key}: {o.Value}"));
         Text(ops, x + 38, y + 40, _muted, 12, 2 * CellW - 76);
-        var live = Text("", x + 38, y + 2 * CellH - 40, _ink, 12, 2 * CellW - 76);
+        var live = Text("", x + 38, y + rows * CellH - 40, _ink, 12, 2 * CellW - 76);
         _updates.Add(rt =>
         {
             rect.Stroke = powerOut(rt) ? _on : _off;
             rect.StrokeThickness = powerOut(rt) ? 4 : 2;
             var fb = box.Instance is null ? null : rt.InstanceOf(box.Instance);
-            live.Text = fb is null ? "" : string.Join("  ", fb.Members.Where(m => m.Key is "Q" or "ET" or "CV").Select(m => $"{m.Key}={m.Value}"));
+            live.Text = fb is null ? "" : string.Join("  ", fb.Members.Where(m => m.Key is "Q" or "ET" or "CV" or "E").Select(m => $"{m.Key}={m.Value}"));
         });
-        Hit(x, y, 2 * CellW, 2 * CellH - 6, path, problems, null);
+        Hit(x, y, 2 * CellW, rows * CellH - 6, path, problems, null);
         return powerOut;
     }
 

@@ -4,7 +4,7 @@
   "title": "PLC+ — foundations",
   "dependencies": [],
   "minimumAppVersion": "0.1.0",
-  "note": "The instructors' release (D24): modules 1-8 and 11 are first drafts; 9, 10 and 12 come later. Challenges marked example are the machines on the Example tabs, like the exercises' machines but not the same ones (D21).",
+  "note": "Modules 1-12 are first drafts (9, 10 and 12 written 2026-12-01, D3). Challenges marked example are the machines on the Example tabs, like the exercises' machines but not the same ones (D21).",
   "challenges": [
     {
       "file": "challenges/pilot-lights.json",
@@ -628,6 +628,431 @@
           "title": "A common mistake",
           "file": "programs/m11-mixer-mistake.json",
           "note": "Rungs 2 and 5 both use T1. While the horn sounds, rung 5 has no power and resets T1 in every scan, so the warning time never runs out."
+        }
+      ]
+    },
+    {
+      "file": "challenges/pressure-check.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m9-pressure-check.json",
+          "note": "Rung 1 compares the raw count with 12000, the count for 5 bar. Rung 2 lights Signal lost below 3600 counts, 3.6 mA."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m9-pressure-check-mistake.json",
+          "note": "Rung 1 compares the raw count with 5, as if it were bar: every count is more than 5, so Above 5 bar is always lit."
+        }
+      ]
+    },
+    {
+      "file": "challenges/loop-check.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m9-loop-check.json",
+          "note": "Two compares light the lamps; DIV turns microamps into tenths of a milliamp."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m9-loop-check-mistake.json",
+          "note": "Signal OK needs more than 4000 counts, so at 0 m³/h (exactly 4 mA, the live zero) it says the signal is bad."
+        }
+      ]
+    },
+    {
+      "file": "challenges/boiler-pressure.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m9-boiler.json",
+          "note": "SCP draws the straight line from 4000 counts (0 bar) to 20000 counts (16 bar). MOVE puts the REAL into the whole-number display, rounding it."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m9-boiler-mistake.json",
+          "note": "INMIN is 0 instead of 4000: the live zero is forgotten, so 0 bar (4000 counts) shows 3.2, rounded to 3."
+        }
+      ]
+    },
+    {
+      "file": "challenges/tank-level.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m9-tank-level.json",
+          "note": "SCP scales the raw count to percent in a REAL; MOVE and MUL fill the two displays."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m9-tank-level-mistake.json",
+          "note": "Whole-number math, dividing first (module 7): 4000 / 16000 is 0, so both displays show 0 until the tank is completely full."
+        }
+      ]
+    },
+    {
+      "file": "challenges/cooler-alarm.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m9-cooler.json",
+          "note": "Two limits: the alarm sets above -15 °C and resets below -17 °C; in between, the set coil's memory keeps it as it was."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m9-cooler-mistake.json",
+          "note": "One compare drives a plain coil: the alarm goes off the moment the temperature is back at -15 °C, and a temperature hovering there switches it on and off."
+        }
+      ]
+    },
+    {
+      "file": "challenges/tank-alarms.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m9-tank-alarms.json",
+          "note": "Each alarm is set at one level and reset at another. Acked remembers the acknowledge; a rising edge of HighAlarm clears it, so a new alarm sounds the horn again."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m9-tank-alarms-mistake.json",
+          "note": "No deadband: each alarm is a plain compare and coil, so it clears the moment the level is back past its limit. On a real tank, ripples on the surface make it chatter."
+        }
+      ]
+    },
+    {
+      "file": "challenges/oven-onoff.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m9-oven-onoff.json",
+          "note": "The heater switches on below set point - 3 °C and off above + 3 °C. Watch the trend: the temperature swings past the band each way, because the heat already in the oven keeps coming for a while after the heater switches."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m9-oven-onoff-mistake.json",
+          "note": "The set and reset are the wrong way round: heating when it is too hot. The cold oven never switches its heater on."
+        }
+      ]
+    },
+    {
+      "file": "challenges/tank-onoff.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m9-tank-onoff.json",
+          "note": "On/off control with a deadband: the valve opens at 45 %, shuts at 55 %, and in between keeps whatever it was doing."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m9-tank-onoff-mistake.json",
+          "note": "One set point and no deadband: the valve shuts at 50 % and opens again at the next ripple below it, switching on and off over and over."
+        }
+      ]
+    },
+    {
+      "file": "challenges/bath-pid.json",
+      "programs": [
+        {
+          "title": "Works (PI)",
+          "file": "programs/m9-bath-pid.json",
+          "note": "A PI loop: P reacts to the error now, I keeps adding heat while any error remains, so the bath ends at the set point."
+        },
+        {
+          "title": "P only: it settles short",
+          "file": "programs/m9-bath-p-only.json",
+          "note": "P only: the heater gets KP x error, so some error must remain to keep it on. The bath settles near 52 °C, short of 60: the offset."
+        }
+      ]
+    },
+    {
+      "file": "challenges/level-pid.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m9-level-pid.json",
+          "note": "A PI loop holds the level: the integral finds the valve opening that matches the outflow."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m9-level-pid-mistake.json",
+          "note": "P only: holding the valve 40 % open needs an error of 4 %, so the level settles at 46 %, not 50."
+        }
+      ]
+    },
+    {
+      "file": "challenges/dryer-tune.json",
+      "programs": [
+        {
+          "title": "Well tuned",
+          "file": "programs/m9-dryer-tuned.json",
+          "note": "KP 1.5 and TI 6 s (about the heater's own time constant): a quick rise, a small overshoot, settled within about 20 s."
+        },
+        {
+          "title": "P only: an offset",
+          "file": "programs/m9-dryer-p-only.json",
+          "note": "No integral: the air settles near 59 °C, well short of 80. Raising KP shrinks the offset but brings oscillation."
+        },
+        {
+          "title": "Too much gain: it oscillates",
+          "file": "programs/m9-dryer-too-much-gain.json",
+          "note": "KP 8: each correction is too big, so the air swings slowly above and below 80 °C and never settles."
+        },
+        {
+          "title": "Integral too fast: it overshoots",
+          "file": "programs/m9-dryer-fast-integral.json",
+          "note": "TI 0.8 s: the integral piles up heat far faster than the air can respond, so it overshoots, undershoots and keeps swinging."
+        }
+      ]
+    },
+    {
+      "file": "challenges/oven-tune.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m9-oven-tune.json",
+          "note": "KP 2 and TI 8 s, the oven's own time constant: it rises quickly and settles without overshooting; with the door open it dips and comes back."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m9-oven-tune-mistake.json",
+          "note": "KP 7 and TI 1 s: far too much gain and an integral far faster than the oven. It swings above and below the set point and never settles."
+        }
+      ]
+    },
+    {
+      "file": "challenges/fan-st.json",
+      "programs": [
+        {
+          "title": "Works (Structured Text)",
+          "file": "programs/m10-fan-st.json",
+          "note": "One line says what the two rungs say: each pair of brackets is one branch."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m10-fan-st-mistake.json",
+          "note": "HandOn is not ANDed with Hand mode, so in Auto the Hand switch still runs the fan."
+        },
+        {
+          "title": "The same in ladder",
+          "file": "programs/m10-fan-ladder.json",
+          "note": "The same logic as rungs: each branch of the parallel is one bracket of the Structured Text."
+        }
+      ]
+    },
+    {
+      "file": "challenges/mixer-st.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m10-mixer-st.json",
+          "note": "The seal-in in one line: Mixer stays TRUE through its own value until Stop or the lid breaks it."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m10-mixer-st-mistake.json",
+          "note": "No seal-in: Mixer is TRUE only while Start is held."
+        }
+      ]
+    },
+    {
+      "file": "challenges/parcel-sort.json",
+      "programs": [
+        {
+          "title": "Works (Structured Text)",
+          "file": "programs/m10-parcel-sort.json",
+          "note": "Clear all three, then CASE turns one on. Weight 0 matches no choice and is under 20, so nothing lights."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m10-parcel-sort-mistake.json",
+          "note": "Nothing ever sets a chute back to FALSE: an assignment in a CASE or IF keeps its value when the branch stops running. After a 3 kg parcel, chute A stays lit for ever."
+        }
+      ]
+    },
+    {
+      "file": "challenges/fan-speed.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m10-fan-speed.json",
+          "note": "ELSIF tests each band in turn from the top; the first that is TRUE sets the speed and the rest are skipped."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m10-fan-speed-mistake.json",
+          "note": "The lowest band is tested first: 32 °C is also >= 25, so the first branch wins and the fan never goes above 20 Hz."
+        }
+      ]
+    },
+    {
+      "file": "challenges/hand-dryer.json",
+      "programs": [
+        {
+          "title": "Works (Structured Text)",
+          "file": "programs/m10-hand-dryer.json",
+          "note": "The TOF is called on every scan, so it sees IN go FALSE and times the 3 s run-on."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m10-hand-dryer-mistake.json",
+          "note": "The timer is called only inside the IF: once the hands leave, it is never called again, never sees IN go FALSE, and the fan runs for ever."
+        },
+        {
+          "title": "The same in ladder",
+          "file": "programs/m10-hand-dryer-ladder.json",
+          "note": "On a rung the timer is solved on every scan whatever its power, which is why ladder never has this trap."
+        }
+      ]
+    },
+    {
+      "file": "challenges/box-count.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m10-box-count.json",
+          "note": "The CTU counts each box once; its Q stops the conveyor and lights Batch full until Reset clears it."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m10-box-count-mistake.json",
+          "note": "R is left out of the call, so Reset does nothing: the count stays at 6 and the conveyor can never run again."
+        }
+      ]
+    },
+    {
+      "file": "challenges/hopper-weights.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m10-hopper.json",
+          "note": "Copy the cells into the array, then one loop adds them up and keeps the heaviest and the lightest."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m10-hopper-mistake.json",
+          "note": "The loop starts at 0, but Cells has elements 1 to 4: Cells[0] is outside the array, and the PLC stops with a fault on the first scan."
+        }
+      ]
+    },
+    {
+      "file": "challenges/two-pumps-fb.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m10-two-pumps.json",
+          "note": "The block holds one pump's logic and its own timer; P1 and P2 are two instances, each with its own Run, Fault and timer."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m10-two-pumps-mistake.json",
+          "note": "Fault follows the timer: the moment the fault stops the pump, the timer resets and the fault clears, so the operator never sees it."
+        }
+      ]
+    },
+    {
+      "file": "challenges/compressor-hmi.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m12-compressor-hmi.json",
+          "note": "The default is written first; the rungs after it overwrite it when they apply. The HMI turns each number into its words."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m12-compressor-hmi-mistake.json",
+          "note": "The default is written last, so it overwrites everything before it: the HMI always says Off."
+        }
+      ]
+    },
+    {
+      "file": "challenges/pump-hmi.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m12-pump-hmi.json",
+          "note": "The default first, each state on its own rung after it, and the failure last so nothing hides it."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m12-pump-hmi-mistake.json",
+          "note": "Running is shown as soon as the pump is told to run, without its feedback: the operator reads Running while the pump is still starting, or not turning at all."
+        }
+      ]
+    },
+    {
+      "file": "challenges/remote-io.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m12-remote-io.json",
+          "note": "Rung 1 sees every change of the heartbeat; rung 2's timer restarts at each one, so it reaches 2 s only when the heartbeat stops changing."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m12-remote-io-mistake.json",
+          "note": "It times the heartbeat being FALSE, not it not changing: when the link drops with the bit stuck TRUE, it never sees a fault."
+        }
+      ]
+    },
+    {
+      "file": "challenges/estop-reset.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m12-estop.json",
+          "note": "Ready is a latch that only Reset sets: releasing the E-stop clears the cause, and a person decides it is safe to start again."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m12-estop-mistake.json",
+          "note": "Ready simply follows the E-stop: pulling the E-stop out makes the machine ready again with no one deciding it is safe."
+        }
+      ]
+    },
+    {
+      "file": "challenges/guard-monitor.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m12-saw-guard.json",
+          "note": "Both channels must agree. Ready needs a Reset; a disagreement longer than 0.5 s latches a fault that only opening the guard (both channels) and Reset clear."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m12-saw-guard-mistake.json",
+          "note": "Only channel A is watched: a shorted channel B is never noticed, so the second channel protects nothing."
+        }
+      ]
+    },
+    {
+      "file": "challenges/fan-vfd.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m12-fan-vfd.json",
+          "note": "Run is one output; the speed is a number the drive takes in hertz. The drive ramps to it at its own acceleration rate."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m12-fan-vfd-mistake.json",
+          "note": "One MOVE of 60 Hz: the Speed switch does nothing."
+        }
+      ]
+    },
+    {
+      "file": "challenges/conveyor-vfd.json",
+      "programs": [
+        {
+          "title": "Works",
+          "file": "programs/m12-conveyor-vfd.json",
+          "note": "The reference is held between 10 and 60 Hz; a fault breaks the seal-in, so after a reset the operator must start the conveyor again."
+        },
+        {
+          "title": "A common mistake",
+          "file": "programs/m12-conveyor-vfd-mistake.json",
+          "note": "The fault does not drop DriveRun: Run stays on through the fault, so after the reset the drive waits for a Run it never sees change, and Start does nothing."
         }
       ]
     }

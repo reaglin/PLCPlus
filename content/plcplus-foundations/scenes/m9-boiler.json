@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "m9-boiler",
+  "title": "Boiler pressure display",
+  "description": "A 0-16 bar pressure transmitter, set by hand, and a display in whole bar.",
+  "width": 520,
+  "height": 200,
+  "components": [
+    {
+      "type": "transmitter",
+      "id": "pt",
+      "label": "Boiler pressure transmitter (0-16 bar)",
+      "tag": "PressRaw",
+      "units": "bar",
+      "rangeLow": 0,
+      "rangeHigh": 16,
+      "x": 20,
+      "y": 20,
+      "value": 0
+    },
+    {
+      "type": "numericDisplay",
+      "id": "bar",
+      "label": "Pressure, bar",
+      "tag": "PressBar",
+      "digits": 2,
+      "x": 300,
+      "y": 30
+    }
+  ]
+}

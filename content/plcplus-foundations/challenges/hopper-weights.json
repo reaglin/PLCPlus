@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "id": "u10.hopper-weights",
+  "title": "Load cells with a FOR loop",
+  "brief": "Write it in Structured Text. Copy the four load cells into the array Cells (declared for you, elements 1 to 4), then go through it with a FOR loop to find the total, the heaviest cell and the lightest. Show the total on TotalKg and the heaviest on MaxKg. Light Uneven load when the heaviest cell is more than 50 kg above the lightest.",
+  "scene": "m10-hopper",
+  "startProgram": "programs/m10-hopper-start.json",
+  "constraints": {
+    "language": "st"
+  },
+  "passThreshold": 1.0,
+  "hints": [
+    "Copy first: Cells[1] := Cell1; … Cells[4] := Cell4;",
+    "Before the loop: Sum := 0; Heaviest := Cells[1]; Lightest := Cells[1];",
+    "FOR i := 1 TO 4 DO … END_FOR;  The array's elements are 1 to 4: index 0 does not exist."
+  ],
+  "scenarios": [
+    {
+      "name": "An even load",
+      "points": 1,
+      "durationSeconds": 0.5,
+      "events": [],
+      "assertions": [
+        {
+          "at": 0.2,
+          "tag": "TotalKg",
+          "expect": "420",
+          "says": "100 + 120 + 110 + 90 = 420 kg."
+        },
+        {
+          "at": 0.2,
+          "tag": "MaxKg",
+          "expect": "120",
+          "says": "The heaviest cell is 120 kg."
+        },
+        {
+          "at": 0.2,
+          "tag": "Uneven",
+          "expect": "FALSE",
+          "says": "120 - 90 = 30 kg: not uneven."
+        }
+      ]
+    },
+    {
+      "name": "One corner heavy",
+      "points": 1,
+      "durationSeconds": 0.8,
+      "events": [
+        {
+          "t": 0.3,
+          "operate": "c3",
+          "value": 200
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.5,
+          "tag": "TotalKg",
+          "expect": "510",
+          "says": "100 + 120 + 200 + 90 = 510 kg."
+        },
+        {
+          "at": 0.5,
+          "tag": "MaxKg",
+          "expect": "200",
+          "says": "Cell 3 is now the heaviest."
+        },
+        {
+          "at": 0.5,
+          "tag": "Uneven",
+          "expect": "TRUE",
+          "says": "200 - 90 = 110 kg: more than 50, so Uneven load should light."
+        }
+      ]
+    },
+    {
+      "name": "The first cell is the heaviest",
+      "points": 1,
+      "durationSeconds": 0.8,
+      "hidden": true,
+      "events": [
+        {
+          "t": 0,
+          "operate": "c1",
+          "value": 300
+        },
+        {
+          "t": 0,
+          "operate": "c4",
+          "value": 280
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.5,
+          "tag": "MaxKg",
+          "expect": "300",
+          "says": ""
+        },
+        {
+          "at": 0.5,
+          "tag": "Uneven",
+          "expect": "TRUE",
+          "says": ""
+        }
+      ]
+    }
+  ]
+}

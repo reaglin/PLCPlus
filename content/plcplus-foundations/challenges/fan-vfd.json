@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "u12.fan-vfd",
+  "title": "Two speeds from one drive",
+  "brief": "The Fan switch runs the drive. The speed reference is 30 Hz on Low and 60 Hz on High. At speed is lit while the drive says it is at speed.",
+  "scene": "m12-fan-vfd",
+  "passThreshold": 1.0,
+  "hints": [
+    "Two MOVEs into FanRef, one for each position of the Speed switch."
+  ],
+  "scenarios": [
+    {
+      "name": "Low speed",
+      "points": 1,
+      "durationSeconds": 3.5,
+      "events": [
+        {
+          "t": 0,
+          "operate": "fan",
+          "active": true
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.2,
+          "tag": "FanRef",
+          "expect": "30.0",
+          "says": "On Low the reference is 30 Hz."
+        },
+        {
+          "at": 3.0,
+          "tag": "@drive.frequency",
+          "expect": "30.0",
+          "says": "After the ramp, 30 Hz.",
+          "tolerance": 0.1
+        },
+        {
+          "at": 3.0,
+          "tag": "AtSpeedLight",
+          "expect": "TRUE",
+          "says": "At speed."
+        }
+      ]
+    },
+    {
+      "name": "High speed",
+      "points": 1,
+      "durationSeconds": 5.0,
+      "events": [
+        {
+          "t": 0,
+          "operate": "fan",
+          "active": true
+        },
+        {
+          "t": 0,
+          "operate": "speed",
+          "active": true
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.2,
+          "tag": "FanRef",
+          "expect": "60.0",
+          "says": "On High the reference is 60 Hz."
+        },
+        {
+          "at": 4.5,
+          "tag": "@drive.frequency",
+          "expect": "60.0",
+          "says": "After the ramp, 60 Hz.",
+          "tolerance": 0.1
+        }
+      ]
+    }
+  ]
+}

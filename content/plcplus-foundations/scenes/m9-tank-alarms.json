@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "id": "m9-tank-alarms",
+  "title": "Tank level alarms",
+  "description": "A tank whose level the operator moves with two hand valves, a level transmitter on an analog input, high and low alarm lamps, a horn and its Acknowledge button.",
+  "width": 580,
+  "height": 340,
+  "components": [
+    {
+      "type": "tank",
+      "id": "tank",
+      "label": "Tank",
+      "initialLevelPercent": 50,
+      "width": 110,
+      "height": 150,
+      "x": 30,
+      "y": 40
+    },
+    {
+      "type": "transmitter",
+      "id": "lt",
+      "label": "Level transmitter",
+      "tag": "LevelRaw",
+      "units": "%",
+      "rangeLow": 0,
+      "rangeHigh": 100,
+      "x": 170,
+      "y": 30,
+      "source": "@tank.level"
+    },
+    {
+      "type": "handValve",
+      "id": "supply",
+      "label": "Supply valve",
+      "tank": "tank",
+      "inlet": true,
+      "ratePercentPerSecond": 5,
+      "x": 170,
+      "y": 140
+    },
+    {
+      "type": "handValve",
+      "id": "drain",
+      "label": "Drain valve",
+      "tank": "tank",
+      "inlet": false,
+      "ratePercentPerSecond": 5,
+      "x": 170,
+      "y": 230
+    },
+    {
+      "type": "pilotLight",
+      "id": "high",
+      "label": "High level",
+      "tag": "HighAlarm",
+      "color": "red",
+      "x": 400,
+      "y": 30
+    },
+    {
+      "type": "pilotLight",
+      "id": "low",
+      "label": "Low level",
+      "tag": "LowAlarm",
+      "color": "amber",
+      "x": 400,
+      "y": 100
+    },
+    {
+      "type": "horn",
+      "id": "horn",
+      "label": "Alarm",
+      "tag": "Horn",
+      "x": 400,
+      "y": 175
+    },
+    {
+      "type": "pushButton",
+      "id": "ack",
+      "label": "Acknowledge",
+      "tag": "AckPB",
+      "color": "amber",
+      "x": 400,
+      "y": 220
+    }
+  ]
+}

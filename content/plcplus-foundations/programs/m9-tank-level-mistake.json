@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "name": "Show a tank's level and volume (a common mistake)",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "LevelRaw",
+      "type": "INT",
+      "io": "input",
+      "comment": "the level transmitter: 4000 at 0 %, 20000 at 100 %"
+    },
+    {
+      "name": "LevelPct",
+      "type": "INT",
+      "io": "output",
+      "comment": "display: the level in %"
+    },
+    {
+      "name": "LevelLitres",
+      "type": "INT",
+      "io": "output",
+      "comment": "display: the volume in litres"
+    },
+    {
+      "name": "Counts",
+      "type": "INT"
+    },
+    {
+      "name": "Fraction",
+      "type": "INT"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "Counts above the live zero.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "SUB",
+                "operands": {
+                  "IN1": "LevelRaw",
+                  "IN2": "4000",
+                  "OUT": "Counts"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Divide first: whole numbers drop the remainder, so this is 0 until the tank is full.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "DIV",
+                "operands": {
+                  "IN1": "Counts",
+                  "IN2": "16000",
+                  "OUT": "Fraction"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Then x 100 for %.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "MUL",
+                "operands": {
+                  "IN1": "Fraction",
+                  "IN2": "100",
+                  "OUT": "LevelPct"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "And x 2000 for litres.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "MUL",
+                "operands": {
+                  "IN1": "Fraction",
+                  "IN2": "2000",
+                  "OUT": "LevelLitres"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

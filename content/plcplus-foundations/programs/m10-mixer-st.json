@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "name": "A mixer in Structured Text (works)",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "Start button: TRUE while pressed"
+    },
+    {
+      "name": "StopPB",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "Stop button, wired normally closed: TRUE until pressed"
+    },
+    {
+      "name": "LidOpen",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "Lid switch: TRUE while the lid is open"
+    },
+    {
+      "name": "Mixer",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "RunLight",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "LidLight",
+      "type": "BOOL",
+      "io": "output"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "language": "st",
+      "text": "(* The seal-in, the Stop button and the lid in one line. *)\nMixer := (StartPB OR Mixer) AND StopPB AND NOT LidOpen;\nRunLight := Mixer;\nLidLight := LidOpen;\n",
+      "rungs": []
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "name": "Two speeds from one drive (works)",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "FanOn",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "Fan switch: TRUE when On"
+    },
+    {
+      "name": "HighSpeed",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "Speed switch: TRUE on High"
+    },
+    {
+      "name": "FanAtSpeed",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "FanRun",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "FanRef",
+      "type": "REAL",
+      "io": "output",
+      "comment": "speed reference, Hz"
+    },
+    {
+      "name": "AtSpeedLight",
+      "type": "BOOL",
+      "io": "output"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "Run.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "FanOn",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "coil",
+                "tag": "FanRun",
+                "coil": "normal"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Low: 30 Hz.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "HighSpeed",
+                "contact": "normallyClosed"
+              },
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "30.0",
+                  "OUT": "FanRef"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "High: 60 Hz.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "HighSpeed",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "60.0",
+                  "OUT": "FanRef"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "At speed.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "FanAtSpeed",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "coil",
+                "tag": "AtSpeedLight",
+                "coil": "normal"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

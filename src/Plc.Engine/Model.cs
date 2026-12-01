@@ -45,11 +45,21 @@ public sealed class TagDeclaration
     public string? Comment { get; set; }
 }
 
-/// <summary>A program unit (spec 4.1). Phase 1 has programs made of ladder rungs.</summary>
+/// <summary>
+/// A program unit (spec 4.1): ladder rungs, or Structured Text (module 10). A Structured Text unit keeps its source in
+/// <see cref="Text"/>: optional FUNCTION_BLOCK definitions, an optional VAR block of its own tags, then its statements.
+/// </summary>
 public sealed class ProgramUnit
 {
     public string Name { get; set; } = "Main";
+    /// <summary>The language: null or "ladder" for rungs, "st" for Structured Text.</summary>
+    public string? Language { get; set; }
+    /// <summary>The Structured Text source (only when <see cref="Language"/> is "st").</summary>
+    public string? Text { get; set; }
     public List<Rung> Rungs { get; set; } = [];
+
+    /// <summary>True when the unit is written in Structured Text.</summary>
+    [JsonIgnore] public bool IsStructuredText => string.Equals(Language, "st", StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>One rung: power flows from the left rail through <see cref="Logic"/>.</summary>

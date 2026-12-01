@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "name": "My program: two pumps",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "Start1",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "Stop1",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "wired normally closed"
+    },
+    {
+      "name": "Pump1Running",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "pump 1's running feedback"
+    },
+    {
+      "name": "Start2",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "Stop2",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "wired normally closed"
+    },
+    {
+      "name": "Pump2Running",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "pump 2's running feedback"
+    },
+    {
+      "name": "Pump1",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Fault1",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Pump2",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Fault2",
+      "type": "BOOL",
+      "io": "output"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "language": "st",
+      "text": "FUNCTION_BLOCK PumpControl\nVAR_INPUT\n    Start : BOOL;\n    Stop : BOOL;       (* wired normally closed: TRUE until pressed *)\n    Running : BOOL;    (* the motor's running feedback *)\nEND_VAR\nVAR_OUTPUT\n    Run : BOOL;\n    Fault : BOOL;\nEND_VAR\nVAR\n    NoFeedback : TON;\nEND_VAR\n    (* Write the block's logic here, using only its own variables. *)\n\nEND_FUNCTION_BLOCK\n\nVAR\n    (* Declare an instance for each pump here, such as   P1 : PumpControl;   *)\nEND_VAR\n\n(* Call each instance for its pump, such as\n   P1(Start := Start1, Stop := Stop1, Running := Pump1Running, Run => Pump1, Fault => Fault1); *)\n",
+      "rungs": []
+    }
+  ]
+}

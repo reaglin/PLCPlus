@@ -82,6 +82,22 @@
                     </Border>
                 </StackPanel>
 
+                <!-- The Structured Text editor: shown for My program when the exercise is in Structured Text (module 10). -->
+                <StackPanel DockPanel.Dock="Top" x:Name="StEditorPanel" Visibility="Collapsed" Margin="0,0,0,6">
+                    <DockPanel Margin="0,0,0,4">
+                        <Button x:Name="StStartAgainButton" DockPanel.Dock="Right" Content="Start again ▾" Click="StartAgain_Click" Margin="8,0,0,0" VerticalAlignment="Top"
+                                ToolTip="Replaces My program with the program this exercise starts with, or with a copy of the mistake to fix. Ctrl+Z in the text undoes typing." />
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}"
+                                   Text="Type Structured Text in the box. About a second after you stop typing, the PLC restarts with it; anything wrong is listed under Problems, with its line. Indent with spaces; Tab moves to the next control." />
+                    </DockPanel>
+                    <TextBox x:Name="StEditor" FontFamily="Consolas" FontSize="14" AcceptsReturn="True" AcceptsTab="False" MinHeight="170" MaxHeight="300"
+                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap" SpellCheck.IsEnabled="False"
+                             TextChanged="StEditor_TextChanged" SelectionChanged="StEditor_SelectionChanged"
+                             AutomationProperties.Name="Structured Text editor: My program"
+                             ToolTip="My program in Structured Text. Each statement ends with a semicolon; := gives a value; (* comments *) are ignored." />
+                    <TextBlock x:Name="StCaretText" Margin="0,2,0,0" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" />
+                </StackPanel>
+
                 <Expander DockPanel.Dock="Bottom" x:Name="ProblemsExpander" Header="Problems" IsExpanded="True" Visibility="Collapsed" Margin="0,6,0,0"
                           ToolTip="What is wrong with the program, rung by rung. Choose one to go to it.">
                     <ListBox x:Name="ProblemsList" MaxHeight="70" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="0,4,0,0" SelectionChanged="ProblemsList_SelectionChanged"

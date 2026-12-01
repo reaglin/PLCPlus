@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "id": "u9.loop-check",
+  "title": "Check a 4-20 mA loop",
+  "brief": "FlowRaw is the flow transmitter's raw count: 4000 at 4 mA (0 m³/h) to 20000 at 20 mA (50 m³/h). Light Signal OK while FlowRaw is 3800 or more (3.8 mA, the least a working transmitter sends), and Wire broken while it is below 3600 (3.6 mA). Show the loop current on the display in tenths of a milliamp: FlowRaw divided by 100 (12.0 mA shows 120).",
+  "scene": "m9-loop-check",
+  "constraints": {
+    "maxRungs": 6
+  },
+  "passThreshold": 1.0,
+  "hints": [
+    "Three rungs: one compare for each lamp, and a DIV for the display.",
+    "GE FlowRaw 3800 for Signal OK; LT FlowRaw 3600 for Wire broken.",
+    "A box can stand on its own on a rung: DIV with IN1 FlowRaw, IN2 100, OUT LoopTenths."
+  ],
+  "scenarios": [
+    {
+      "name": "No flow: 4 mA is a working signal",
+      "points": 1,
+      "durationSeconds": 1.0,
+      "events": [
+        {
+          "t": 0,
+          "operate": "ft",
+          "value": 0
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.2,
+          "tag": "SignalOk",
+          "expect": "TRUE",
+          "says": "At 0 m³/h the transmitter sends 4 mA, 4000 counts: Signal OK should be lit."
+        },
+        {
+          "at": 0.2,
+          "tag": "WireFault",
+          "expect": "FALSE",
+          "says": "4 mA is not a broken wire."
+        },
+        {
+          "at": 0.2,
+          "tag": "LoopTenths",
+          "expect": "40",
+          "says": "4.0 mA shows 40 on the display."
+        }
+      ]
+    },
+    {
+      "name": "Full flow",
+      "points": 1,
+      "durationSeconds": 1.0,
+      "events": [
+        {
+          "t": 0,
+          "operate": "ft",
+          "value": 50
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.2,
+          "tag": "LoopTenths",
+          "expect": "200",
+          "says": "50 m³/h is 20 mA: the display should show 200."
+        },
+        {
+          "at": 0.2,
+          "tag": "SignalOk",
+          "expect": "TRUE",
+          "says": "20 mA is a good signal."
+        }
+      ]
+    },
+    {
+      "name": "A broken wire",
+      "points": 1,
+      "durationSeconds": 1.2,
+      "events": [
+        {
+          "t": 0,
+          "operate": "ft",
+          "value": 20
+        },
+        {
+          "t": 0.5,
+          "operate": "ft",
+          "active": true
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.3,
+          "tag": "SignalOk",
+          "expect": "TRUE",
+          "says": "Before the wire breaks the signal is good."
+        },
+        {
+          "at": 0.8,
+          "tag": "WireFault",
+          "expect": "TRUE",
+          "says": "With the wire broken FlowRaw is 0: Wire broken should be lit."
+        },
+        {
+          "at": 0.8,
+          "tag": "SignalOk",
+          "expect": "FALSE",
+          "says": "A broken wire is not a good signal."
+        },
+        {
+          "at": 0.8,
+          "tag": "LoopTenths",
+          "expect": "0",
+          "says": "No current: the display shows 0."
+        }
+      ]
+    },
+    {
+      "name": "Half flow",
+      "points": 1,
+      "durationSeconds": 1.0,
+      "hidden": true,
+      "events": [
+        {
+          "t": 0,
+          "operate": "ft",
+          "value": 25
+        },
+        {
+          "t": 0.5,
+          "operate": "ft",
+          "value": 30
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.3,
+          "tag": "LoopTenths",
+          "expect": "120",
+          "says": ""
+        },
+        {
+          "at": 0.8,
+          "tag": "LoopTenths",
+          "expect": "136",
+          "says": ""
+        }
+      ]
+    }
+  ]
+}

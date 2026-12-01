@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "name": "Watching a heartbeat",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "Heartbeat",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "press and release it, again and again, as another PLC would toggle it"
+    },
+    {
+      "name": "LinkLost",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "Beat",
+      "type": "BOOL"
+    },
+    {
+      "name": "Watch",
+      "type": "TON"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "Any change of the heartbeat, either way.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "parallel",
+                "branches": [
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "Heartbeat",
+                        "contact": "positiveEdge"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "Heartbeat",
+                        "contact": "negativeEdge"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "coil",
+                "tag": "Beat",
+                "coil": "normal"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "3 s with no change: the link is lost.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "Beat",
+                "contact": "normallyClosed"
+              },
+              {
+                "kind": "box",
+                "instruction": "TON",
+                "instance": "Watch",
+                "operands": {
+                  "PT": "T#3s"
+                }
+              },
+              {
+                "kind": "coil",
+                "tag": "LinkLost",
+                "coil": "normal"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

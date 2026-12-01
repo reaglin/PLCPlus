@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "name": "A status code for the HMI (works)",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "io": "input"
+    },
+    {
+      "name": "StopPB",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "wired normally closed"
+    },
+    {
+      "name": "PressureOk",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "pressure switch: TRUE at full pressure"
+    },
+    {
+      "name": "Compressor",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "CompStatus",
+      "type": "INT",
+      "io": "output",
+      "comment": "HMI status: 0 Off, 1 Loading, 2 Unloaded"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "The compressor: a seal-in.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "parallel",
+                "branches": [
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "StartPB",
+                        "contact": "normallyOpen"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "series",
+                    "items": [
+                      {
+                        "kind": "contact",
+                        "tag": "Compressor",
+                        "contact": "normallyOpen"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "contact",
+                "tag": "StopPB",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "coil",
+                "tag": "Compressor",
+                "coil": "normal"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "The default: Off.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "0",
+                  "OUT": "CompStatus"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Running, low pressure: Loading.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "Compressor",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "contact",
+                "tag": "PressureOk",
+                "contact": "normallyClosed"
+              },
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "1",
+                  "OUT": "CompStatus"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Running, full pressure: Unloaded.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "Compressor",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "contact",
+                "tag": "PressureOk",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "2",
+                  "OUT": "CompStatus"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

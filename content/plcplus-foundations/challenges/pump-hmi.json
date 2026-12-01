@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "id": "u12.pump-hmi",
+  "title": "Pump status for the HMI",
+  "brief": "The HMI's Start and Stop buttons are TRUE while touched. Start runs the pump (a seal-in); Stop stops it. PumpStatus tells the HMI what to show: 0 Stopped; 1 Starting (told to run, no running feedback yet); 2 Running (feedback on); 3 Failed to start. Failed to start: no feedback within 3 s of the start. It stops the pump, and 3 stays until Reset fault is touched.",
+  "scene": "m12-pump-hmi",
+  "passThreshold": 1.0,
+  "hints": [
+    "A TON timing PumpRun AND NOT PumpRunning, 3 s: its Q sets a memory bit, Failed. Reset fault resets it.",
+    "The seal-in: (StartPB OR PumpRun) AND NOT StopPB AND NOT Failed.",
+    "Then the status: MOVE 0 first, then MOVE 1, 2 and 3 on rungs that need their conditions, the most important last."
+  ],
+  "scenarios": [
+    {
+      "name": "Stopped, starting, running, stopped",
+      "points": 1,
+      "durationSeconds": 3.5,
+      "events": [
+        {
+          "t": 0.2,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 0.4,
+          "operate": "start",
+          "active": false
+        },
+        {
+          "t": 2.8,
+          "operate": "stop",
+          "active": true
+        },
+        {
+          "t": 3.0,
+          "operate": "stop",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.1,
+          "tag": "PumpStatus",
+          "expect": "0",
+          "says": "Before Start: Stopped (0)."
+        },
+        {
+          "at": 0.6,
+          "tag": "PumpStatus",
+          "expect": "1",
+          "says": "Told to run, no feedback yet: Starting (1)."
+        },
+        {
+          "at": 2.2,
+          "tag": "PumpStatus",
+          "expect": "2",
+          "says": "The feedback came at 1.5 s: Running (2)."
+        },
+        {
+          "at": 3.2,
+          "tag": "PumpStatus",
+          "expect": "0",
+          "says": "Stop: Stopped (0)."
+        }
+      ]
+    },
+    {
+      "name": "The pump fails to start",
+      "points": 1,
+      "durationSeconds": 5.0,
+      "faults": [
+        "PumpRun:failed"
+      ],
+      "events": [
+        {
+          "t": 0.2,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 0.4,
+          "operate": "start",
+          "active": false
+        },
+        {
+          "t": 4.2,
+          "operate": "reset",
+          "active": true
+        },
+        {
+          "t": 4.4,
+          "operate": "reset",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 2.0,
+          "tag": "PumpStatus",
+          "expect": "1",
+          "says": "No feedback yet, but under 3 s: still Starting."
+        },
+        {
+          "at": 3.4,
+          "tag": "PumpStatus",
+          "expect": "3",
+          "says": "No feedback 3 s after the start: Failed to start (3)."
+        },
+        {
+          "at": 3.4,
+          "tag": "PumpRun",
+          "expect": "FALSE",
+          "says": "A failed start stops the pump."
+        },
+        {
+          "at": 4.0,
+          "tag": "PumpStatus",
+          "expect": "3",
+          "says": "It stays until Reset fault."
+        },
+        {
+          "at": 4.6,
+          "tag": "PumpStatus",
+          "expect": "0",
+          "says": "Reset fault: Stopped (0)."
+        }
+      ]
+    },
+    {
+      "name": "No start while failed",
+      "points": 1,
+      "durationSeconds": 5.0,
+      "hidden": true,
+      "faults": [
+        "PumpRun:failed"
+      ],
+      "events": [
+        {
+          "t": 0.2,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 0.4,
+          "operate": "start",
+          "active": false
+        },
+        {
+          "t": 3.8,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 4.0,
+          "operate": "start",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 4.2,
+          "tag": "PumpRun",
+          "expect": "FALSE",
+          "says": ""
+        }
+      ]
+    }
+  ]
+}

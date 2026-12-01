@@ -366,7 +366,9 @@ internal sealed class TryLadder
         body.Children.Add(controls);
         body.Children.Add(_fault);
         View = TryWidgets.Frame(project.Name,
-            "It is running. Hold a button down (or tick keep pressed) and watch power flow, green and thick, along the rungs and the outputs change. Pause and Step one scan go one scan at a time; to step with a button pressed, tick its keep pressed first.",
+            project.Programs.Any(p => p.IsStructuredText)
+                ? "It is running. Change an input and watch the values beside the lines (and the values under the text) change: each line's arrow shows what it set on the last scan. Pause and Step one scan go one scan at a time."
+                : "It is running. Hold a button down (or tick keep pressed) and watch power flow, green and thick, along the rungs and the outputs change. Pause and Step one scan go one scan at a time; to step with a button pressed, tick its keep pressed first.",
             body, project.Name);
 
         _timer.Tick += (_, _) => Tick(run: _pause.IsChecked != true);

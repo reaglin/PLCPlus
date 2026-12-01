@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "name": "A run-on timer in ladder",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "Hands",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "the sensor under the dryer: TRUE while hands are there"
+    },
+    {
+      "name": "DryerFan",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "HeatLamp",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "RunOn",
+      "type": "TOF"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "The off-delay timer.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "Hands",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "box",
+                "instruction": "TOF",
+                "instance": "RunOn",
+                "operands": {
+                  "PT": "T#3s"
+                }
+              },
+              {
+                "kind": "coil",
+                "tag": "DryerFan",
+                "coil": "normal"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "The heater.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "contact",
+                "tag": "Hands",
+                "contact": "normallyOpen"
+              },
+              {
+                "kind": "coil",
+                "tag": "HeatLamp",
+                "coil": "normal"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "m9-tank-level",
+  "title": "Storage tank with a level transmitter",
+  "description": "A 2000-litre tank with a level transmitter (0-100 %) on an analog input. The operator opens the supply and drain valves by hand. Two displays: the level in % and the volume in litres.",
+  "width": 560,
+  "height": 330,
+  "components": [
+    {
+      "type": "tank",
+      "id": "tank",
+      "label": "Tank (2000 L)",
+      "initialLevelPercent": 25,
+      "width": 110,
+      "height": 150,
+      "x": 30,
+      "y": 40
+    },
+    {
+      "type": "transmitter",
+      "id": "lt",
+      "label": "Level transmitter",
+      "tag": "LevelRaw",
+      "units": "%",
+      "rangeLow": 0,
+      "rangeHigh": 100,
+      "x": 170,
+      "y": 30,
+      "source": "@tank.level"
+    },
+    {
+      "type": "handValve",
+      "id": "supply",
+      "label": "Supply valve",
+      "tank": "tank",
+      "inlet": true,
+      "ratePercentPerSecond": 5,
+      "x": 170,
+      "y": 140
+    },
+    {
+      "type": "handValve",
+      "id": "drain",
+      "label": "Drain valve",
+      "tank": "tank",
+      "inlet": false,
+      "ratePercentPerSecond": 5,
+      "x": 170,
+      "y": 230
+    },
+    {
+      "type": "numericDisplay",
+      "id": "pct",
+      "label": "Level, %",
+      "tag": "LevelPct",
+      "digits": 3,
+      "x": 400,
+      "y": 30
+    },
+    {
+      "type": "numericDisplay",
+      "id": "litres",
+      "label": "Volume, litres",
+      "tag": "LevelLitres",
+      "digits": 4,
+      "x": 400,
+      "y": 120
+    }
+  ]
+}

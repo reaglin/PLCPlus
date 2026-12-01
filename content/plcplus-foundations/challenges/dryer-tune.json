@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "u9.dryer-tune",
+  "title": "Four tunings of one loop",
+  "brief": "The same air heater with four tunings. The good one reaches the set point quickly, overshoots a little at most, and settles.",
+  "scene": "m9-dryer",
+  "passThreshold": 1.0,
+  "hints": [
+    "Start from KP about 1 and TI about the process's time constant, then adjust while watching the trend."
+  ],
+  "scenarios": [
+    {
+      "name": "Warming up to 80 °C",
+      "points": 1,
+      "durationSeconds": 60.0,
+      "events": [],
+      "assertions": [
+        {
+          "at": 60.0,
+          "tag": "@heater.pv",
+          "expect": "80.0",
+          "says": "After 60 s the air should be at 80 °C.",
+          "tolerance": 2.0
+        }
+      ],
+      "invariants": [
+        {
+          "tag": "@heater.pv",
+          "after": 30,
+          "says": "From 30 s the air should stay within 4 °C of 80.",
+          "min": 76,
+          "max": 84
+        }
+      ]
+    }
+  ]
+}

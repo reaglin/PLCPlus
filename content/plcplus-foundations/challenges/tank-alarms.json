@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "id": "u9.tank-alarms",
+  "title": "High and low level alarms",
+  "brief": "Scale LevelRaw to the level in % (a REAL). High level comes on at 85 % or more and stays on until the level falls below 80 % (a 5 % deadband). Low level comes on at 15 % or less and stays on until the level rises above 20 %. The horn sounds while High level is on and has not been acknowledged: pressing Acknowledge silences it. A new high alarm sounds it again.",
+  "scene": "m9-tank-alarms",
+  "passThreshold": 1.0,
+  "hints": [
+    "A deadband needs memory: set the alarm with one compare, reset it with another (module 5's set and reset coils).",
+    "For the horn, keep a memory bit, Acked: Acknowledge sets it; a rising edge of HighAlarm resets it.",
+    "Horn: HighAlarm AND NOT Acked."
+  ],
+  "scenarios": [
+    {
+      "name": "Filling past 85 %, then draining through the deadband",
+      "points": 1,
+      "durationSeconds": 10.5,
+      "events": [
+        {
+          "t": 0.5,
+          "operate": "supply",
+          "active": true
+        },
+        {
+          "t": 7.6,
+          "operate": "supply",
+          "active": false
+        },
+        {
+          "t": 8.0,
+          "operate": "drain",
+          "active": true
+        },
+        {
+          "t": 8.6,
+          "operate": "drain",
+          "active": false
+        },
+        {
+          "t": 9.0,
+          "operate": "drain",
+          "active": true
+        },
+        {
+          "t": 10.0,
+          "operate": "drain",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 7.7,
+          "tag": "HighAlarm",
+          "expect": "TRUE",
+          "says": "The level reached 85 %: High level should be on."
+        },
+        {
+          "at": 7.7,
+          "tag": "Horn",
+          "expect": "TRUE",
+          "says": "A new high alarm sounds the horn."
+        },
+        {
+          "at": 8.8,
+          "tag": "HighAlarm",
+          "expect": "TRUE",
+          "says": "At 82.5 % the alarm stays on: it clears only below 80 %."
+        },
+        {
+          "at": 10.2,
+          "tag": "HighAlarm",
+          "expect": "FALSE",
+          "says": "At 77.5 % the level is back below 80 %: High level should be off."
+        },
+        {
+          "at": 10.2,
+          "tag": "Horn",
+          "expect": "FALSE",
+          "says": "No alarm, no horn."
+        }
+      ]
+    },
+    {
+      "name": "Acknowledge silences the horn; a new alarm sounds it again",
+      "points": 1,
+      "durationSeconds": 12.5,
+      "events": [
+        {
+          "t": 0.5,
+          "operate": "supply",
+          "active": true
+        },
+        {
+          "t": 7.6,
+          "operate": "supply",
+          "active": false
+        },
+        {
+          "t": 8.0,
+          "operate": "ack",
+          "active": true
+        },
+        {
+          "t": 8.2,
+          "operate": "ack",
+          "active": false
+        },
+        {
+          "t": 9.0,
+          "operate": "drain",
+          "active": true
+        },
+        {
+          "t": 10.2,
+          "operate": "drain",
+          "active": false
+        },
+        {
+          "t": 10.5,
+          "operate": "supply",
+          "active": true
+        },
+        {
+          "t": 12.1,
+          "operate": "supply",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 8.5,
+          "tag": "Horn",
+          "expect": "FALSE",
+          "says": "Acknowledge pressed: the horn should be silent."
+        },
+        {
+          "at": 8.5,
+          "tag": "HighAlarm",
+          "expect": "TRUE",
+          "says": "Acknowledging silences the horn; the alarm itself stays on while the level is high."
+        },
+        {
+          "at": 12.3,
+          "tag": "Horn",
+          "expect": "TRUE",
+          "says": "The level rose past 85 % again: a new alarm sounds the horn."
+        }
+      ]
+    },
+    {
+      "name": "Draining past 15 %",
+      "points": 1,
+      "durationSeconds": 10.0,
+      "events": [
+        {
+          "t": 0.5,
+          "operate": "drain",
+          "active": true
+        },
+        {
+          "t": 7.6,
+          "operate": "drain",
+          "active": false
+        },
+        {
+          "t": 8.0,
+          "operate": "supply",
+          "active": true
+        },
+        {
+          "t": 8.8,
+          "operate": "supply",
+          "active": false
+        },
+        {
+          "t": 9.0,
+          "operate": "supply",
+          "active": true
+        },
+        {
+          "t": 9.6,
+          "operate": "supply",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 7.8,
+          "tag": "LowAlarm",
+          "expect": "TRUE",
+          "says": "At 14.5 % Low level should be on."
+        },
+        {
+          "at": 8.9,
+          "tag": "LowAlarm",
+          "expect": "TRUE",
+          "says": "At 18.5 % it stays on: it clears only above 20 %."
+        },
+        {
+          "at": 9.8,
+          "tag": "LowAlarm",
+          "expect": "FALSE",
+          "says": "At 21.5 % Low level should be off."
+        }
+      ]
+    },
+    {
+      "name": "Silenced until the next alarm",
+      "points": 1,
+      "durationSeconds": 9.5,
+      "hidden": true,
+      "events": [
+        {
+          "t": 0.5,
+          "operate": "supply",
+          "active": true
+        },
+        {
+          "t": 7.6,
+          "operate": "supply",
+          "active": false
+        },
+        {
+          "t": 8.0,
+          "operate": "ack",
+          "active": true
+        },
+        {
+          "t": 8.2,
+          "operate": "ack",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 9.2,
+          "tag": "Horn",
+          "expect": "FALSE",
+          "says": ""
+        }
+      ]
+    }
+  ]
+}

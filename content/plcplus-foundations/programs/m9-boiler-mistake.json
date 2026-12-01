@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "name": "Scale a pressure to bar (a common mistake)",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "PressRaw",
+      "type": "INT",
+      "io": "input",
+      "comment": "4000 at 0 bar, 20000 at 16 bar"
+    },
+    {
+      "name": "Pressure",
+      "type": "REAL",
+      "comment": "the pressure in bar"
+    },
+    {
+      "name": "PressBar",
+      "type": "INT",
+      "io": "output",
+      "comment": "display: the pressure in whole bar"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "SCP from 0 counts, as if the signal started at 0 mA.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "SCP",
+                "operands": {
+                  "IN": "PressRaw",
+                  "INMIN": "0",
+                  "INMAX": "20000",
+                  "SCMIN": "0.0",
+                  "SCMAX": "16.0",
+                  "OUT": "Pressure"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "The display takes a whole number: MOVE rounds.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "Pressure",
+                  "OUT": "PressBar"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

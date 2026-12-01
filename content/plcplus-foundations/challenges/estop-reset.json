@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "u12.estop-reset",
+  "title": "An emergency stop that needs a reset",
+  "brief": "Ready comes on when Reset is pressed with the E-stop released, and goes off the moment the E-stop is pressed. The fan runs (Start/Stop seal-in) only while Ready. Releasing the E-stop does not make the machine ready: it needs Reset.",
+  "scene": "m12-estop",
+  "passThreshold": 1.0,
+  "hints": [
+    "Set Ready with Reset AND EStop; reset it with NOT EStop."
+  ],
+  "scenarios": [
+    {
+      "name": "Reset, run, E-stop, release",
+      "points": 1,
+      "durationSeconds": 2.5,
+      "events": [
+        {
+          "t": 0.1,
+          "operate": "reset",
+          "active": true
+        },
+        {
+          "t": 0.3,
+          "operate": "reset",
+          "active": false
+        },
+        {
+          "t": 0.5,
+          "operate": "start",
+          "active": true
+        },
+        {
+          "t": 0.7,
+          "operate": "start",
+          "active": false
+        },
+        {
+          "t": 1.0,
+          "operate": "estop",
+          "active": true
+        },
+        {
+          "t": 1.5,
+          "operate": "estop",
+          "active": false
+        }
+      ],
+      "assertions": [
+        {
+          "at": 0.4,
+          "tag": "Ready",
+          "expect": "TRUE",
+          "says": "Reset with the E-stop released: Ready."
+        },
+        {
+          "at": 0.8,
+          "tag": "Fan",
+          "expect": "TRUE",
+          "says": "Start runs the fan."
+        },
+        {
+          "at": 1.2,
+          "tag": "Fan",
+          "expect": "FALSE",
+          "says": "E-stop pressed: the fan stops."
+        },
+        {
+          "at": 1.2,
+          "tag": "Ready",
+          "expect": "FALSE",
+          "says": "And the machine is not ready."
+        },
+        {
+          "at": 2.0,
+          "tag": "Ready",
+          "expect": "FALSE",
+          "says": "Releasing the E-stop is not enough: it needs Reset."
+        }
+      ]
+    }
+  ]
+}

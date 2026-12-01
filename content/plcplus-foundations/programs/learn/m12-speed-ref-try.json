@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "name": "A speed reference with limits",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "Asked",
+      "type": "INT",
+      "io": "input",
+      "comment": "the speed asked for, Hz"
+    },
+    {
+      "name": "SpeedRef",
+      "type": "REAL",
+      "io": "output",
+      "comment": "what the drive is sent, Hz"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "Below 10: 10.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "LT",
+                "operands": {
+                  "IN1": "Asked",
+                  "IN2": "10"
+                }
+              },
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "10.0",
+                  "OUT": "SpeedRef"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "Above 60: 60.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "GT",
+                "operands": {
+                  "IN1": "Asked",
+                  "IN2": "60"
+                }
+              },
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "60.0",
+                  "OUT": "SpeedRef"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "comment": "10 to 60: as asked.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "LIM",
+                "operands": {
+                  "LOW": "10",
+                  "TEST": "Asked",
+                  "HIGH": "60"
+                }
+              },
+              {
+                "kind": "box",
+                "instruction": "MOVE",
+                "operands": {
+                  "IN": "Asked",
+                  "OUT": "SpeedRef"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

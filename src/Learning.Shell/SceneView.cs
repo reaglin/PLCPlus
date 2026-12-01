@@ -14,7 +14,7 @@ namespace Learning.Shell;
 /// so they work from the keyboard and a screen reader; every part also says what it is doing in words
 /// (its StateText), shown beside it and in the list under the drawing — never colour alone.
 /// </summary>
-internal sealed class SceneView
+internal sealed partial class SceneView
 {
     private readonly Canvas _canvas;
     private readonly ItemsControl _stateList;
@@ -51,7 +51,7 @@ internal sealed class SceneView
         AutomationProperties.SetName(_canvas, $"{scene.Title}, animated");
 
         // Process elements first, so buttons and labels sit on top of them.
-        foreach (var c in scene.Components.OrderBy(c => c is IOperatorInput or INumberInput ? 1 : 0))
+        foreach (var c in scene.Components.OrderBy(c => c is (IOperatorInput or INumberInput) and not (Transmitter or Plc.Scenes.Process or Vfd) ? 1 : 0))
         {
             switch (c)
             {
@@ -75,6 +75,21 @@ internal sealed class SceneView
                 case Thumbwheel tw: DrawThumbwheel(tw); break;
                 case NumericDisplay nd: DrawDisplay(nd); break;
                 case Cylinder cy: DrawCylinder(cy); break;
+                case Transmitter tx: DrawTransmitter(tx); break;
+                case ControlValve cv: DrawControlValve(cv); break;
+                case HandValve hv: DrawToggle(hv, () => hv.Open ? $"Shut {hv.Label}" : $"Open {hv.Label}",
+                    () => hv.Open ? $"Shuts {hv.Label}: no more flow through it" : $"Opens {hv.Label} by hand: liquid flows {(hv.Inlet ? "in" : "out")}, which the program must make up for", 170,
+                    $"{hv.Label}, a hand valve; pressed means open"); DrawText(hv, hv.X, hv.Y + 50, 190); break;
+                case Plc.Scenes.Process pr: DrawProcess(pr); break;
+                case Trend tr: DrawTrend(tr); break;
+                case Vfd vfd: DrawVfd(vfd); break;
+                case HmiIndicator hmi: DrawHmi(hmi); break;
+                case Heartbeat hb: DrawToggle(hb, () => hb.Unplugged ? "Plug the cable back in" : "Unplug the network cable",
+                    () => hb.Unplugged ? "Plugs the network cable back in: the heartbeat starts changing again" : "Unplugs the network cable: the heartbeat stops changing, as a lost connection's data does", 200,
+                    $"{hb.Label} network cable; pressed means unplugged"); DrawText(hb, hb.X, hb.Y + 50, 220); break;
+                case GuardDoor gd: DrawToggle(gd, () => gd.Open ? $"Shut the {gd.Label.ToLowerInvariant()}" : $"Open the {gd.Label.ToLowerInvariant()}",
+                    () => gd.Open ? $"Shuts the {gd.Label.ToLowerInvariant()}: both channels of its switch close" : $"Opens the {gd.Label.ToLowerInvariant()}: both channels of its switch open", 170,
+                    $"{gd.Label}; pressed means open"); DrawText(gd, gd.X, gd.Y + 50, 190); break;
             }
         }
         Update();

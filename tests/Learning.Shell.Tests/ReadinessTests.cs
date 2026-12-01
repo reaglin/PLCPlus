@@ -156,13 +156,16 @@ public sealed class ReadinessTests
                 Assert.DoesNotContain(check.Title + "\n", md);
                 Assert.All(check.Quiz!.Questions, q => Assert.DoesNotContain(q.Prompt, md));
 
-                // Module 9 is in development (D3): nothing prints, and the notice says why
+                // Module 9: written since 2026-12-01 (RR.9)
                 var m9 = vm.Package.Modules.Single(m => m.Number == 9);
                 var notice = Learning.Core.Content.ModulePrint.Markdown(vm.Package, m9, new ModulePrintOptions
                 {
                     LockedNotice = m => m.Status == ModuleStatus.ComingLater ? "*Module 9 is in development.*" : null,
                 });
-                Assert.Contains("in development", notice);
+                // Module 9 is written (2026-12-01): it prints its lessons, with ETS1540 among the courses, and Structured Text in 10.
+                Assert.DoesNotContain("in development", notice);
+                Assert.Contains("Scaling to engineering units", notice);
+                Assert.Contains("ETS1540", notice);
             }
             finally { window.Close(); }
         });

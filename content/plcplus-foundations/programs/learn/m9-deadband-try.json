@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "name": "An alarm with and without a deadband",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "Level",
+      "type": "INT",
+      "io": "input",
+      "comment": "a level in %: type it, or use - and +"
+    },
+    {
+      "name": "WithDeadband",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "NoDeadband",
+      "type": "BOOL",
+      "io": "output"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "rungs": [
+        {
+          "comment": "With a deadband: on at 85 or more...",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "GE",
+                "operands": {
+                  "IN1": "Level",
+                  "IN2": "85"
+                }
+              },
+              {
+                "kind": "coil",
+                "tag": "WithDeadband",
+                "coil": "set"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "...off only below 80.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "LT",
+                "operands": {
+                  "IN1": "Level",
+                  "IN2": "80"
+                }
+              },
+              {
+                "kind": "coil",
+                "tag": "WithDeadband",
+                "coil": "reset"
+              }
+            ]
+          }
+        },
+        {
+          "comment": "No deadband: on at 85 or more, off below it.",
+          "logic": {
+            "kind": "series",
+            "items": [
+              {
+                "kind": "box",
+                "instruction": "GE",
+                "operands": {
+                  "IN1": "Level",
+                  "IN2": "85"
+                }
+              },
+              {
+                "kind": "coil",
+                "tag": "NoDeadband",
+                "coil": "normal"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

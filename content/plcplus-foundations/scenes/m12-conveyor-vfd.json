@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "m12-conveyor-vfd",
+  "title": "Conveyor on a drive",
+  "description": "A conveyor on a variable-frequency drive (3 s ramps), with Start, Stop and Fault reset buttons, a speed thumbwheel, and two lights. Trip the drive to see a fault.",
+  "width": 620,
+  "height": 330,
+  "components": [
+    {
+      "type": "pushButton",
+      "id": "start",
+      "label": "Start",
+      "tag": "StartPB",
+      "color": "green",
+      "x": 20,
+      "y": 20
+    },
+    {
+      "type": "pushButton",
+      "id": "stop",
+      "label": "Stop",
+      "tag": "StopPB",
+      "color": "red",
+      "x": 20,
+      "y": 110,
+      "normallyClosed": true
+    },
+    {
+      "type": "pushButton",
+      "id": "reset",
+      "label": "Fault reset",
+      "tag": "ResetPB",
+      "color": "amber",
+      "x": 20,
+      "y": 200
+    },
+    {
+      "type": "thumbwheel",
+      "id": "speed",
+      "label": "Speed, Hz",
+      "tag": "SpeedSet",
+      "digits": 2,
+      "value": 45,
+      "x": 170,
+      "y": 20
+    },
+    {
+      "type": "vfd",
+      "id": "drive",
+      "label": "Conveyor drive",
+      "runTag": "DriveRun",
+      "speedRefTag": "DriveSpeed",
+      "resetTag": "DriveReset",
+      "atSpeedTag": "DriveAtSpeed",
+      "faultTag": "DriveFault",
+      "accelSeconds": 3,
+      "decelSeconds": 3,
+      "x": 330,
+      "y": 40
+    },
+    {
+      "type": "pilotLight",
+      "id": "at",
+      "label": "At speed",
+      "tag": "AtSpeedLight",
+      "color": "green",
+      "x": 170,
+      "y": 150
+    },
+    {
+      "type": "pilotLight",
+      "id": "fault",
+      "label": "Drive fault",
+      "tag": "FaultLight",
+      "color": "red",
+      "x": 170,
+      "y": 230
+    }
+  ]
+}

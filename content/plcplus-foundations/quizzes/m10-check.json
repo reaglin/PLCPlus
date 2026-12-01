@@ -1,0 +1,161 @@
+{
+  "id": "plc.m10.check.quiz",
+  "title": "Module 10 check: Structured Text and function blocks",
+  "passThreshold": 0.8,
+  "practice": false,
+  "questions": [
+    {
+      "id": "q1",
+      "kind": "choice",
+      "objective": "plc.m10.o1",
+      "prompt": "Which line is the seal-in rung *(Start OR Motor) AND Stop → Motor* written in Structured Text?",
+      "options": [
+        "`Motor := (Start OR Motor) AND Stop;`",
+        "`Motor = (Start OR Motor) AND Stop;`",
+        "`Motor := Start OR Motor AND Stop;`",
+        "`IF Start THEN Motor := TRUE; END_IF;`"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "`:=` gives a value (a single `=` compares). Without the brackets AND comes first, so Stop would only break the seal-in path. The IF never turns Motor off."
+    },
+    {
+      "id": "q2",
+      "kind": "numeric",
+      "objective": "plc.m10.o1",
+      "prompt": "N is an INT holding 17. After `X := N / 5 + N MOD 5;` (X an INT), what is X?",
+      "answer": 5,
+      "tolerance": 0,
+      "explanation": "17 / 5 is 3 in whole numbers, and 17 MOD 5 is 2: 3 + 2 = 5."
+    },
+    {
+      "id": "q3",
+      "kind": "choice",
+      "objective": "plc.m10.o1",
+      "prompt": "`IF Level > 90.0 THEN Alarm := TRUE; END_IF;` runs every scan. The level rises to 95, then falls to 40. What is Alarm?",
+      "options": [
+        "TRUE: nothing ever sets it back to FALSE",
+        "FALSE: the IF is FALSE now",
+        "It flickers",
+        "The program will not run"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "An assignment in an IF writes only when the IF runs. Give it a value on every scan (`Alarm := Level > 90.0;`), or add an ELSE."
+    },
+    {
+      "id": "q4",
+      "kind": "choice",
+      "objective": "plc.m10.o1",
+      "prompt": "Temp is 32. Which value does Speed get from `IF Temp >= 25 THEN Speed := 20.0; ELSIF Temp >= 30 THEN Speed := 40.0; ELSE Speed := 0.0; END_IF;`?",
+      "options": [
+        "20.0",
+        "40.0",
+        "0.0",
+        "Both 20.0 and 40.0"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The first TRUE condition wins: 32 ≥ 25, so the 20 Hz branch runs and the rest are skipped. Test the highest band first."
+    },
+    {
+      "id": "q5",
+      "kind": "choice",
+      "objective": "plc.m10.o1",
+      "prompt": "A TOF is called only inside `IF Hands THEN RunOn(IN := Hands, PT := T#3s); END_IF;`. What happens when the hands leave?",
+      "options": [
+        "RunOn.Q stays TRUE for ever: the timer is no longer called, so it never sees IN go FALSE",
+        "The fan runs on for 3 s as it should",
+        "RunOn.Q goes FALSE at once",
+        "The PLC faults"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Timers and counters only work when they are called. Call them on every scan and put the condition in IN."
+    },
+    {
+      "id": "q6",
+      "kind": "choice",
+      "objective": "plc.m10.o1",
+      "prompt": "`Cells : ARRAY[1..4] OF INT;` and `FOR i := 0 TO 4 DO Sum := Sum + Cells[i]; END_FOR;`. What happens?",
+      "options": [
+        "The PLC stops with an index fault: Cells[0] does not exist",
+        "It adds up four cells and ignores 0",
+        "It adds five cells",
+        "Sum is always 0"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The array's elements are 1 to 4. Check the index range against the declaration."
+    },
+    {
+      "id": "q7",
+      "kind": "choice",
+      "objective": "plc.m10.o1",
+      "prompt": "Why must a PLC program never wait for an input inside a WHILE loop (`WHILE NOT Eye DO END_WHILE;`)?",
+      "options": [
+        "The loop runs inside one scan, and inputs are read only between scans: it never ends, and the watchdog stops the PLC",
+        "WHILE is not allowed in Structured Text",
+        "It works, but slowly",
+        "Eye would be read as FALSE"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Inputs are copied in at the start of each scan. To wait, let scans go by: use a step or a timer."
+    },
+    {
+      "id": "q8",
+      "kind": "choice",
+      "objective": "plc.m10.o2",
+      "prompt": "Two pumps use one function block, `P1, P2 : PumpControl;`, and the block has a TON inside it. How many timers are there?",
+      "options": [
+        "Two: each instance has its own",
+        "One, shared by both pumps",
+        "None until it is called",
+        "Four"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Each instance keeps its own copy of the block's variables, timers included. That is what lets one block serve many machines."
+    },
+    {
+      "id": "q9",
+      "kind": "choice",
+      "objective": "plc.m10.o2",
+      "prompt": "Inside a function block, why should the code use only the block's own inputs, outputs and VAR variables?",
+      "options": [
+        "So the block works for any machine: everything it needs comes in through its inputs",
+        "Because the PLC cannot read other tags",
+        "To make it run faster",
+        "Because outputs cannot be written"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A block that reached out to a particular machine's tags could only ever serve that machine."
+    },
+    {
+      "id": "q10",
+      "kind": "choice",
+      "objective": "plc.m10.o2",
+      "prompt": "On an Allen-Bradley controller, which runs a PID loop every 100 ms regardless of how long the rest of the program takes?",
+      "options": [
+        "A periodic task",
+        "The continuous task",
+        "A JSR",
+        "An Add-On Instruction"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A periodic task runs its programs at a fixed interval; the continuous task runs over and over as fast as it can."
+    }
+  ]
+}

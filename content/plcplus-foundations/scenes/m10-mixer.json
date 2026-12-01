@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "m10-mixer",
+  "title": "Batch mixer",
+  "description": "A mixer with Start and Stop buttons (Stop wired normally closed), a lid switch, and two lights.",
+  "width": 520,
+  "height": 320,
+  "components": [
+    {
+      "type": "pushButton",
+      "id": "start",
+      "label": "Start",
+      "tag": "StartPB",
+      "color": "green",
+      "x": 20,
+      "y": 20
+    },
+    {
+      "type": "pushButton",
+      "id": "stop",
+      "label": "Stop",
+      "tag": "StopPB",
+      "color": "red",
+      "x": 20,
+      "y": 110,
+      "normallyClosed": true
+    },
+    {
+      "type": "selectorSwitch",
+      "id": "lid",
+      "label": "Lid",
+      "tag": "LidOpen",
+      "positions": [
+        "Shut",
+        "Open"
+      ],
+      "x": 20,
+      "y": 210
+    },
+    {
+      "type": "motor",
+      "id": "mixer",
+      "label": "Mixer",
+      "runTag": "Mixer",
+      "startTimeMs": 500,
+      "x": 330,
+      "y": 40
+    },
+    {
+      "type": "pilotLight",
+      "id": "run",
+      "label": "Running",
+      "tag": "RunLight",
+      "color": "green",
+      "x": 330,
+      "y": 170
+    },
+    {
+      "type": "pilotLight",
+      "id": "lidlight",
+      "label": "Lid open",
+      "tag": "LidLight",
+      "color": "amber",
+      "x": 330,
+      "y": 240
+    }
+  ]
+}

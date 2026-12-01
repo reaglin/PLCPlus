@@ -192,6 +192,15 @@ public sealed class WiringFault
 [JsonDerivedType(typeof(Thumbwheel), "thumbwheel")]
 [JsonDerivedType(typeof(NumericDisplay), "numericDisplay")]
 [JsonDerivedType(typeof(Cylinder), "cylinder")]
+[JsonDerivedType(typeof(Transmitter), "transmitter")]
+[JsonDerivedType(typeof(ControlValve), "controlValve")]
+[JsonDerivedType(typeof(HandValve), "handValve")]
+[JsonDerivedType(typeof(Process), "process")]
+[JsonDerivedType(typeof(Trend), "trend")]
+[JsonDerivedType(typeof(Vfd), "vfd")]
+[JsonDerivedType(typeof(HmiIndicator), "hmiIndicator")]
+[JsonDerivedType(typeof(Heartbeat), "heartbeat")]
+[JsonDerivedType(typeof(GuardDoor), "guardDoor")]
 public abstract class SceneComponent
 {
     public string Id { get; set; } = "";

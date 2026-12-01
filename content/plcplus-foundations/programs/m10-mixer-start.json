@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "name": "My program: the mixer",
+  "dialect": "iec61131-3",
+  "scanTimeMs": 10,
+  "tags": [
+    {
+      "name": "StartPB",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "Start button: TRUE while pressed"
+    },
+    {
+      "name": "StopPB",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "Stop button, wired normally closed: TRUE until pressed"
+    },
+    {
+      "name": "LidOpen",
+      "type": "BOOL",
+      "io": "input",
+      "comment": "Lid switch: TRUE while the lid is open"
+    },
+    {
+      "name": "Mixer",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "RunLight",
+      "type": "BOOL",
+      "io": "output"
+    },
+    {
+      "name": "LidLight",
+      "type": "BOOL",
+      "io": "output"
+    }
+  ],
+  "programs": [
+    {
+      "name": "Main",
+      "language": "st",
+      "text": "(* My program, in Structured Text. The machine's tags are declared already:\n   StartPB, StopPB (TRUE until pressed) and LidOpen are inputs;\n   Mixer, RunLight and LidLight are outputs.\n   Write one line for each output, such as  RunLight := Mixer;  *)\n",
+      "rungs": []
+    }
+  ]
+}

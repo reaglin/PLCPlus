@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "u9.bath-pid",
+  "title": "A PI loop on a water bath",
+  "brief": "Hold the bath at the set point with a PID loop: the temperature scaled to °C as the PV, the thumbwheel as the SP, and the loop's CV to the heater.",
+  "scene": "m9-water-bath",
+  "passThreshold": 1.0,
+  "hints": [
+    "PV is the temperature in °C, SP the thumbwheel; more heater raises the temperature, so DIRECT stays off."
+  ],
+  "scenarios": [
+    {
+      "name": "Warming up to 60 °C",
+      "points": 1,
+      "durationSeconds": 150.0,
+      "events": [],
+      "assertions": [
+        {
+          "at": 150.0,
+          "tag": "@bath.pv",
+          "expect": "60.0",
+          "says": "After 150 s the bath should be at 60 °C.",
+          "tolerance": 1.5
+        }
+      ],
+      "invariants": [
+        {
+          "tag": "@bath.pv",
+          "after": 0,
+          "says": "The temperature should not overshoot 60 °C by more than a few degrees.",
+          "max": 64
+        }
+      ]
+    }
+  ]
+}
