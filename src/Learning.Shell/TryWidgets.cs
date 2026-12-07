@@ -149,7 +149,7 @@ internal static partial class TryWidgets
         foreach (var v in e.Variables)
         {
             var name = v;
-            var toggle = new ToggleButton { Content = $"{name}: FALSE", MinWidth = 110, Margin = new Thickness(0, 0, 8, 0), FontWeight = FontWeights.SemiBold, ToolTip = $"Switches {name} between FALSE and TRUE" };
+            var toggle = new ToggleButton { Content = $"{name}: FALSE", MinWidth = 110, Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(0, 0, 8, 0), FontWeight = FontWeights.SemiBold, ToolTip = $"Switches {name} between FALSE and TRUE" };
             AutomationProperties.SetName(toggle, $"Input {name}");
             toggle.Checked += (_, _) => { values[name] = true; toggle.Content = $"{name}: TRUE"; Show(); };
             toggle.Unchecked += (_, _) => { values[name] = false; toggle.Content = $"{name}: FALSE"; Show(); };
@@ -477,7 +477,7 @@ internal sealed class TryLadder
         box.LostKeyboardFocus += (_, _) => Commit();
         Button Nudge(string text, double by)
         {
-            var b = new Button { Content = text, Width = 30, Margin = new Thickness(4, 0, 0, 0), ToolTip = $"{(by < 0 ? "Less" : "More")}: {tag.Name} {(by < 0 ? "−" : "+")} {Math.Abs(by)}" };
+            var b = new Button { Content = text, Width = 32, MinHeight = 28, Padding = new Thickness(0), Margin = new Thickness(4, 0, 0, 0), ToolTip = $"{(by < 0 ? "Less" : "More")}: {tag.Name} {(by < 0 ? "−" : "+")} {Math.Abs(by)}" };
             AutomationProperties.SetName(b, $"{tag.Name} {(by < 0 ? "minus" : "plus")} {Math.Abs(by)}");
             b.Click += (_, _) => Set(current.Type switch
             {

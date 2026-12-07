@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -57,9 +58,11 @@ internal sealed partial class SceneView
             {
                 case PushButton b: DrawPushButton(b); break;
                 case SelectorSwitch s: DrawToggle(s, () => $"{s.Label}: {Word(s, s.On)}", () => $"Turns the switch to {Word(s, !s.On)}", 130,
-                    $"{s.Label} switch; pressed means {Word(s, true)}, not pressed means {Word(s, false)}"); break;
+                    $"{s.Label} switch; pressed means {Word(s, true)}, not pressed means {Word(s, false)}",
+                    [$"{s.Label}: {Word(s, false)}", $"{s.Label}: {Word(s, true)}"]); break;
                 case EmergencyStop e: DrawToggle(e, () => e.Pressed ? "E-STOP pressed" : "E-STOP", () => e.Pressed ? "Pulls the emergency stop out (releases it)" : "Presses the emergency stop; it stays pressed until you click again", 110,
-                    $"{e.Label} emergency stop"); break;
+                    $"{e.Label} emergency stop",
+                    ["E-STOP", "E-STOP pressed"]); break;
                 case SafetyEye eye: DrawSafetyEye(eye); break;
                 case PilotLight l: DrawLight(l); break;
                 case Horn h: DrawText(h, h.X, h.Y); break;
@@ -79,17 +82,20 @@ internal sealed partial class SceneView
                 case ControlValve cv: DrawControlValve(cv); break;
                 case HandValve hv: DrawToggle(hv, () => hv.Open ? $"Shut the {hv.Label.ToLowerInvariant()}" : $"Open the {hv.Label.ToLowerInvariant()}",
                     () => hv.Open ? $"Shuts {hv.Label}: no more flow through it" : $"Opens {hv.Label} by hand: liquid flows {(hv.Inlet ? "in" : "out")}, which the program must make up for", 170,
-                    $"{hv.Label}, a hand valve; pressed means open"); DrawText(hv, hv.X, hv.Y + 50, 190); break;
+                    $"{hv.Label}, a hand valve; pressed means open",
+                    [$"Open the {hv.Label.ToLowerInvariant()}", $"Shut the {hv.Label.ToLowerInvariant()}"]); DrawText(hv, hv.X, hv.Y + 50, 190); break;
                 case Plc.Scenes.Process pr: DrawProcess(pr); break;
                 case Trend tr: DrawTrend(tr); break;
                 case Vfd vfd: DrawVfd(vfd); break;
                 case HmiIndicator hmi: DrawHmi(hmi); break;
                 case Heartbeat hb: DrawToggle(hb, () => hb.Unplugged ? "Plug the cable back in" : "Unplug the network cable",
                     () => hb.Unplugged ? "Plugs the network cable back in: the heartbeat starts changing again" : "Unplugs the network cable: the heartbeat stops changing, as a lost connection's data does", 200,
-                    $"{hb.Label} network cable; pressed means unplugged"); DrawText(hb, hb.X, hb.Y + 50, 220); break;
+                    $"{hb.Label} network cable; pressed means unplugged",
+                    ["Unplug the network cable", "Plug the cable back in"]); DrawText(hb, hb.X, hb.Y + 50, 220); break;
                 case GuardDoor gd: DrawToggle(gd, () => gd.Open ? $"Shut the {gd.Label.ToLowerInvariant()}" : $"Open the {gd.Label.ToLowerInvariant()}",
                     () => gd.Open ? $"Shuts the {gd.Label.ToLowerInvariant()}: both channels of its switch close" : $"Opens the {gd.Label.ToLowerInvariant()}: both channels of its switch open", 170,
-                    $"{gd.Label}; pressed means open"); DrawGuardShort(gd); break;
+                    $"{gd.Label}; pressed means open",
+                    [$"Open the {gd.Label.ToLowerInvariant()}", $"Shut the {gd.Label.ToLowerInvariant()}"]); DrawGuardShort(gd); break;
             }
         }
         Update();
@@ -119,9 +125,21 @@ internal sealed partial class SceneView
 
     private void DrawPushButton(PushButton b)
     {
+        const double height = 46;
+        var needed = MeasureSingleLine(b.Label, 15, FontWeights.SemiBold) + 24;
+        var width = AvailableWidth(b, minWidth: 92, desiredWidth: needed, height: height);
+        var fontSize = PickFittingFontSize([b.Label], width - 20, height - 8, maxFont: 15, FontWeights.SemiBold);
+        var caption = new TextBlock
+        {
+            Text = b.Label,
+            TextWrapping = TextWrapping.Wrap,
+            TextAlignment = TextAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
         var button = new Button
         {
-            Content = b.Label, Width = 92, Height = 46, FontSize = 15, FontWeight = FontWeights.SemiBold,
+            Content = caption, Width = width, Height = height, FontSize = fontSize, FontWeight = FontWeights.SemiBold,
+            Padding = new Thickness(8, 3, 8, 3),
             Background = b.Color switch
             {
                 "red" => new SolidColorBrush(Color.FromRgb(0xB3, 0x26, 0x1E)),
@@ -134,6 +152,7 @@ internal sealed partial class SceneView
                 ? $"{b.Label} push button (normally closed): its input is TRUE until you press it. Hold it down with the mouse, or Tab to it and hold the Space bar."
                 : $"{b.Label} push button (normally open): its input is TRUE while you hold it down. Hold it down with the mouse, or Tab to it and hold the Space bar.",
         };
+        AutomationProperties.SetName(button, b.Label);
         AutomationProperties.SetHelpText(button, "Hold it down to press it: hold the Space bar, or tick Keep pressed below it.");
         Place(button, b.X, b.Y);
         var hold = new CheckBox
@@ -146,10 +165,24 @@ internal sealed partial class SceneView
         _momentary.Add((b, button, hold));
     }
 
-    private void DrawToggle(SceneComponent c, Func<string> text, Func<string> tip, double width, string automationName)
+    private void DrawToggle(SceneComponent c, Func<string> text, Func<string> tip, double minWidth, string automationName, string[] sampleTexts)
     {
+        const double height = 46;
         var op = (IOperatorInput)c;
-        var toggle = new ToggleButton { Width = width, Height = 46, FontSize = 14, FontWeight = FontWeights.SemiBold, IsChecked = op.Active };
+        var needed = sampleTexts.Max(s => MeasureSingleLine(s, 14, FontWeights.SemiBold)) + 24;
+        var width = AvailableWidth(c, minWidth: minWidth, desiredWidth: needed, height: height);
+        var fontSize = PickFittingFontSize(sampleTexts, width - 20, height - 8, maxFont: 14, FontWeights.SemiBold);
+        var caption = new TextBlock
+        {
+            TextWrapping = TextWrapping.Wrap,
+            TextAlignment = TextAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        var toggle = new ToggleButton
+        {
+            Content = caption, Width = width, Height = height, FontSize = fontSize, FontWeight = FontWeights.SemiBold,
+            Padding = new Thickness(8, 3, 8, 3), IsChecked = op.Active,
+        };
         // A fixed name; the pressed state says on or off (the visible words change, the name does not).
         AutomationProperties.SetName(toggle, automationName);
         toggle.Checked += (_, _) => op.Operate(true);
@@ -157,7 +190,7 @@ internal sealed partial class SceneView
         Place(toggle, c.X, c.Y);
         _updates.Add(() =>
         {
-            toggle.Content = text();
+            caption.Text = text();
             toggle.ToolTip = tip();
             if (toggle.IsChecked != op.Active) toggle.IsChecked = op.Active;
         });
@@ -166,7 +199,13 @@ internal sealed partial class SceneView
     /// <summary>A thumbwheel: its digits in a box to type in, with − and + to step it.</summary>
     private void DrawThumbwheel(Thumbwheel tw)
     {
-        Label(tw.Label, tw.X, tw.Y, 170, bold: true);
+        var labelWidth = AvailableWidth(tw, minWidth: 140, desiredWidth: Math.Max(170, MeasureSingleLine(tw.Label, 12.5, FontWeights.SemiBold) + 4), height: 70);
+        var panel = new StackPanel { Width = labelWidth };
+        panel.Children.Add(new TextBlock
+        {
+            Text = tw.Label, Foreground = Ink, FontSize = 12.5, FontWeight = FontWeights.SemiBold,
+            TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 3),
+        });
         var box = new TextBox
         {
             Width = 22 + 14 * Math.Clamp(tw.Digits, 1, 4), Height = 34, FontFamily = new FontFamily("Consolas"), FontSize = 20,
@@ -178,7 +217,7 @@ internal sealed partial class SceneView
         void Commit()
         {
             var typed = box.Text.Trim();
-            if (int.TryParse(typed, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n)) tw.Set(n);
+            if (int.TryParse(typed, NumberStyles.None, CultureInfo.InvariantCulture, out var n)) tw.Set(n);
             else if (typed.Length > 0 && typed != tw.Shown) Say?.Invoke($"\"{typed}\" is not a number the {tw.Label} thumbwheel can show: type a whole number from 0 to {tw.Max}.");
             box.Text = tw.Shown;
         }
@@ -194,18 +233,20 @@ internal sealed partial class SceneView
             }
         };
         box.LostKeyboardFocus += (_, _) => Commit();
-        Place(box, tw.X, tw.Y + 20);
-        var minus = new RepeatButton { Content = "−", Width = 30, Height = 34, FontSize = 16, ToolTip = $"One less on {tw.Label}" };
-        var plus = new RepeatButton { Content = "+", Width = 30, Height = 34, FontSize = 16, ToolTip = $"One more on {tw.Label}" };
+        var minus = new RepeatButton { Content = "−", Width = 30, Height = 34, FontSize = 16, Padding = new Thickness(0), Margin = new Thickness(6, 0, 4, 0), ToolTip = $"One less on {tw.Label}" };
+        var plus = new RepeatButton { Content = "+", Width = 30, Height = 34, FontSize = 16, Padding = new Thickness(0), ToolTip = $"One more on {tw.Label}" };
         AutomationProperties.SetName(minus, $"{tw.Label} one less");
         AutomationProperties.SetName(plus, $"{tw.Label} one more");
         minus.Click += (_, _) => { tw.Set(tw.Value - 1); box.Text = tw.Shown; };
         plus.Click += (_, _) => { tw.Set(tw.Value + 1); box.Text = tw.Shown; };
-        var left = tw.X + box.Width + 6;
-        Place(minus, left, tw.Y + 20);
-        Place(plus, left + 34, tw.Y + 20);
-        var bcd = tw.Bcd ? Label("read as BCD", tw.X, tw.Y + 58, 170) : null;
-        _ = bcd;
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        row.Children.Add(box);
+        row.Children.Add(minus);
+        row.Children.Add(plus);
+        panel.Children.Add(row);
+        if (tw.Bcd)
+            panel.Children.Add(new TextBlock { Text = "read as BCD", Foreground = Ink, FontSize = 12.5, Margin = new Thickness(0, 3, 0, 0) });
+        Place(panel, tw.X, tw.Y);
         _updates.Add(() => { if (!box.IsKeyboardFocused && box.Text != tw.Shown) box.Text = tw.Shown; });
     }
 
@@ -213,7 +254,8 @@ internal sealed partial class SceneView
     {
         DrawToggle(eye, () => eye.Blocked ? "Step out of the doorway" : "Step into the doorway",
             () => eye.Blocked ? "Moves the person out of the doorway: the beam is clear again" : "Puts a person in the doorway, breaking the safety eye's beam", 190,
-            "Person in the doorway");
+            "Person in the doorway",
+            ["Step into the doorway", "Step out of the doorway"]);
         var state = DrawText(eye, eye.X, eye.Y + 50);
         _ = state;
     }
@@ -232,7 +274,8 @@ internal sealed partial class SceneView
         };
         var lamp = new Ellipse { Width = 46, Height = 46, Stroke = Ink, StrokeThickness = 2 };
         Place(lamp, l.X, l.Y);
-        var text = Label("", l.X + 56, l.Y + 12, 120);
+        var textWidth = AvailableWidthAt(l, l.X + 56, l.Y, minWidth: 60, desiredWidth: 160, height: 46);
+        var text = Label("", l.X + 56, l.Y + 12, textWidth);
         _updates.Add(() =>
         {
             lamp.Fill = new SolidColorBrush(l.Lit ? on : off);
@@ -255,10 +298,13 @@ internal sealed partial class SceneView
     /// <summary>A numeric display: lit digits on a dark face, its words beside it for a screen reader.</summary>
     private void DrawDisplay(NumericDisplay nd)
     {
+        var faceWidth = 30 + 18 * Math.Clamp(nd.Digits, 1, 4);
+        var labelWidth = AvailableWidth(nd, minWidth: faceWidth, desiredWidth: Math.Max(170, MeasureSingleLine(nd.Label, 12.5, FontWeights.SemiBold) + 4), height: 70);
         var face = new Border
         {
-            Width = 30 + 18 * Math.Clamp(nd.Digits, 1, 4), Height = 44, Background = new SolidColorBrush(Color.FromRgb(0x14, 0x1A, 0x20)),
+            Width = faceWidth, Height = 44, Background = new SolidColorBrush(Color.FromRgb(0x14, 0x1A, 0x20)),
             BorderBrush = Ink, BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(4),
+            HorizontalAlignment = HorizontalAlignment.Left,
         };
         var digits = new TextBlock
         {
@@ -267,8 +313,14 @@ internal sealed partial class SceneView
         };
         face.Child = digits;
         AutomationProperties.SetName(face, $"{nd.Label} display");
-        Place(face, nd.X, nd.Y + 20);
-        Label(nd.Label, nd.X, nd.Y, 170, bold: true);
+        var panel = new StackPanel { Width = labelWidth };
+        panel.Children.Add(new TextBlock
+        {
+            Text = nd.Label, Foreground = Ink, FontSize = 12.5, FontWeight = FontWeights.SemiBold,
+            TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 3),
+        });
+        panel.Children.Add(face);
+        Place(panel, nd.X, nd.Y);
         _updates.Add(() =>
         {
             digits.Text = nd.Shown;
@@ -479,6 +531,77 @@ internal sealed partial class SceneView
         bin.Count == 0 ? "empty" : string.Join(", ", bin.OrderBy(k => k.Key, StringComparer.Ordinal).Select(k => $"{k.Value} {k.Key}"));
 
     // ---- Helpers ------------------------------------------------------------------------------------
+
+    private double MeasureSingleLine(string text, double fontSize, FontWeight weight)
+    {
+        if (string.IsNullOrEmpty(text)) return 0;
+        var ft = new FormattedText(
+            text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+            new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, weight, FontStretches.Normal),
+            fontSize, Brushes.Black, VisualTreeHelper.GetDpi(_canvas).PixelsPerDip);
+        return Math.Ceiling(ft.WidthIncludingTrailingWhitespace);
+    }
+
+    private double PickFittingFontSize(IEnumerable<string> texts, double innerWidth, double innerHeight, double maxFont, FontWeight weight, double minFont = 11)
+    {
+        var dpi = VisualTreeHelper.GetDpi(_canvas).PixelsPerDip;
+        var typeface = new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, weight, FontStretches.Normal);
+        for (var size = maxFont; size >= minFont; size -= 0.5)
+        {
+            var fits = true;
+            foreach (var text in texts)
+            {
+                if (string.IsNullOrEmpty(text)) continue;
+                var ft = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, typeface, size, Brushes.Black, dpi)
+                {
+                    MaxTextWidth = Math.Max(20, innerWidth),
+                };
+                if (ft.Height > innerHeight || ft.WidthIncludingTrailingWhitespace > innerWidth)
+                {
+                    fits = false;
+                    break;
+                }
+            }
+            if (fits) return size;
+        }
+        return minFont;
+    }
+
+    private double AvailableWidth(SceneComponent self, double minWidth, double desiredWidth, double height = 56, double rightMargin = 8) =>
+        AvailableWidthAt(self, self.X, self.Y, minWidth, desiredWidth, height, rightMargin);
+
+    private double AvailableWidthAt(SceneComponent self, double x, double y, double minWidth, double desiredWidth, double height = 56, double rightMargin = 8)
+    {
+        var maxRight = _scene.Width - rightMargin;
+        foreach (var other in _scene.Components)
+        {
+            if (ReferenceEquals(other, self)) continue;
+            if (other is FloatSwitch { Tank: not null } or PhotoEye { Conveyor: not null } or Diverter { Conveyor: not null }) continue;
+            var otherLeft = other is Trend ? other.X - 34 : other.X;
+            if (otherLeft <= x) continue;
+            var otherTop = other is Plc.Scenes.Process or Vfd ? other.Y - 20 : other.Y;
+            var otherBottom = other switch
+            {
+                Tank tk => tk.Y + tk.Height,
+                GarageDoor gd => gd.Y + gd.Height + 30,
+                Plc.Scenes.Process => other.Y + 135,
+                Trend tr => tr.Y + tr.Height + 55,
+                Vfd => other.Y + 135,
+                Transmitter tx => tx.Y + (tx.Source is null ? 105 : 80),
+                GuardDoor => other.Y + 100,
+                PushButton => other.Y + 72,
+                PilotLight => other.Y + 50,
+                Motor => other.Y + 90,
+                Conveyor => other.Y + 140,
+                _ => other.Y + 75,
+            };
+            if (y < otherBottom && otherTop < y + height)
+                maxRight = Math.Min(maxRight, otherLeft - 8);
+        }
+        var room = maxRight - x;
+        if (room <= 0) return minWidth;
+        return room < minWidth ? Math.Max(64, room) : Math.Clamp(desiredWidth, minWidth, room);
+    }
 
     private TextBlock DrawText(SceneComponent c, double x, double y, double width = 200)
     {
