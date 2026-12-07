@@ -13,6 +13,32 @@ Record each step as ✅ / ❌ with a note. A ❌ or a note goes back into `docs/
 
 ---
 
+## Hand-test 23 — LearningCore 3.0.0 full feature preview (Phases E–H), 2026-12-07
+
+**On `learningcore-3.0-pilot`**, `manual-test\PLCPlus.exe` (version **3.0.0**, on **Learning Core 3.0.0**). Use a test learner.
+
+1. **Quick Search (`Ctrl+K`, Phase E.2).** Press `Ctrl+K` (or **Go ▸ Quick search…**): search for `"seal-in"`, `"timer"`, or a glossary term/note. Confirm instant filtering across lessons, glossary, tools, and notes, and pressing Enter jumps directly to the match.
+2. **Study Marks & Bookmarks (Phase E.1).** On **5.2 Learn**, right-click a paragraph and test **Mark “I'm confused here”**, **Highlight this paragraph**, and **Bookmark this page** (`Ctrl+D`). Confirm inline markers appear, `My notes` shows the bookmark badge `🔖` and filter chips, and `Go ▸ My notes` lists all marks.
+3. **5-Minute Daily Review & SM-2 Flashcards (Phase E.4).** Open **5.2 ▸ Review**, rate 1–2 flashcards (`Again` / `Good`), then open **Go ▸ My progress** (confirm the **5-Minute Daily Review** banner appears) and click **Start 5-Minute Daily Review…** (or **Go ▸ 5-Minute Daily Review…**).
+4. **Reading Themes & Comfort (Phase E.6).** Try **View ▸ Reading theme** (**Light**, **Warm Sepia**, **Dark**, **High Contrast**), plus **Comfortable reading width (70 ch)** and **Dyslexia-friendly line spacing**. Sign out and back in: confirm your theme and comfort settings persist.
+5. **Structured Zero-PII AI Tutor (Phase E.3).** Open **5.2 ▸ Ask the AI (optional)** (`Ctrl+8`). Click a one-click study action (e.g., **Explain another way**, **Socratic hint**, **Quick concept check**), expand **Preview exact non-PII text & cost estimate before sending**, and verify zero learner PII appears. Also test clicking **Ask AI to explain this error** on a missed quiz question.
+6. **Study Guide & Portfolio / Certificate Exports (Phases E.5 & H.3).**
+   - **File ▸ Export My Study Guide…** — export a personalized PDF or Markdown study guide.
+   - **File ▸ Export Portfolio & Certificate…** — export a replayable HTML/Markdown work portfolio and a cryptographically signed landscape PDF completion certificate.
+7. **Auto-Sync Backup Folder & Keyboard Shortcuts (Phase E.6).**
+   - Press `?` (or **Help ▸ Keyboard shortcuts…**) to open the shortcuts cheat sheet.
+   - **Learner ▸ Auto-sync backup folder…** — point to a test folder, make an edit/note, and verify `.bak1` appears automatically.
+8. **Instructor Suite & Integrations (`Help ▸ For instructors`, Phases F & G).**
+   - **Instructor Dashboard (Batch Grade & Heatmap)…** — verify batch PDF/ResultLine verification, Canvas/D2L/Blackboard CSV export, and Class Heatmap.
+   - **Course Pack Builder…** — create a `.coursepack`, then load it via **Learner ▸ Load a course pack…** and verify the **Class** tab appears with announcements/schedule.
+   - **Export syllabus & outcome alignment…** — generate an adoption packet.
+   - **Export review deck for Gamify+…** — save a `plc-gamify-deck.json` deck.
+   - **Campus lab & institutional access codes…** (also **Learner ▸ Redeem an access code…**) — inspect lab settings & offline access-code dialog.
+9. **Protocol Activation (`plusbook-plc://`, Phase G.1).** Run `manual-test\PLCPlus.exe plusbook-plc://item/plc.m5.seal-in?tab=exercise` while PLC+ is already running and confirm it activates the existing window and jumps directly to 5.2 Exercise.
+10. **About & `1280 × 720` sanity.** Open **Help ▸ About PLC+…** and confirm version **3.0.0** / **LearningCore 3.0.0** and clean fit at `1280 × 720`.
+
+---
+
 ## Hand-test 22 — LearningCore 2.0.0 pilot (Phase C shared shell controls & About), 2026-12-07
 
 **On `learningcore-2.0-pilot`**, `manual-test\PLCPlus.exe` (version **2.0.0**, on **Learning Core 2.0.0**, replacing ~2,600 lines of duplicated local shell code across `MarkdownView`, `QuizView`, `Reader`, `ReviewParts`, `TextbookDialogs`, `NotesPanel`, and `AboutWindow`). Use a test learner.

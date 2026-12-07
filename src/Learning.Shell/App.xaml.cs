@@ -53,6 +53,18 @@ public partial class App : Application
             return;
         }
 
+        // Phase G.1: handle plusbook-plc:// deep links and forward to an already running instance.
+        var pendingLink = global::Learning.Wpf.Startup.ProtocolActivation.FromCommandLineArgs(e.Args, Identity.BookCode);
+        if (pendingLink is not null)
+        {
+            var rawUri = global::Learning.Wpf.Startup.ProtocolActivation.Format(pendingLink.BookCode, pendingLink.TargetKind, pendingLink.TargetId, pendingLink.Tab);
+            if (global::Learning.Wpf.StartupGuard.TryForwardActivation(Identity, rawUri))
+            {
+                Shutdown(0);
+                return;
+            }
+        }
+
         // W.15 / W.17: prevent double-click second instances during startup and show the native splash immediately.
         global::Learning.Wpf.Splash.Log("App.OnStartup");
         if (global::Learning.Wpf.StartupGuard.AnotherCopyIsLoading(Identity))
@@ -64,7 +76,20 @@ public partial class App : Application
 
         // W.14: every window fits the screen it is on, PLC+'s own and the Learning Core's dialogs alike.
         global::Learning.Wpf.ScreenFit.Register();
-        new MainWindow().Show();
+        var window = new MainWindow();
+        if (pendingLink is not null) window.NavigateToProtocolLink(pendingLink);
+        global::Learning.Wpf.StartupGuard.StartActivationListener(Identity, uri =>
+        {
+            if (global::Learning.Wpf.Startup.ProtocolActivation.Parse(uri, Identity.BookCode) is { } link)
+                window.Dispatcher.BeginInvoke(() =>
+                {
+                    if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
+                    window.Activate();
+                    window.NavigateToProtocolLink(link);
+                });
+        });
+        window.Closed += (_, _) => global::Learning.Wpf.StartupGuard.StopActivationListener();
+        window.Show();
     }
 
     /// <summary>The program's identity and Tools for the shared packages; once, and safe to call again (the tests).</summary>

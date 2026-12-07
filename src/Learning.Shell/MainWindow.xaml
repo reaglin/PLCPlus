@@ -34,6 +34,8 @@
         <KeyBinding Key="Subtract" Modifiers="Ctrl" Command="{x:Static local:MainWindow.TextSmaller}" />
         <KeyBinding Key="D0" Modifiers="Ctrl" Command="{x:Static local:MainWindow.TextNormal}" />
         <KeyBinding Key="L" Modifiers="Ctrl+Shift" Command="{x:Static local:MainWindow.SwitchLearner}" />
+        <KeyBinding Key="K" Modifiers="Ctrl" Command="{x:Static local:MainWindow.QuickSearch}" />
+        <KeyBinding Key="D" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ToggleBookmark}" />
     </Window.InputBindings>
     <Window.CommandBindings>
         <CommandBinding Command="ApplicationCommands.Help" Executed="Help_Executed" />
@@ -45,6 +47,9 @@
         <CommandBinding Command="{x:Static local:MainWindow.TextSmaller}" Executed="TextSize_Executed" CanExecute="SignedIn_CanExecute" />
         <CommandBinding Command="{x:Static local:MainWindow.TextNormal}" Executed="TextSize_Executed" CanExecute="SignedIn_CanExecute" />
         <CommandBinding Command="{x:Static local:MainWindow.SwitchLearner}" Executed="SwitchLearner_Click" CanExecute="SignedIn_CanExecute" />
+        <CommandBinding Command="{x:Static local:MainWindow.QuickSearch}" Executed="QuickSearch_Executed" CanExecute="SignedIn_CanExecute" />
+        <CommandBinding Command="{x:Static local:MainWindow.ToggleBookmark}" Executed="ToggleBookmark_Executed" CanExecute="ItemShown_CanExecute" />
+        <CommandBinding Command="{x:Static local:MainWindow.ShowShortcuts}" Executed="ShowShortcuts_Executed" />
     </Window.CommandBindings>
 
     <Grid>
@@ -73,20 +78,37 @@
                 <Separator />
                 <MenuItem Header="_Check a report (for instructors)…" Click="CheckReport_Click"
                           ToolTip="For instructors: checks that a PLC+ progress report (PDF) or result line is genuine and was not changed, and makes a class code" />
+                <MenuItem Header="Export My _Study Guide…" Click="ExportStudyGuide_Click"
+                          ToolTip="Export a personalized PDF or Markdown study guide built from your notes, takeaways, key terms, and confused marks" />
+                <MenuItem Header="Export P_ortfolio &amp; Certificate…" Click="ExportPortfolio_Click"
+                          ToolTip="Export a replayable HTML/Markdown work portfolio and a cryptographically signed PDF completion certificate" />
                 <Separator />
                 <MenuItem Header="E_xit" Click="Exit_Click" ToolTip="Closes PLC+. Your progress and My program are saved in your progress file first." />
             </MenuItem>
             <MenuItem Header="_Learner">
                 <MenuItem x:Name="BackupItem" Header="_Back up my progress…" Click="Backup_Click"
                           ToolTip="Saves a copy of your progress file on a USB drive or in a cloud folder (OneDrive, Google Drive …), so it is safe if this computer's copy is lost" />
+                <MenuItem Header="Auto-sync backup _folder…" Click="ConfigureBackupSync_Click"
+                          ToolTip="Choose an optional OneDrive or USB folder to mirror rotating .bak1–.bak3 backups automatically on save" />
                 <MenuItem Header="_Change my PIN…" Click="ChangePin_Click" ToolTip="Choose a new PIN; you need the PIN you use now" />
                 <MenuItem Header="Course _links…" Click="CourseLinks_Click"
                           ToolTip="Add links to your course in the LMS (Canvas, Brightspace …) and to the course website, from your instructor (optional)" />
+                <MenuItem Header="Load a course _pack…" Click="LoadCoursePack_Click"
+                          ToolTip="Load an instructor's .coursepack overlay for due dates, class announcements, custom notes, and schedule" />
+                <MenuItem Header="Redeem an _access code…" Click="LabAdmin_Click"
+                          ToolTip="Enter an offline institutional or bookstore access code (PBK1.…) or manage shared lab settings" />
                 <Separator />
                 <MenuItem Header="_Switch learner" InputGestureText="Ctrl+Shift+L" Click="SwitchLearner_Click"
                           ToolTip="Saves your work, locks your progress and goes back to the list of learners, for the next person" />
             </MenuItem>
             <MenuItem Header="_Go">
+                <MenuItem Header="_Quick search…" InputGestureText="Ctrl+K" Command="{x:Static local:MainWindow.QuickSearch}"
+                          ToolTip="Search across lessons, glossary, labs, reference sheets, outcomes, tools, and your notes (Ctrl+K)" />
+                <MenuItem Header="_5-Minute Daily Review…" Click="DailyReview_Click"
+                          ToolTip="Review due flashcards, confused marks, outcomes needing review, and missed prompts" />
+                <MenuItem Header="Bookmark this _page" InputGestureText="Ctrl+D" Command="{x:Static local:MainWindow.ToggleBookmark}" ToolTipService.ShowOnDisabled="True"
+                          ToolTip="Toggle a bookmark on the current item (Ctrl+D)" />
+                <Separator />
                 <MenuItem Header="_My progress" InputGestureText="Ctrl+Shift+Home" Command="{Binding ShowDashboardCommand}"
                           ToolTip="Your progress through the whole path: each module, the module checks, outcomes to review, and your time in PLC+" />
                 <MenuItem Header="_Hand in a report" InputGestureText="Ctrl+Shift+R" Command="{Binding ShowReportsCommand}"
@@ -133,6 +155,17 @@
                 <MenuItem Header="_Smaller text" InputGestureText="Ctrl+−" Command="{x:Static local:MainWindow.TextSmaller}" ToolTip="Makes everything in the window smaller" />
                 <MenuItem Header="_Normal size" InputGestureText="Ctrl+0" Command="{x:Static local:MainWindow.TextNormal}" ToolTip="Back to the usual size" />
                 <Separator />
+                <MenuItem Header="Reading _theme" ToolTip="Choose a WCAG AA reading color theme (saved in your progress file)">
+                    <MenuItem x:Name="ThemeLightItem" Header="_Light" IsCheckable="True" IsChecked="True" Click="ThemeLight_Click" />
+                    <MenuItem x:Name="ThemeSepiaItem" Header="_Warm Sepia" IsCheckable="True" Click="ThemeSepia_Click" />
+                    <MenuItem x:Name="ThemeDarkItem" Header="_Dark" IsCheckable="True" Click="ThemeDark_Click" />
+                    <MenuItem x:Name="ThemeHighContrastItem" Header="_High Contrast" IsCheckable="True" Click="ThemeHighContrast_Click" />
+                </MenuItem>
+                <MenuItem x:Name="MeasureMenuItem" Header="Comfortable reading _width (70 ch)" IsCheckable="True" Click="MeasureComfort_Click"
+                          ToolTip="Keeps lesson text within a comfortable 65–75 character reading measure" />
+                <MenuItem x:Name="DyslexiaMenuItem" Header="Dyslexia-friendly line sp_acing" IsCheckable="True" Click="DyslexiaComfort_Click"
+                          ToolTip="Uses wider line spacing and open letterforms for easier reading" />
+                <Separator />
                 <MenuItem Header="_Pop out this tab" InputGestureText="Ctrl+Shift+O" Command="{x:Static local:MainWindow.PopOutTab}" ToolTipService.ShowOnDisabled="True"
                           ToolTip="Opens the tab you are on (Learn, Example, Exercise, Laboratory, Review, Reference, My notes, Ask the AI, Print or Feedback) in a window that fills the screen. Open an item to use it" />
                 <Separator />
@@ -158,6 +191,21 @@
                           ToolTip="Opens PLC+'s help pages on softwareplus.ai in your web browser" />
                 <MenuItem Header="_Testing guide (for instructors)…" Click="TestingGuide_Click"
                           ToolTip="Reviewing PLC+? Opens the testing guide on softwareplus.ai: what to try, and how to send your notes" />
+                <MenuItem Header="_Keyboard shortcuts…" InputGestureText="?" Command="{x:Static local:MainWindow.ShowShortcuts}"
+                          ToolTip="Shows all keyboard shortcuts for navigating, studying, and controlling PLC+" />
+                <Separator />
+                <MenuItem Header="For _instructors" ToolTip="Offline batch grading, class heatmap, course pack builder, syllabus alignment, Gamify+ deck export, and campus lab tools">
+                    <MenuItem Header="Instructor _Dashboard (Batch Grade &amp; Heatmap)…" Click="InstructorDashboard_Click"
+                              ToolTip="Verify a folder of student PDFs or ResultLines, export Canvas/D2L/Blackboard CSV, and inspect the Class Heatmap &amp; Confusion Radar" />
+                    <MenuItem Header="Course Pack _Builder…" Click="CoursePackBuilder_Click"
+                              ToolTip="Create a signed .coursepack with custom module order, due dates, notes, and edition pinning" />
+                    <MenuItem Header="Export _syllabus &amp; outcome alignment…" Click="SyllabusExport_Click"
+                              ToolTip="Export a faculty adoption packet with weekly schedule, OutcomeMap alignment, and lab equipment list" />
+                    <MenuItem Header="Export review deck for _Gamify+…" Click="ExportGamifyDeck_Click"
+                              ToolTip="Export key terms, takeaways, and review questions directly into Gamify+ JSON format" />
+                    <MenuItem Header="Campus _lab &amp; institutional access codes…" Click="LabAdmin_Click"
+                              ToolTip="Redeem offline institutional access codes, configure idle lock, and manage shared lab profiles" />
+                </MenuItem>
                 <Separator />
                 <MenuItem Header="What'_s new…" Click="WhatsNew_Click"
                           ToolTip="Shows what is new in recent versions of PLC+, including improvements made from reader feedback" />
@@ -170,6 +218,8 @@
         </Menu>
         </DockPanel>
         </Border>
+        <!-- Optional Phase H.1 institutional white-label safety/legal disclaimer banner (populated when branding.json is present). -->
+        <ContentControl x:Name="BrandingBannerHost" DockPanel.Dock="Top" Visibility="Collapsed" />
 
         <!-- Status line: always says what to do next. -->
         <Border DockPanel.Dock="Bottom" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="12,6">
@@ -370,6 +420,13 @@
                     <WrapPanel Margin="0,0,0,6">
                         <Button x:Name="DashboardContinueButton" Command="{Binding ContinueWhereILeftOffCommand}" ToolTipService.ShowOnDisabled="True" ToolTip="Opens the first item in the path you have not completed yet" />
                     </WrapPanel>
+                    <Border x:Name="DailyReviewBanner" Visibility="Collapsed" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" Padding="12,8" Margin="0,0,0,10">
+                        <DockPanel>
+                            <Button x:Name="DailyReviewButton" DockPanel.Dock="Right" Content="Start 5-Minute Daily Review…" Click="DailyReview_Click" Padding="10,4" Margin="12,0,0,0"
+                                    ToolTip="Opens your calm 5-Minute Daily Review queue (due flashcards, confused marks, outcomes, and missed prompts)" />
+                            <TextBlock x:Name="DailyReviewText" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </DockPanel>
+                    </Border>
                 </StackPanel>
                 <lwc:MarkdownView x:Name="DashboardView" AutomationProperties.Name="My progress: your totals, what to review, the module checks, the path and your outcomes" />
             </DockPanel>
@@ -504,9 +561,9 @@
                     <TabItem x:Name="NotesTab" Header="My no_tes" ToolTip="Your own notes on this item, and a box to write one (Ctrl+7)">
                         <lwc:NotesPanel x:Name="ItemNotes" />
                     </TabItem>
-                    <!-- W.9 (Ron, 2026-11-25): Ask the AI on its own tab, marked optional, with room to grow beyond a text box. -->
-                    <TabItem x:Name="AiTab" Header="As_k the AI (optional)" ToolTip="Optional: ask an AI a question about this item; PLC+ works fully without it (Ctrl+8)">
-                        <lwc:NotesPanel x:Name="ItemAi" AiTab="True" />
+                    <!-- W.9 + Phase E.3: Structured zero-PII Ask the AI tutor on its own tab (with 5 one-click study actions & pre-send prompt preview). -->
+                    <TabItem x:Name="AiTab" Header="As_k the AI (optional)" ToolTip="Optional: structured zero-PII AI Tutor about this item; PLC+ works fully without it (Ctrl+8)">
+                        <lwc:AiTutorPanel x:Name="ItemAi" />
                     </TabItem>
                     <!-- W.12 (Ron, 2026-11-30): the whole module as text, to print or save; the Learning Core's PrintPanel (1.39.1). -->
                     <TabItem x:Name="PrintTab" Header="_Print" ToolTip="The whole module as text, to print or save: its outcomes and the courses they meet, every lesson, its written examples, each exercise as it is set, the lab pages and the Reference pages (Ctrl+9)">
@@ -515,6 +572,10 @@
                     <!-- W.16+ (LearningCore 1.42.0): dedicated Feedback tab with &module=&item=&tab=, opt-in technical details preview, and "What we changed from your feedback". -->
                     <TabItem x:Name="FeedbackTab" Header="Fee_dback" ToolTip="Send feedback about this page to Dr. Ron Eaglin, or see what reader feedback has changed in PLC+">
                         <lw:FeedbackPanel x:Name="FeedbackView" />
+                    </TabItem>
+                    <!-- Phase F2.2 (LearningCore 2.3.0): Layer 2 CoursePack Class tab (visible once an instructor's .coursepack is loaded). -->
+                    <TabItem x:Name="ClassTab" Header="Cla_ss" Visibility="Collapsed" ToolTip="Your instructor's course schedule, due dates, announcements, and notes">
+                        <lwc:ClassTabPanel x:Name="ClassView" />
                     </TabItem>
                 </TabControl>
             </DockPanel>

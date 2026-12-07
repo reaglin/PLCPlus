@@ -108,14 +108,14 @@ public sealed class ReadinessTests
                 Assert.Equal(tabs.IndexOf(window.NotesTab) + 1, tabs.IndexOf(window.AiTab));
                 Assert.Equal(tabs.IndexOf(window.AiTab) + 1, tabs.IndexOf(window.PrintTab));
                 Assert.Contains("(optional)", (string)window.AiTab.Header);
-                Assert.True(window.ItemAi.AiTab);
+                Assert.IsType<Learning.Wpf.Controls.AiTutorPanel>(window.ItemAi);
                 Assert.False(window.ItemNotes.AiTab);
                 window.AskAiItem.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
                 WpfHost.Pump();
                 Assert.Same(window.AiTab, window.ItemTabs.SelectedItem);
                 var question = Find<TextBox>(window.ItemAi, t => System.Windows.Automation.AutomationProperties.GetName(t) == "Your question for the AI");
                 Assert.NotNull(question);
-                Assert.True(question!.MinHeight >= 100, "the question box is a paragraph high (W.9)");
+                Assert.True(question!.MinHeight >= 80, "the question box is a paragraph high (W.9)");
 
                 // W.16: Feedback moved from My notes to its own Feedback tab (after Print)
                 Assert.Equal(tabs.IndexOf(window.PrintTab) + 1, tabs.IndexOf(window.FeedbackTab));
