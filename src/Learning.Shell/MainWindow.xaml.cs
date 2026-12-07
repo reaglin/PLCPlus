@@ -52,6 +52,7 @@ public partial class MainWindow : Window
     private LearningProgress _progress => _vm.Progress;
     private LearningItem? _item;
     private LearningModule? _module;
+    private string _lastNonFeedbackTab = "Learn";
     private bool _helpHiddenForMachine;
 
     public MainWindow()
@@ -76,6 +77,8 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or KeyNotFoundException or ContentException)
         {
+            global::Learning.Wpf.Splash.Close();
+            global::Learning.Wpf.StartupGuard.Loaded();
             MessageBox.Show(
                 "PLC+ could not open its lesson files (the content folder beside PLCPlus.exe). " +
                 "Reinstall PLC+, or if you copied the program, copy the content folder with it.\n\nDetails for support: " + ex.Message,
@@ -83,6 +86,7 @@ public partial class MainWindow : Window
             Loaded += (_, _) => Close();
             return;
         }
+        global::Learning.Wpf.Splash.Log("MainWindow.ContentLoaded");
 
         _vm = new ShellViewModel(_package);
         DataContext = _vm;
@@ -108,6 +112,8 @@ public partial class MainWindow : Window
         ReportsPanel.Save = () => { SaveProgress(); _vm.Refresh(); };
         ReportsPanel.Status = SetStatus;
         PrintView.Status += (_, text) => SetStatus(text);
+        FeedbackView.Status = SetStatus;
+        FeedbackView.Open = (url, title) => global::Learning.Wpf.WebPages.Open(url, DialogOwner, title);
         ReportsPanel.Picture = evidence =>
         {
             try { return LadderPrinter.Png(Plc.Engine.ProjectJson.Deserialize(evidence.Program)); }
@@ -218,6 +224,12 @@ public partial class MainWindow : Window
         Closed += (_, _) => _reader.Dispose();
 
         Loaded += (_, _) => SignInScreen.Show();
+        ContentRendered += (_, _) =>
+        {
+            global::Learning.Wpf.Splash.Log("MainWindow.ContentRendered");
+            global::Learning.Wpf.Splash.Close();
+            global::Learning.Wpf.StartupGuard.Loaded();
+        };
     }
 
     // ---- My notes (Learning Core plan 3.2) --------------------------------------------------------------
@@ -920,11 +932,13 @@ public partial class MainWindow : Window
 
         // My notes: the ✎ after noted paragraphs, the My notes tab.
         RefreshNotes();
+        RefreshFeedback();
 
         ShowItemStatus();
-        // Moving on from the My notes, Ask the AI or Print tab stays on it (reading notes item by item); from anywhere else, the lesson first.
-        ItemTabs.SelectedItem = tabBefore == NotesTab ? NotesTab : tabBefore == AiTab ? AiTab : tabBefore == PrintTab ? PrintTab : LearnTab;
+        // Moving on from the My notes, Ask the AI, Print or Feedback tab stays on it; from anywhere else, the lesson first.
+        ItemTabs.SelectedItem = tabBefore == NotesTab ? NotesTab : tabBefore == AiTab ? AiTab : tabBefore == PrintTab ? PrintTab : tabBefore == FeedbackTab ? FeedbackTab : LearnTab;
         if (ItemTabs.SelectedItem == PrintTab) ShowPrint();
+        else if (ItemTabs.SelectedItem == FeedbackTab) RefreshFeedback();
         ShowScreenHelp();
         SetStatus((keptNote is null ? "" : keptNote + " ") + $"{item}: {LearnFooterText.Text}" + (missing.Count > 0
             ? $" (Recommended first: {string.Join(" and ", missing.Select(m => $"module {m.Number}"))}. You can work on this now; PLC+ notes that you started early.)"
@@ -1194,12 +1208,19 @@ public partial class MainWindow : Window
             HelpPanel.Visibility = Visibility.Collapsed;
             hid = " (Help is hidden to the right to make room for the machine; the light blue Help strip at the right edge, or F1, opens it.)";
         }
+        if (ItemTabs.SelectedItem is TabItem selectedTab && selectedTab != FeedbackTab)
+            _lastNonFeedbackTab = TabName(selectedTab);
         if (ItemTabs.SelectedItem == PrintTab && _item is not null)
         {
             ShowPrint();
             SetStatus(PrintView.Printable
                 ? $"Module {_item.Module.Number} as it prints. To keep it, use Print this module… or Save as text…"
                 : $"There is nothing of module {_item.Module.Number} to print yet; the page says why.");
+        }
+        else if (ItemTabs.SelectedItem == FeedbackTab && _item is not null)
+        {
+            RefreshFeedback();
+            SetStatus($"Feedback about {_item.Number} {_item.Title}: send a note to Dr. Ron Eaglin or view what reader feedback has changed.");
         }
         else if (ItemTabs.SelectedItem == AiTab && _item is not null)
             SetStatus(PlcAi.Shared.IsReady ? $"Ask the AI about {_item.Number}: type your question and press Enter. You choose whether to keep the answer."
@@ -1558,6 +1579,8 @@ public partial class MainWindow : Window
                 ? ("This screen: Ask the AI (optional)", "Optional: PLC+ works fully without it. Type a question about this item and press Enter (Shift+Enter starts a new line): the AI answers from the item's lesson. Save to my notes keeps the question and the answer on the My notes tab, marked as the AI's; Discard throws it away. The AI's words are not the book's: check them against the lesson. AI settings… chooses the AI company and its key, kept on this computer only; only the question and the lesson are sent, never your name or progress.")
             : ItemTabs.SelectedItem == PrintTab
                 ? ("This screen: Print", "The whole module as text, for paper: its outcomes and the courses they meet, every lesson, its written examples, each exercise as it is set (never its answer), its lab pages and the Reference pages it uses. The module check and its answers are left out. Print this module… opens Windows' print dialog (Microsoft Print to PDF makes a PDF); Save as text… keeps it as a file. A module still in development has nothing to print yet.")
+            : ItemTabs.SelectedItem == FeedbackTab
+                ? ("This screen: Feedback", "Send feedback about this page directly to Dr. Ron Eaglin on softwareplus.ai, or see the list of changes made in PLC+ from reader feedback. By default only the page number, item ID and tab are included when About this page is checked; technical details (version, exercise ID and screen size) are off by default and shown in full before opening your browser. Nothing personal or from your progress file is ever sent.")
             : ItemTabs.SelectedItem == ExerciseTab
                 ? QuizScroll.Visibility == Visibility.Visible
                     ? ("This screen: Questions", "Answer every question, then press Check my answers at the bottom. Each answer is marked ✓ or ✗. In practice questions every answer says why, and a wrong one shows the right answer. In a module check, a wrong one says where to read again. Change the wrong ones and check again; your answers stay while PLC+ is open. For a machine with a fault, work its buttons and watch which contact or device never changes; right-click a contact or coil to force it.")
@@ -1742,6 +1765,39 @@ public partial class MainWindow : Window
     /// <summary>Help as this learner left it: open the first time; folded above 120 % text, as <see cref="FitToTextSize"/> does.</summary>
     private void ShowHelpAsLeft() =>
         HelpPanel.Visibility = _session?.Data.Preferences.GetValueOrDefault(HelpPreference) == "folded" || _vm.TextScale > 1.2 ? Visibility.Collapsed : Visibility.Visible;
+
+    /// <summary>Updates the W.16+ Feedback tab with current item, last-viewed tab, and optional exercise ID (zero PII).</summary>
+    private void RefreshFeedback()
+    {
+        if (_item is not { } item) { FeedbackView.ShowItem(null, null); return; }
+        FeedbackView.ShowContext(new global::Learning.Wpf.FeedbackContext(
+            ModuleNumber: item.Number,
+            ItemId: item.Id,
+            ItemTitle: item.Title,
+            ActiveTab: _lastNonFeedbackTab,
+            TemplateId: _lastNonFeedbackTab == "Exercise" ? item.Exercise : null));
+    }
+
+    /// <summary>Help ▸ What's new… (LearningCore 1.42.0, B.6): shows release notes and feedback-driven changes.</summary>
+    private void WhatsNew_Click(object sender, RoutedEventArgs e)
+    {
+        if (_package.WhatsNew.Count > 0)
+        {
+            global::Learning.Wpf.WhatsNewDialog.Show(this, _package.WhatsNew, onOpenItem: id =>
+            {
+                if (_package.FindItem(id) is { } target) _vm.Select(target);
+            });
+        }
+        else
+        {
+            var dlg = new global::Learning.Wpf.WhatsNewDialog(_package.WhatsNew)
+            {
+                Owner = this,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            };
+            dlg.ShowDialog();
+        }
+    }
 
     /// <summary>Help ▸ Send feedback (plan F.1): the feedback form on softwareplus.ai, naming PLC+ and this version.</summary>
     private void SendFeedback_Click(object sender, RoutedEventArgs e) => WebLinks.Open(this, WebLinks.Feedback, "The feedback form");

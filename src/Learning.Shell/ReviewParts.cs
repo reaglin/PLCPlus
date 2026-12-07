@@ -266,7 +266,8 @@ public sealed class GlossaryPanel : UserControl
         top.Children.Add(label);
         _search.ToolTip = "Type part of a term or of its meaning. Empty shows every term.";
         AutomationProperties.SetName(_search, "Find a term");
-        _search.TextChanged += (_, _) => Draw();
+        _search.TextChanged += (_, _) => { if (_package is not null) EnsureDrawn(); };
+        IsVisibleChanged += (_, _) => { if (IsVisible && !_drawn && _package is not null) EnsureDrawn(); };
         top.Children.Add(_search);
         _found.SetResourceReference(StyleProperty, "Lead");
         _found.Margin = new Thickness(0, 4, 0, 6);
@@ -280,18 +281,29 @@ public sealed class GlossaryPanel : UserControl
         AutomationProperties.SetName(_list, "Key terms");
     }
 
+    private bool _drawn;
+
     public void Load(ContentPackage package)
     {
         _package = package;
-        _used = package.Glossary.UsedIn(package);
-        Draw();
+        _used = new Dictionary<GlossaryEntry, IReadOnlyList<LearningItem>>();
+        _drawn = false;
+        if (IsVisible) EnsureDrawn();
+    }
+
+    private void EnsureDrawn(GlossaryEntry? marked = null)
+    {
+        if (_package is null) return;
+        _used = _package.GlossaryUsedIn;
+        _drawn = true;
+        Draw(marked);
     }
 
     /// <summary>Shows one term: the search is cleared, and the term is marked and scrolled to.</summary>
     public void ShowTerm(GlossaryEntry entry)
     {
         _search.Text = "";
-        Draw(entry);
+        EnsureDrawn(entry);
         if (_rows.TryGetValue(entry, out var row)) Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () => row.BringIntoView());
     }
 

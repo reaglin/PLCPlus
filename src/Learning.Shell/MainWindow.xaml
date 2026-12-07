@@ -118,6 +118,8 @@
                           ToolTip="Optional: ask an AI about this item; PLC+ works fully without it (Ctrl+8)" />
                 <MenuItem Header="Pr_int tab" InputGestureText="Ctrl+9" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="8"
                           ToolTip="The whole module as text, to print or save (Ctrl+9)" />
+                <MenuItem Header="Fee_dback tab" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="9"
+                          ToolTip="Send feedback about this page to Dr. Ron Eaglin, or see what reader feedback has changed in PLC+" />
                 <Separator />
                 <MenuItem x:Name="CourseTextItem" Header="My course _website" Click="CourseText_Click"
                           ToolTip="Opens your course's website in your web browser (or, if its address is not set yet, asks for it)" />
@@ -156,6 +158,8 @@
                 <MenuItem Header="_Testing guide (for instructors)…" Click="TestingGuide_Click"
                           ToolTip="Reviewing PLC+? Opens the testing guide on softwareplus.ai: what to try, and how to send your notes" />
                 <Separator />
+                <MenuItem Header="What'_s new…" Click="WhatsNew_Click"
+                          ToolTip="Shows what is new in recent versions of PLC+, including improvements made from reader feedback" />
                 <MenuItem Header="Check for a _new version…" Click="CheckForUpdate_Click"
                           ToolTip="Asks the Microsoft Store whether a newer version of PLC+ is out, and offers to install it" />
                 <MenuItem Header="Send _feedback…" Click="SendFeedback_Click"
@@ -506,6 +510,10 @@
                     <!-- W.12 (Ron, 2026-11-30): the whole module as text, to print or save; the Learning Core's PrintPanel (1.39.1). -->
                     <TabItem x:Name="PrintTab" Header="_Print" ToolTip="The whole module as text, to print or save: its outcomes and the courses they meet, every lesson, its written examples, each exercise as it is set, the lab pages and the Reference pages (Ctrl+9)">
                         <lw:PrintPanel x:Name="PrintView" />
+                    </TabItem>
+                    <!-- W.16+ (LearningCore 1.42.0): dedicated Feedback tab with &module=&item=&tab=, opt-in technical details preview, and "What we changed from your feedback". -->
+                    <TabItem x:Name="FeedbackTab" Header="Fee_dback" ToolTip="Send feedback about this page to Dr. Ron Eaglin, or see what reader feedback has changed in PLC+">
+                        <lw:FeedbackPanel x:Name="FeedbackView" />
                     </TabItem>
                 </TabControl>
             </DockPanel>

@@ -13,6 +13,24 @@ Record each step as ✅ / ❌ with a note. A ❌ or a note goes back into `docs/
 
 ---
 
+## Hand-test 21 — LearningCore 1.42.0 pilot (Phases A & B: fast start, splash, Feedback tab with opt-in diagnostics, What's new), 2026-12-06
+
+**On `learningcore-1.42-pilot`**, `manual-test\PLCPlus.exe` (version **2.0.0**, on **Learning Core 1.42.0**, built with automatic ReadyToRun from `Eaglin.Learning.Wpf.props`). Use a test learner.
+
+1. **Splash screen & startup feel (W.15 + W.17).** Double-click `manual-test\PLCPlus.exe`. Does the steel-blue **PLC+** splash screen (ladder-rung icon, *"Loading the book…"*, *"Created by Dr. Ron Eaglin / SoftwarePlus.ai"*, and *"a PlusBook"* lockup) appear immediately and disappear smoothly as soon as the main window paints?
+2. **Double-click guard (`StartupGuard`).** Close PLC+, then quickly double-click `manual-test\PLCPlus.exe` twice in a row before the main window opens. Does only one copy open (bringing the first copy forward rather than stacking two windows)?
+3. **Glossary responsiveness (B.1 lazy `GlossaryUsedIn`).** Sign in and open **Go ▸ Glossary** (or click a dotted key term in any lesson, e.g. 5.2). Does the glossary open briskly, list all key terms, and jump cleanly via **Used in** buttons?
+4. **Dedicated Feedback tab & opt-in technical details (W.16+, Decision D5).** Open item **5.2**, switch to **Exercise**, then open the new **Feedback** tab (after **Print**, or **Go ▸ Feedback tab**).
+   - Verify **About this page (5.2)** is checked and **Include technical details to help reproduce this issue** is **unchecked by default**.
+   - Click **Send feedback…** (don't submit): verify the browser URL includes `program=plcplus`, `version=...`, `&module=5.2`, `&item=...`, and `&tab=Exercise`, with **no** `&diag=`.
+   - Now check **Include technical details to help reproduce this issue**: does the inline preview box appear showing exact non-personal details (Program/Version/Core, Page, Item ID, Tab, Exercise template, Window/DPI) with **zero** learner name, PIN, notes, or progress? Try **Copy technical details**, and verify **Send feedback…** appends compact `&diag=`.
+   - Click **What we changed from your feedback…**: does it open `softwareplus.ai/feedback/changes/?program=plcplus`?
+   - Press **F1** on the Feedback tab: does the Help panel describe the Feedback tab accurately?
+5. **What's new dialog (B.6).** Open **Help ▸ What's new…**: does the dialog open centered, fit cleanly inside `1280 × 720`, show the *"What we changed from your feedback…"* link, and close cleanly on **Esc**?
+6. **Core regression sanity (Phase A 1.41.0).** Open **5.2 ▸ Print** (verify readable preview + Print/Save as text), generate a **Hand in a report** PDF and verify it under **File ▸ Check a report**, and test **1280 × 720** window resizing.
+
+---
+
 ## Hand-test 20 — modules 9, 10 and 12 (plan RR.9–RR.14), 2026-12-01
 
 **On `main`**, `manual-test\PLCPlus.exe` (rebuilt 2026-12-01, version **2.0.0** — the Store package's code, on Learning Core 1.40.1). Use a test learner. Every module

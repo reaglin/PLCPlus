@@ -1,17 +1,32 @@
 using System.IO;
 using System.Windows;
+using Learning.Core;
 using Plc.Engine;
 
 namespace Learning.Shell;
 
 public partial class App : Application
 {
+    /// <summary>Single source of truth for PLC+'s identity (LearningCore 1.42.0, plan B.2).</summary>
+    internal static readonly PlusBookIdentity Identity = new()
+    {
+        BookCode = "plc",
+        Name = "PLC+",
+        SiteFolder = "plcplus",
+        StoreId = StoreUpdates.StoreId,
+        ReportPrefix = "PLC1",
+        ProgressExtension = ".plcprogress",
+        KeptOnUpdate = "your progress and your programs",
+        AccentColor = "#14324A",
+        SplashResource = "Images/splash.png",
+        AuthorName = "Dr. Ron Eaglin",
+    };
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
-        // The shared Learning Core names the program in what it says to a person (plan 13.1); its window parts (Learning.Wpf: Check
-        // for a new version, Send feedback, the Tools, the Print tab, ScreenFit) need its page on softwareplus.ai and its Store ID.
+        // Configure single-source identity and Tools for the shared LearningCore / Learning.Wpf packages.
         Configure();
 
         // PLCPlus.exe --export-ladders <folder>: every program in the content package drawn as a PNG, with the same
@@ -37,18 +52,24 @@ public partial class App : Application
             return;
         }
 
+        // W.15 / W.17: prevent double-click second instances during startup and show the native splash immediately.
+        global::Learning.Wpf.Splash.Log("App.OnStartup");
+        if (global::Learning.Wpf.StartupGuard.AnotherCopyIsLoading(Identity))
+        {
+            Shutdown(0);
+            return;
+        }
+        global::Learning.Wpf.Splash.Show(Identity, typeof(App).Assembly);
+
         // W.14: every window fits the screen it is on, PLC+'s own and the Learning Core's dialogs alike.
         global::Learning.Wpf.ScreenFit.Register();
         new MainWindow().Show();
     }
 
-    /// <summary>The program's name, site folder, Store ID and Tools for the shared packages; once, and safe to call again (the tests).</summary>
+    /// <summary>The program's identity and Tools for the shared packages; once, and safe to call again (the tests).</summary>
     internal static void Configure()
     {
-        global::Learning.Core.LearningApp.Name = "PLC+";
-        global::Learning.Wpf.LearningProgram.SiteFolder = "plcplus";
-        global::Learning.Wpf.LearningProgram.StoreId = StoreUpdates.StoreId;
-        global::Learning.Wpf.LearningProgram.KeptOnUpdate = "your progress and your programs";
+        global::Learning.Wpf.LearningProgram.Configure(Identity);
         // The free Tools (D8): all in ONE Register call, since Register clears the shelf each time.
         if (global::Learning.Wpf.ToolShelf.Tools.Count == 0) global::Learning.Wpf.ToolShelf.Register(Tools.PlcTools.All());
     }

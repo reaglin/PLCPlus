@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <Resource Include="Images/dr-ron-eaglin.jpg" />
+    <Resource Include="Images/splash.png" />
   </ItemGroup>
 
   <!-- The window tests (plan W.1-W.6) build the real window and look at its parts. -->

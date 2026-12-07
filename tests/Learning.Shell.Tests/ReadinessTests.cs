@@ -267,7 +267,7 @@ public sealed class ReadinessTests
                 var vm = (ShellViewModel)window.DataContext;
                 vm.Select(Item(vm, "5.2"));
                 WpfHost.Pump();
-                foreach (var tab in new[] { window.LearnTab, window.ExerciseTab, window.NotesTab, window.AiTab, window.PrintTab })
+                foreach (var tab in new[] { window.LearnTab, window.ExerciseTab, window.NotesTab, window.AiTab, window.PrintTab, window.FeedbackTab })
                 {
                     window.ItemTabs.SelectedItem = tab;
                     WpfHost.Pump();
@@ -278,7 +278,7 @@ public sealed class ReadinessTests
                     Assert.True(window.PageColumn.ActualWidth >= 500, $"{tab.Header}: the page is {window.PageColumn.ActualWidth:0} wide");
                 }
 
-                foreach (var w in new Window[] { new AboutWindow(), new VerifyWindow(null), new FreeLadderWindow(), new NumberToolWindow(), new LogicToolWindow(), new OhmToolWindow() })
+                foreach (var w in new Window[] { new AboutWindow(), new VerifyWindow(null), new FreeLadderWindow(), new NumberToolWindow(), new LogicToolWindow(), new OhmToolWindow(), new Learning.Wpf.WhatsNewDialog([]) })
                 {
                     w.WindowStartupLocation = WindowStartupLocation.Manual;
                     w.Left = 0; w.Top = 0;
@@ -294,6 +294,54 @@ public sealed class ReadinessTests
                 }
             }
             finally { window.Close(); ScreenFit.TestWorkArea = null; }
+        });
+    }
+
+    [Fact]
+    public void Phase_B_identity_feedback_tab_and_lazy_glossary_work()
+    {
+        WpfHost.Run(() =>
+        {
+            var (window, file) = NewWindow("PhaseB Learner");
+            try
+            {
+                Assert.Equal("PLC+", Learning.Core.LearningApp.Identity?.Name);
+                Assert.Equal("plcplus", Learning.Wpf.LearningProgram.SiteFolder);
+                Assert.Equal("PLC1", Learning.Core.LearningApp.Identity?.ReportPrefix);
+
+                window.SignIn(file);
+                var vm = (ShellViewModel)window.DataContext;
+                var item = Item(vm, "5.2");
+                vm.Select(item);
+                WpfHost.Pump();
+
+                // Switch to Exercise first, then Feedback: Feedback captures Exercise tab and item ID, diagnostics default-off
+                window.ItemTabs.SelectedItem = window.ExerciseTab;
+                WpfHost.Pump();
+                window.ItemTabs.SelectedItem = window.FeedbackTab;
+                WpfHost.Pump();
+
+                Assert.False(window.FeedbackView.IncludeDiagnostics);
+                var url = window.FeedbackView.CurrentUrl();
+                Assert.Contains("program=plcplus", url, StringComparison.Ordinal);
+                Assert.Contains("&module=5.2", url, StringComparison.Ordinal);
+                Assert.Contains("&item=" + Uri.EscapeDataString(item.Id), url, StringComparison.Ordinal);
+                Assert.Contains("&tab=Exercise", url, StringComparison.Ordinal);
+                Assert.DoesNotContain("&diag=", url, StringComparison.Ordinal);
+
+                window.FeedbackView.IncludeDiagnostics = true;
+                var diagUrl = window.FeedbackView.CurrentUrl();
+                Assert.Contains("&diag=", diagUrl, StringComparison.Ordinal);
+                Assert.Contains("PLC+", window.FeedbackView.DiagnosticsPreviewText, StringComparison.Ordinal);
+                Assert.Contains(item.Id, window.FeedbackView.DiagnosticsPreviewText, StringComparison.Ordinal);
+
+                // Glossary opens cleanly using lazy ContentPackage.GlossaryUsedIn
+                vm.ShowGlossaryCommand.Execute(null);
+                WpfHost.Pump();
+                Assert.True(window.GlossaryPage.IsVisible);
+                Assert.NotEmpty(vm.Package.GlossaryUsedIn);
+            }
+            finally { window.Close(); }
         });
     }
 }
