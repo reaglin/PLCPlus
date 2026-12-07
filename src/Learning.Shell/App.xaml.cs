@@ -19,6 +19,7 @@ public partial class App : Application
         KeptOnUpdate = "your progress and your programs",
         AccentColor = "#14324A",
         SplashResource = "Images/splash.png",
+        VoiceSample = "A seal-in keeps the motor running after the Start button is released.",
         AuthorName = "Dr. Ron Eaglin",
     };
 

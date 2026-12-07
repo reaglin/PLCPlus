@@ -283,7 +283,7 @@ public sealed class ReadinessTests
                     Assert.True(window.PageColumn.ActualWidth >= 500, $"{tab.Header}: the page is {window.PageColumn.ActualWidth:0} wide");
                 }
 
-                foreach (var w in new Window[] { new AboutWindow(), new VerifyWindow(null), new FreeLadderWindow(), new NumberToolWindow(), new LogicToolWindow(), new OhmToolWindow(), new Learning.Wpf.WhatsNewDialog([]) })
+                foreach (var w in new Window[] { PlcAbout.Create(), new VerifyWindow(null), new FreeLadderWindow(), new NumberToolWindow(), new LogicToolWindow(), new OhmToolWindow(), new Learning.Wpf.WhatsNewDialog([]) })
                 {
                     w.WindowStartupLocation = WindowStartupLocation.Manual;
                     w.Left = 0; w.Top = 0;

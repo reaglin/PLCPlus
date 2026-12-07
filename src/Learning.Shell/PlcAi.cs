@@ -4,6 +4,7 @@ using System.Windows;
 using Eaglin.AiManager;
 using Eaglin.AiManager.Wpf;
 using Learning.Core.Content;
+using Learning.Wpf.Controls;
 
 namespace Learning.Shell;
 
@@ -23,7 +24,7 @@ public sealed record AiReply(string Text, string Source, string Problem)
 /// What is sent: the learner's question and the item's lesson (the book's words). Never the learner's name, PIN, progress,
 /// notes or programs (NFR-2: no learner data leaves except as files the learner saves).
 /// </summary>
-public sealed class PlcAi
+public sealed class PlcAi : ICloudVoiceProvider
 {
     public const string AppName = "PLCPlus";
 
@@ -150,6 +151,16 @@ public sealed class PlcAi
 
     /// <summary>Why the last list of Google voices came back empty although a key is set up (offline, refused), or null.</summary>
     public string? GoogleVoicesProblem { get; private set; }
+
+    string? ICloudVoiceProvider.LastVoicesProblem => GoogleVoicesProblem;
+    Task<IReadOnlyList<ReaderVoice>> ICloudVoiceProvider.GetVoicesAsync(CancellationToken ct) => GoogleVoicesAsync();
+    async Task<(byte[] Audio, string ContentType)> ICloudVoiceProvider.SpeakAsync(string text, string voiceId, double rate, CancellationToken ct)
+    {
+        var speech = await SpeakAsync(text, voiceId, rate, ct);
+        return (speech.Audio, speech.Format == AiAudioFormat.Mp3 ? "audio/mpeg" : "audio/wav");
+    }
+    void ICloudVoiceProvider.ShowSettings(Window owner) => ShowSettings(owner);
+    string? ICloudVoiceProvider.ChooseVoice(Window owner, string? currentVoiceId) => ChooseGoogleVoice(owner, currentVoiceId);
 
     /// <summary>
     /// AI Manager's voice chooser (languages, kinds of voice with their prices, Hear it), for a Google voice. Returns the chosen

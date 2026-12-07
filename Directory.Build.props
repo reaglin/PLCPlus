@@ -9,7 +9,7 @@
     <AssemblyVersion>$(PlcPlusVersion).0</AssemblyVersion>
     <FileVersion>$(PlcPlusVersion).0</FileVersion>
     <!-- The Learning Core packages' version, one place for every project (the readiness round, 2026-12-01). -->
-    <LearningCoreVersion>1.42.0</LearningCoreVersion>
+    <LearningCoreVersion>2.0.0</LearningCoreVersion>
   </PropertyGroup>
 
   <PropertyGroup>

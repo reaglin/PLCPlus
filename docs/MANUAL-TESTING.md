@@ -13,6 +13,19 @@ Record each step as ✅ / ❌ with a note. A ❌ or a note goes back into `docs/
 
 ---
 
+## Hand-test 22 — LearningCore 2.0.0 pilot (Phase C shared shell controls & About), 2026-12-07
+
+**On `learningcore-2.0-pilot`**, `manual-test\PLCPlus.exe` (version **2.0.0**, on **Learning Core 2.0.0**, replacing ~2,600 lines of duplicated local shell code across `MarkdownView`, `QuizView`, `Reader`, `ReviewParts`, `TextbookDialogs`, `NotesPanel`, and `AboutWindow`). Use a test learner.
+
+1. **Lessons, callouts & widgets (`MarkdownView`).** Open **5.2** and **10.1** on **Learn**, **Reference**, and **Review**. Confirm tables, bold+code formatting, ladder/ST diagrams, `[[see-example]]` buttons, and dotted glossary key-term links render cleanly and click through to the Glossary.
+2. **Glossary & Back button (`GlossaryPanel`).** Click a dotted key term in **5.2**, verify the Glossary opens to that term with **Used in** links, and click **← Back** to confirm you return to **5.2**.
+3. **Read Aloud & voice settings (`Reader` + `ReaderSettingsWindow`).** Click **🔊 Read** on **5.2** (confirm ladder symbols are spoken in words, Pause/Go on/Stop work cleanly), and open **View ▸ Reader voice and speed…** (confirm PLC+'s seal-in sample sentence plays cleanly).
+4. **Quizzes & Question Feedback link (`QuizView`).** Open a module check (e.g., **5.6**), verify questions grade cleanly, find-the-fault machines still run, and clicking *"Think this question has an error? Send feedback…"* opens the **Feedback** tab pre-filled with that question's ID when technical details are ticked.
+5. **My notes & Ask the AI (`NotesPanel` + `NoteDialog`).** Right-click a paragraph in **5.2** ▸ **Add a note to this paragraph…**, confirm the `✎` marker appears and clicking it highlights the note on **My notes** with `▶ The note you went to`. Verify **Ask the AI (optional)** tab opens cleanly and **My notes** in the left path searches across items.
+6. **Help ▸ About (`PlusBookAboutWindow`).** Open **Help ▸ About PLC+…** (both from the start screen and main window): verify version + LearningCore `2.0.0`, Dr. Ron Eaglin's photo/tagline, links, and `1280 × 720` fit.
+
+---
+
 ## Hand-test 21 — LearningCore 1.42.0 pilot (Phases A & B: fast start, splash, Feedback tab with opt-in diagnostics, What's new), 2026-12-06
 
 **On `learningcore-1.42-pilot`**, `manual-test\PLCPlus.exe` (version **2.0.0**, on **Learning Core 1.42.0**, built with automatic ReadyToRun from `Eaglin.Learning.Wpf.props`). Use a test learner.

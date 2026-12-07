@@ -419,7 +419,7 @@ public partial class LearnerScreen : UserControl
         Refresh();
     }
 
-    private void About_Click(object sender, RoutedEventArgs e) => new AboutWindow { Owner = Owner }.ShowDialog();
+    private void About_Click(object sender, RoutedEventArgs e) => PlcAbout.Create(Owner).ShowDialog();
 
     private void WebHelp_Click(object sender, RoutedEventArgs e) => WebLinks.Open(Owner, WebLinks.Help, "Help on the web");
 

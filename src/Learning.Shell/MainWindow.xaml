@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:Learning.Shell"
         xmlns:lw="clr-namespace:Learning.Wpf;assembly=Learning.Wpf"
+        xmlns:lwc="clr-namespace:Learning.Wpf.Controls;assembly=Learning.Wpf"
         Title="{Binding Title}" Width="1480" Height="920" MinWidth="1100" MinHeight="640"
         Background="{DynamicResource PageBrush}" Foreground="{DynamicResource InkBrush}"
         FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterScreen">
@@ -370,7 +371,7 @@
                         <Button x:Name="DashboardContinueButton" Command="{Binding ContinueWhereILeftOffCommand}" ToolTipService.ShowOnDisabled="True" ToolTip="Opens the first item in the path you have not completed yet" />
                     </WrapPanel>
                 </StackPanel>
-                <local:MarkdownView x:Name="DashboardView" AutomationProperties.Name="My progress: your totals, what to review, the module checks, the path and your outcomes" />
+                <lwc:MarkdownView x:Name="DashboardView" AutomationProperties.Name="My progress: your totals, what to review, the module checks, the path and your outcomes" />
             </DockPanel>
 
             <!-- Hand in a report (plan 8.2–8.7) -->
@@ -384,12 +385,12 @@
 
             <!-- My notes: every note the learner has written (Learning Core plan 3.2, 3.5) -->
             <DockPanel x:Name="NotesPage" Grid.Column="2" Margin="18,12,16,10" KeyboardNavigation.TabIndex="2" Visibility="Collapsed">
-                <local:NotesPanel x:Name="AllNotesPanel" AllNotes="True" />
+                <lwc:NotesPanel x:Name="AllNotesPanel" AllNotes="True" />
             </DockPanel>
 
             <!-- The Glossary: every key term (Learning Core plan 3.13) -->
             <DockPanel x:Name="GlossaryPage" Grid.Column="2" Margin="18,12,16,10" KeyboardNavigation.TabIndex="2" Visibility="Collapsed">
-                <local:GlossaryPanel x:Name="GlossaryView" />
+                <lwc:GlossaryPanel x:Name="GlossaryView" />
             </DockPanel>
 
             <!-- Tools: the free Tools (D8; Learning.Wpf's shared Tools page) -->
@@ -405,7 +406,7 @@
                         <Button x:Name="ModuleStartButton" Click="ModuleStart_Click" />
                     </WrapPanel>
                 </StackPanel>
-                <local:MarkdownView x:Name="ModuleView" AutomationProperties.Name="What this module teaches" />
+                <lwc:MarkdownView x:Name="ModuleView" AutomationProperties.Name="What this module teaches" />
             </DockPanel>
 
             <!-- An item: Learn, Example, Exercise, Reference -->
@@ -459,7 +460,7 @@
                                     <TextBlock x:Name="LearnFooterText" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" />
                                 </DockPanel>
                             </Border>
-                            <local:MarkdownView x:Name="LearnView" AutomationProperties.Name="The lesson" />
+                            <lwc:MarkdownView x:Name="LearnView" AutomationProperties.Name="The lesson" />
                         </DockPanel>
                     </TabItem>
                     <!-- Examples (Ron, 2026-11-17): the item's examples to try, each with a figure, and its machine; with more than one,
@@ -482,30 +483,30 @@
                             <ScrollViewer x:Name="ExerciseScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" SizeChanged="MachineScroll_SizeChanged">
                                 <local:MachineWorkspace x:Name="ExerciseWorkspace" />
                             </ScrollViewer>
-                            <local:MarkdownView x:Name="ExerciseNone" Visibility="Collapsed" AutomationProperties.Name="About this item's exercise" />
+                            <lwc:MarkdownView x:Name="ExerciseNone" Visibility="Collapsed" AutomationProperties.Name="About this item's exercise" />
                             <ScrollViewer x:Name="QuizScroll" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-                                <local:QuizView x:Name="QuizPanel" AutomationProperties.Name="Questions" />
+                                <lwc:QuizView x:Name="QuizPanel" AutomationProperties.Name="Questions" />
                             </ScrollViewer>
                         </Grid>
                     </TabItem>
                     <!-- Lab exercises done live on the real equipment (Ron, 2026-11-15; Learning Core plan 3.9). -->
                     <TabItem x:Name="LabTab" Header="Lab_oratory" ToolTip="The lab exercise you do live, on the real equipment in the lab (Ctrl+4)">
-                        <local:MarkdownView x:Name="LabView" AutomationProperties.Name="Laboratory: the lab exercise for this item" />
+                        <lwc:MarkdownView x:Name="LabView" AutomationProperties.Name="Laboratory: the lab exercise for this item" />
                     </TabItem>
                     <!-- Review (Learning Core plan 3.11): the closer of a printed chapter. -->
                     <TabItem x:Name="ReviewTab" Header="Revie_w" ToolTip="Key takeaways, key terms, flashcards and a self-test that counts for nothing (Ctrl+5)">
-                        <local:MarkdownView x:Name="ReviewView" AutomationProperties.Name="Review: key takeaways, key terms, flashcards and a self-test" />
+                        <lwc:MarkdownView x:Name="ReviewView" AutomationProperties.Name="Review: key takeaways, key terms, flashcards and a self-test" />
                     </TabItem>
                     <TabItem x:Name="ReferenceTab" Header="Refere_nce" ToolTip="The symbols and rules this item uses (Ctrl+6)">
-                        <local:MarkdownView x:Name="ReferenceView" AutomationProperties.Name="Reference" />
+                        <lwc:MarkdownView x:Name="ReferenceView" AutomationProperties.Name="Reference" />
                     </TabItem>
                     <!-- My notes (Ron, 2026-11-15: a tab, in place of the pane beside the tabs; Learning Core plan 3.2, 3.8). -->
                     <TabItem x:Name="NotesTab" Header="My no_tes" ToolTip="Your own notes on this item, and a box to write one (Ctrl+7)">
-                        <local:NotesPanel x:Name="ItemNotes" />
+                        <lwc:NotesPanel x:Name="ItemNotes" />
                     </TabItem>
                     <!-- W.9 (Ron, 2026-11-25): Ask the AI on its own tab, marked optional, with room to grow beyond a text box. -->
                     <TabItem x:Name="AiTab" Header="As_k the AI (optional)" ToolTip="Optional: ask an AI a question about this item; PLC+ works fully without it (Ctrl+8)">
-                        <local:NotesPanel x:Name="ItemAi" AiTab="True" />
+                        <lwc:NotesPanel x:Name="ItemAi" AiTab="True" />
                     </TabItem>
                     <!-- W.12 (Ron, 2026-11-30): the whole module as text, to print or save; the Learning Core's PrintPanel (1.39.1). -->
                     <TabItem x:Name="PrintTab" Header="_Print" ToolTip="The whole module as text, to print or save: its outcomes and the courses they meet, every lesson, its written examples, each exercise as it is set, the lab pages and the Reference pages (Ctrl+9)">

@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Learning.Core.Content;
+using Learning.Wpf.Controls;
 using Plc.Engine;
 
 namespace Learning.Shell;

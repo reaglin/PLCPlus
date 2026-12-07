@@ -7,6 +7,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using Learning.Core.Content;
+using Learning.Wpf.Controls;
 using Plc.Dialects.Iec;
 using Plc.Engine;
 

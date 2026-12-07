@@ -15,6 +15,8 @@ using Learning.Core.Notes;
 using Learning.Core.Progress;
 using System.Windows.Threading;
 using Learning.Shell.ViewModels;
+using Learning.Wpf.Controls;
+using Learning.Wpf.Screens;
 using Plc.Grading;
 
 namespace Learning.Shell;
@@ -53,7 +55,23 @@ public partial class MainWindow : Window
     private LearningItem? _item;
     private LearningModule? _module;
     private string _lastNonFeedbackTab = "Learn";
+    private string? _reportedQuestionId;
     private bool _helpHiddenForMachine;
+
+    /// <summary>Ladder logic symbols as Read Aloud speaks them (subject-specific transform for Learning.Wpf.Controls.MarkdownView).</summary>
+    private static string SpeakPlcSymbols(string text)
+    {
+        foreach (var (symbol, words) in PlcSymbolWords)
+            text = text.Replace(symbol, words, StringComparison.Ordinal);
+        return text;
+    }
+
+    private static readonly (string, string)[] PlcSymbolWords =
+    [
+        ("-|/|-", " normally closed contact symbol "), ("-| |-", " normally open contact symbol "),
+        ("-|P|-", " rising edge contact symbol "), ("-|N|-", " falling edge contact symbol "),
+        ("-(/)-", " negated coil symbol "), ("-(S)-", " set coil symbol "), ("-(R)-", " reset coil symbol "), ("-( )-", " coil symbol "),
+    ];
 
     public MainWindow()
     {
@@ -161,6 +179,13 @@ public partial class MainWindow : Window
         ExerciseWorkspace.Checked += Exercise_Checked;
         QuizPanel.Graded += Quiz_Graded;
         QuizPanel.FaultMachine = FaultMachine;
+        QuizPanel.ReportQuestionIssue += q =>
+        {
+            _reportedQuestionId = q.Id;
+            ItemTabs.SelectedItem = FeedbackTab;
+            RefreshFeedback();
+            SetStatus($"Feedback opened for question {q.Id}. Tick 'Include technical details' to include the question ID.");
+        };
         // A wrong answer to a check names the item to read again: the first lesson that teaches the question's outcome.
         QuizPanel.WhereToLook = q => _package.AllItems.FirstOrDefault(i => i.Kind == ItemKind.Lesson && q.Objective is not null
             && i.Objectives.Contains(q.Objective, StringComparer.OrdinalIgnoreCase))?.ToString();
@@ -173,6 +198,7 @@ public partial class MainWindow : Window
             panel.Changed = NotesChanged;
             panel.Status = SetStatus;
             panel.GoTo = GoToNote;
+            panel.Confirm = (owner, title, heading, detail, yes, no) => ChoiceWindow.Ask(owner, title, heading, detail, yes, yes, no, no);
             panel.PageText = (item, tab) => tab switch
             {
                 NoteTabs.Reference => ReferenceMarkdown(item),
@@ -185,10 +211,15 @@ public partial class MainWindow : Window
         ItemAi.AiReady = () => PlcAi.Shared.IsReady;
         ItemAi.AiStatus = () => PlcAi.Shared.Status;
         ItemAi.AiSettings = AiSettingsDone;
-        ItemAi.AskAi = (item, question, ct) => PlcAi.Shared.AskAsync(PlcAi.TutorInstructions("PLC+"), PlcAi.Prompt(item, item.Learn, question), ct);
+        ItemAi.AskAi = async (item, question, ct) =>
+        {
+            var r = await PlcAi.Shared.AskAsync(PlcAi.TutorInstructions("PLC+"), PlcAi.Prompt(item, item.Learn, question), ct);
+            return r.Ok ? new TutorReply(r.Text, r.Source, null) : new TutorReply("", "", null, r.Problem);
+        };
         foreach (var (view, tab) in NotedPages)
         {
             view.EnableNotes();
+            view.SpeechTransform = SpeakPlcSymbols;
             view.NoteRequested += i => RequestNote(view, tab, i);
             view.NoteMarkClicked += i => ShowNotesOn(view, tab, i);
             view.ReadAloudRequested += i => _ = ReadPage(i);
@@ -276,7 +307,7 @@ public partial class MainWindow : Window
         var sources = view.BlockSources;
         var anchor = block is int i && i < sources.Count ? NoteAnchor.OnBlock(item.Id, tab, sources[i]) : NoteAnchor.OnItem(item.Id, tab);
         var page = $"{item.Number}'s {TabWord(tab)} page";
-        if (NoteWindow.Ask(DialogOwner, anchor, page) is not { } text) { SetStatus("No note was added."); return; }
+        if (NoteDialog.Ask(DialogOwner, anchor, page) is not { } text) { SetStatus("No note was added."); return; }
         if (_session.Data.Notes.Add(anchor, text, DateTimeOffset.Now) is null) return;
         NotesChanged();
         SetStatus(anchor.Block is null
@@ -929,6 +960,7 @@ public partial class MainWindow : Window
         ShowInThisItem(item);
 
         // My notes: the ✎ after noted paragraphs, the My notes tab.
+        _reportedQuestionId = null;
         RefreshNotes();
         RefreshFeedback();
 
@@ -1773,7 +1805,8 @@ public partial class MainWindow : Window
             ItemId: item.Id,
             ItemTitle: item.Title,
             ActiveTab: _lastNonFeedbackTab,
-            TemplateId: _lastNonFeedbackTab == "Exercise" ? item.Exercise : null));
+            TemplateId: _lastNonFeedbackTab == "Exercise" ? item.Exercise : null,
+            QuestionId: _reportedQuestionId));
     }
 
     /// <summary>Help ▸ What's new… (LearningCore 1.42.0, B.6): shows release notes and feedback-driven changes.</summary>
@@ -1800,7 +1833,7 @@ public partial class MainWindow : Window
     /// <summary>Help ▸ Send feedback (plan F.1): the feedback form on softwareplus.ai, naming PLC+ and this version.</summary>
     private void SendFeedback_Click(object sender, RoutedEventArgs e) => WebLinks.Open(this, WebLinks.Feedback, "The feedback form");
 
-    private void About_Click(object sender, RoutedEventArgs e) => new AboutWindow { Owner = this }.ShowDialog();
+    private void About_Click(object sender, RoutedEventArgs e) => PlcAbout.Create(this).ShowDialog();
 
     private void WebHelp_Click(object sender, RoutedEventArgs e) => WebLinks.Open(this, WebLinks.Help, "Help on the web");
 
@@ -1926,7 +1959,7 @@ public partial class MainWindow : Window
 
     public static readonly RoutedUICommand ReadAloud = new("Read aloud", nameof(ReadAloud), typeof(MainWindow));
 
-    private readonly Reader _reader = new();
+    private readonly Reader _reader = new(PlcAi.Shared);
     private int _readRun;
     /// <summary>Why reading stopped, for the status line (a tab change, another page).</summary>
     private string? _stopReason;
@@ -1998,7 +2031,7 @@ public partial class MainWindow : Window
         }
         var blocks = view.ReadableBlocks;
         var (voice, rate) = ReaderSettingsWindow.Chosen(_session.Data);
-        if (voice.Google)
+        if (voice.IsCloud)
         {
             var characters = blocks.Skip(from ?? 0).Sum(b => b.Length);
             var cost = PlcAi.Shared.EstimateSpeech(voice.Id, characters);
@@ -2041,7 +2074,7 @@ public partial class MainWindow : Window
         bool saved;
         try
         {
-            saved = await ReaderSettingsWindow.EditAsync(this, _session.Data);
+            saved = await ReaderSettingsWindow.EditAsync(this, _session.Data, PlcAi.Shared);
         }
         catch (Exception ex)
         {
@@ -2081,7 +2114,7 @@ public partial class MainWindow : Window
     private void CourseLinks_Click(object sender, RoutedEventArgs e)
     {
         if (_session is null) return;
-        if (CourseLinksWindow.Edit(this, _session.Data.Course) is not { } links) { SetStatus("Your course links are as they were."); return; }
+        if (CourseLinksDialog.Edit(this, _session.Data.Course) is not { } links) { SetStatus("Your course links are as they were."); return; }
         _session.Data.Course = links.IsEmpty ? null : links;
         _session.Data.NotesChanged(DateTimeOffset.Now);
         SaveProgress();
