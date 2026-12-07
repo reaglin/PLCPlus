@@ -133,7 +133,7 @@
                 <MenuItem Header="_Normal size" InputGestureText="Ctrl+0" Command="{x:Static local:MainWindow.TextNormal}" ToolTip="Back to the usual size" />
                 <Separator />
                 <MenuItem Header="_Pop out this tab" InputGestureText="Ctrl+Shift+O" Command="{x:Static local:MainWindow.PopOutTab}" ToolTipService.ShowOnDisabled="True"
-                          ToolTip="Opens the tab you are on (Learn, Example, Exercise, Laboratory, Review, Reference, My notes, Ask the AI or Print) in a window that fills the screen. Open an item to use it" />
+                          ToolTip="Opens the tab you are on (Learn, Example, Exercise, Laboratory, Review, Reference, My notes, Ask the AI, Print or Feedback) in a window that fills the screen. Open an item to use it" />
                 <Separator />
                 <MenuItem Header="_Read aloud" InputGestureText="Ctrl+Shift+A" Command="{x:Static local:MainWindow.ReadAloud}" ToolTipService.ShowOnDisabled="True"
                           ToolTip="Reads an item's Learn, Laboratory, Review or Reference tab aloud; again to pause. Open an item to use it" />
@@ -233,7 +233,7 @@
                     </TextBlock>
                     <TextBlock Text="An item's tabs" FontWeight="SemiBold" Margin="0,6,0,2" />
                     <TextBlock Style="{StaticResource Lead}">
-                        Learn: read the lesson. Example: a working program on a machine like the exercise's (not the same one): run it, and see a common mistake. Exercise: write your own program and check it, or answer practice questions. Laboratory: the lab exercise you do live on the real PLC, when the item has one. Review: the key takeaways, key terms, flashcards and a self-test that counts for nothing. Reference: the symbols and rules the item uses, on one page. My notes: your own notes on the item, and Send feedback about this page. Ask the AI (optional): a question about the item, answered from its lesson. Print: the whole module as text, to print or save. Pop out gives a tab a window of its own.
+                        Learn: read the lesson. Example: a working program on a machine like the exercise's (not the same one): run it, and see a common mistake. Exercise: write your own program and check it, or answer practice questions. Laboratory: the lab exercise you do live on the real PLC, when the item has one. Review: the key takeaways, key terms, flashcards and a self-test that counts for nothing. Reference: the symbols and rules the item uses, on one page. My notes: your own notes on the item. Ask the AI (optional): a question about the item, answered from its lesson. Print: the whole module as text, to print or save. Feedback: send feedback about this page or see what reader feedback has changed. Pop out gives a tab a window of its own.
                     </TextBlock>
                     <TextBlock Text="Completing an item" FontWeight="SemiBold" Margin="0,6,0,2" />
                     <TextBlock Style="{StaticResource Lead}">
@@ -500,7 +500,7 @@
                         <local:MarkdownView x:Name="ReferenceView" AutomationProperties.Name="Reference" />
                     </TabItem>
                     <!-- My notes (Ron, 2026-11-15: a tab, in place of the pane beside the tabs; Learning Core plan 3.2, 3.8). -->
-                    <TabItem x:Name="NotesTab" Header="My no_tes" ToolTip="Your own notes on this item, a box to write one, and Send feedback about this page (Ctrl+7)">
+                    <TabItem x:Name="NotesTab" Header="My no_tes" ToolTip="Your own notes on this item, and a box to write one (Ctrl+7)">
                         <local:NotesPanel x:Name="ItemNotes" />
                     </TabItem>
                     <!-- W.9 (Ron, 2026-11-25): Ask the AI on its own tab, marked optional, with room to grow beyond a text box. -->

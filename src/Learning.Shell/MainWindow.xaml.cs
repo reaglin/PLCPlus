@@ -181,8 +181,6 @@ public partial class MainWindow : Window
                 _ => ExamplePages.Split(item.Learn).Learn,
             };
         }
-        // Feedback about this page (W.10, Ron 2026-11-25): the form with the module and item, from the My notes tab.
-        ItemNotes.SendFeedback = page => WebLinks.Open(this, WebLinks.FeedbackAbout(page), "The feedback form");
         // Ask the AI (Learning Core plan 3.8): optional, through the shared AI Manager, on its own tab (W.9).
         ItemAi.AiReady = () => PlcAi.Shared.IsReady;
         ItemAi.AiStatus = () => PlcAi.Shared.Status;
@@ -1574,7 +1572,7 @@ public partial class MainWindow : Window
             : ItemTabs.SelectedItem == LabTab
                 ? ("This screen: Laboratory", "The lab exercise for this item: what you do live, on the real PLC and equipment in the lab, what to bring and what to show your lab instructor. Read it before the lab session. Not every item has one; your instructor may add more for your class. Right-click a paragraph to keep a note on it.")
             : ItemTabs.SelectedItem == NotesTab
-                ? ("This screen: My notes", "Your own notes on this item. Write a note on the item as a whole in Write a note. To note one paragraph, right-click it in the lesson: a ✎ after the paragraph shows it, and clicking the ✎ brings you here. Answers you kept from the Ask the AI tab are listed here too, marked as the AI's. Only you see your notes; they never go in a report. Go ▸ My notes lists every note, with a search. Send feedback about this page opens the feedback form in your browser, telling Dr. Ron Eaglin which page it is about (untick Say which page for the whole book); nothing from your progress file is sent.")
+                ? ("This screen: My notes", "Your own notes on this item. Write a note on the item as a whole in Write a note. To note one paragraph, right-click it in the lesson: a ✎ after the paragraph shows it, and clicking the ✎ brings you here. Answers you kept from the Ask the AI tab are listed here too, marked as the AI's. Only you see your notes; they never go in a report. Go ▸ My notes lists every note, with a search. To send feedback about this page, use the Feedback tab.")
             : ItemTabs.SelectedItem == AiTab
                 ? ("This screen: Ask the AI (optional)", "Optional: PLC+ works fully without it. Type a question about this item and press Enter (Shift+Enter starts a new line): the AI answers from the item's lesson. Save to my notes keeps the question and the answer on the My notes tab, marked as the AI's; Discard throws it away. The AI's words are not the book's: check them against the lesson. AI settings… chooses the AI company and its key, kept on this computer only; only the question and the lesson are sent, never your name or progress.")
             : ItemTabs.SelectedItem == PrintTab

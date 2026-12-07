@@ -135,7 +135,7 @@ public sealed class NotesPanel : UserControl
         }
         else
         {
-            top.Children.Add(TwoColumns(ComposePart(), FeedbackPart()));
+            top.Children.Add(ComposePart());
             _listHeading.Style = (Style)FindResource("PanelTitle");
             _listHeading.Margin = new Thickness(0, 14, 0, 6);
             AutomationProperties.SetHeadingLevel(_listHeading, AutomationHeadingLevel.Level2);
@@ -164,31 +164,6 @@ public sealed class NotesPanel : UserControl
             };
             Redraw();
         }
-    }
-
-    /// <summary>Two parts side by side when there is room, one above the other when the window is narrow.</summary>
-    private static Grid TwoColumns(FrameworkElement left, FrameworkElement right)
-    {
-        var grid = new Grid();
-        grid.ColumnDefinitions.Add(new ColumnDefinition());
-        grid.ColumnDefinitions.Add(new ColumnDefinition());
-        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        grid.Children.Add(left);
-        grid.Children.Add(right);
-        void Lay(double width)
-        {
-            var wide = width >= 640;
-            Grid.SetColumn(right, wide ? 1 : 0);
-            Grid.SetRow(right, wide ? 0 : 1);
-            Grid.SetColumnSpan(left, wide ? 1 : 2);
-            Grid.SetColumnSpan(right, wide ? 1 : 2);
-            left.Margin = new Thickness(0, 0, wide ? 8 : 0, wide ? 0 : 12);
-            right.Margin = new Thickness(wide ? 8 : 0, 0, 0, 0);
-        }
-        grid.SizeChanged += (_, e) => { if (e.WidthChanged) Lay(e.NewSize.Width); };
-        Lay(1000);
-        return grid;
     }
 
     private Border Part(string title, string tip, UIElement body)
@@ -232,35 +207,6 @@ public sealed class NotesPanel : UserControl
         add.Click += (_, _) => Add();
         compose.Children.Add(add);
         return Part("Write a note", "A note on this item as a whole. For one paragraph, right-click it in the lesson.", compose);
-    }
-
-    /// <summary>Feedback about this page (Ron, 2026-11-25): opens the feedback form with the module and page filled in.</summary>
-    public Action<string?> SendFeedback { get; set; } = _ => { };
-
-    private readonly CheckBox _aboutPage = new() { IsChecked = true, Margin = new Thickness(0, 2, 0, 0) };
-
-    private Border FeedbackPart()
-    {
-        var body = new StackPanel();
-        body.Children.Add(new TextBlock
-        {
-            Text = "Something wrong, unclear or missing on this page? Tell Dr. Ron Eaglin, who wrote the book. The feedback form opens in " +
-                   "your browser; leaving your email is optional, and nothing from your progress file is sent.",
-            TextWrapping = TextWrapping.Wrap, FontSize = 12.5, Foreground = (Brush)FindResource("MutedTextBrush"), Margin = new Thickness(0, 0, 0, 4),
-        });
-        _aboutPage.ToolTip = "Ticked, the form is told which page this is (its module and item number), so your comment reaches the right place quickly";
-        body.Children.Add(_aboutPage);
-        var send = new Button { Content = "Send feedback…", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0),
-                                ToolTip = "Opens the feedback form on softwareplus.ai in your browser" };
-        send.Click += (_, _) =>
-        {
-            SendFeedback(_aboutPage.IsChecked == true ? _item?.Number : null);
-            Status(_aboutPage.IsChecked == true && _item is not null
-                ? $"The feedback form opened in your browser, about {_item.Number} {_item.Title}. Type your comment there and send it."
-                : "The feedback form opened in your browser. Type your comment there and send it.");
-        };
-        body.Children.Add(send);
-        return Part("Send feedback about this page", "Your comment on this page goes to the book's author", body);
     }
 
     private Border AiPart()
@@ -579,7 +525,6 @@ public sealed class NotesPanel : UserControl
         if (_item is null || Session() is not { } s) return;
         var notes = s.Data.Notes.For(_item.Id);
         _heading.Text = $"My notes on {_item.Number} {_item.Title}";
-        _aboutPage.Content = $"Say which page: {_item.Number} {_item.Title}";
         _onText.Text = $"A note on {_item.Number} as a whole. To put one on a paragraph, right-click the paragraph in the lesson.";
         _listHeading.Text = notes.Count == 0 ? "Notes on this item" : $"Notes on this item ({notes.Count})";
         if (notes.Count == 0)

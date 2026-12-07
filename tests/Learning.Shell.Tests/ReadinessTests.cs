@@ -117,14 +117,19 @@ public sealed class ReadinessTests
                 Assert.NotNull(question);
                 Assert.True(question!.MinHeight >= 100, "the question box is a paragraph high (W.9)");
 
-                // W.10: My notes has Send feedback about this page, naming the item
+                // W.16: Feedback moved from My notes to its own Feedback tab (after Print)
+                Assert.Equal(tabs.IndexOf(window.PrintTab) + 1, tabs.IndexOf(window.FeedbackTab));
                 window.ItemTabs.SelectedItem = window.NotesTab;
                 WpfHost.Pump();
-                var about = Find<CheckBox>(window.ItemNotes, c => (c.Content as string)?.StartsWith("Say which page", StringComparison.Ordinal) == true);
+                Assert.Null(Find<Button>(window.ItemNotes, b => (b.Content as string) == "Send feedback…"));
+
+                window.ItemTabs.SelectedItem = window.FeedbackTab;
+                WpfHost.Pump();
+                var about = Find<CheckBox>(window.FeedbackView, c => (c.Content as string)?.StartsWith("About this page", StringComparison.Ordinal) == true);
                 Assert.NotNull(about);
-                Assert.Equal("Say which page: 5.2 " + Item(vm, "5.2").Title, about!.Content);
+                Assert.Equal("About this page (5.2)", about!.Content);
                 Assert.True(about.IsChecked);
-                Assert.NotNull(Find<Button>(window.ItemNotes, b => (b.Content as string) == "Send feedback…"));
+                Assert.NotNull(Find<Button>(window.FeedbackView, b => (b.Content as string) == "Send feedback…"));
                 Assert.EndsWith("&module=5.2", WebLinks.FeedbackAbout("5.2"));
                 Assert.Matches(@"^https://softwareplus\.ai/feedback/\?program=plcplus&version=\d+\.\d+\.\d+&module=5\.2$", WebLinks.FeedbackAbout("5.2"));
                 Assert.Equal(WebLinks.Feedback, WebLinks.FeedbackAbout(null));
