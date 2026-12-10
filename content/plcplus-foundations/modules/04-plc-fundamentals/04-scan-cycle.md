@@ -45,7 +45,7 @@ When Start is pressed and Jog is not, rung 1 turns Motor on, then rung 5 turns i
 
 The four steps above are the classic cycle, and SLC 500 and MicroLogix PLCs work this way. Allen-Bradley's Logix controllers (CompactLogix, ControlLogix) update their inputs and outputs on a timer of their own (the **RPI**, requested packet interval), not once per scan, so an input can change in the middle of a scan. Programmers who need a steady value copy their inputs at the top of the program. PLC+ uses the classic cycle.
 
-## Practise
+## Practice
 
 Open the **Example** tab: a pump station. Press **Pause**, tick **keep pressed** under Start, and press **Step one scan**. In that one scan, rung 1 turns Pump on, and rung 2, further down, already sees it and lights PumpLight. Untick **keep pressed** (that lets go of Start) and step again: the Pump contact on the branch keeps rung 1 passing power. Press **Run** (the Pause button, while paused) to let it run on. The pump also has an overload relay in series; you will meet those in module 5. Then answer the questions on the **Exercise** tab.
 

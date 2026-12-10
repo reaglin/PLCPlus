@@ -2,8 +2,8 @@
 id: plc.m2
 number: 2
 title: Logic and number systems
-status: draft
-minutes: 180
+status: ready
+minutes: 160
 prerequisites: []
 outcomes:
   - plc.m2.o1: Convert whole numbers between decimal, binary and hexadecimal, and read a PLC word (an input module, an INT tag) as its bits.

@@ -2,8 +2,8 @@
 id: plc.m5
 number: 5
 title: Basic ladder programming
-status: draft
-minutes: 300
+status: ready
+minutes: 255
 prerequisites: [plc.m4]
 outcomes:
   - plc.m5.o1: Write rungs with normally open and normally closed contacts in series (AND) and in parallel (OR) to drive coils.

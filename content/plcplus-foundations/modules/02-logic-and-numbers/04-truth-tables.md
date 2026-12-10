@@ -94,7 +94,7 @@ Check the table against the sentence: every row with Silenced TRUE is FALSE, and
 
 In ladder (module 5), this is High and PumpFault in parallel, then a normally closed contact of Silenced in series.
 
-## Practise
+## Practice
 
 Open the **Exercise** tab for six practice questions: three truth tables to fill in (choose TRUE or FALSE for each row), the number of rows, the order of operations, and a sentence to match to its expression. Press **Check my answers** when you have answered them all.
 

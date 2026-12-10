@@ -63,7 +63,7 @@ Two faults are worth naming now, because you will meet them again when you find 
 - An **open circuit** is a break in the path: a cut wire, a loose terminal, a switch that does not close. No current flows, and the load gets no voltage. If the wire to a PLC input is broken, that input reads **FALSE** all the time, whatever the button or sensor does.
 - A **short circuit** is a path with almost no resistance, where there should be a load. By Ohm's law, a tiny R makes a huge I. Fuses and circuit breakers are there to open the circuit before the wires overheat. A shorted switch makes its input read **TRUE** all the time.
 
-## Practise
+## Practice
 
 Open the **Exercise** tab and answer its practice questions: Ohm's law with real panel numbers, prefixes, and what an open wire does to an input. A wrong answer shows the right one and why. The Reference tab has Ohm's law on one page.
 

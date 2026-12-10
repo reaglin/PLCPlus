@@ -1,23 +1,16 @@
-# PLC+ — Microsoft Store submission (2.0.0)
+# PLC+ — Microsoft Store submission (3.0.0)
 
-**2.0.0 (package 2.0.0.0), prepared 2026-12-01** (Ron, 2026-12-01: *"prepare a 2.0.0.0 version for every book with all the elements
-for the publish … We are going with the 2.x.x.x due to the core changes"*; `..\PLUSBOOK-2.0-PACKAGE.md`). **1.1.0 is live** (tag
-`v1.1.0`); the 1.2.0 planned in the readiness round becomes 2.0.0 and was never packaged. 2.0.0 carries **all twelve modules**
-(9, 10 and 12 written 2026-12-01: analog and PID, Structured Text and function blocks, industrial systems), **the five free Tools**,
-the PlusBook window rules **W.8–W.14** (the path hides to the left, Ask the AI on its own tab, feedback about a page, Fold the modules,
-the **Print** tab, the courses each module's outcomes meet, every screen at 1280 × 720), on **Learning Core 1.40.1** and AI Manager
-1.9.0. **The whole book is free: no add-ons.** In Partner Center: PLC+ → **Update** → Packages (the 2.0.0.0 upload), Store listings
-(§11 and the ten screenshots of §8), Additional Testing Information (§10), then Submit. Visibility stays public and discoverable.
+**3.0.0 (package 3.0.0.0), prepared 2026-12-10** (Ron, 2026-12-09/10: *"Every release on the new Learning Core (3.x) is numbered 3.x.x.x"* and *"Lets get PLC+ 3.0.0.0 completed"*). **2.0.0 was submitted 2026-12-02** (1.1.0 is live, tag `v1.1.0`). 3.0.0 moves PLC+ onto **Learning Core 3.1.2** (shared `MarkdownView`, `QuizView`, `Reader`, `NotesPanel`, `GlossaryPanel`, `PlusBookAboutWindow`, fast ReadyToRun splash & single-instance guard), adds a **dedicated Feedback tab** (opt-in technical details off by default) and **What's new** dialog, **Quick Search (`Ctrl+K`)**, **Study Marks & Bookmarks (`Ctrl+D`)**, **5-Minute Daily Review** (SM-2 spaced-repetition flashcards), **Reading Themes & Comfort** (Light, Warm sepia, Dark, High contrast, 70 ch line width, dyslexia-friendly line spacing), **Structured Zero-PII AI Tutor** with pre-send payload preview, **Study Guide, Work Portfolio & Signed Completion Certificate exports**, **Auto-Sync Backup Folder** (rotating `.bak1`–`.bak3`), **Instructor Dashboard (Batch Grade & Class Heatmap)**, **Course Packs & Class tab** (with clean removal), **Syllabus / Outcome Alignment & Gamify+ deck exports**, **`plusbook-plc://` deep-link protocol activation**, and passes **`Learning.Cli check --strict` with 0 problems** across all 12 ready modules (572/572 tests green). **The whole book is free: no add-ons.** In Partner Center: PLC+ → **Update** → Packages (`PLCPlus_3.0.0.0_x64_bundle.msixupload`), Store listings (§11 and the ten screenshots of §8), Additional Testing Information (§10), then Submit. Visibility stays public and discoverable.
 
 | Who | Step |
 |---|---|
-| **Ron** | WACK on `artifacts\store\PLCPlus_2.0.0.0_x64_bundle.msixupload` (`.\packaging\run-wack.ps1`, administrator), then upload it (Packages) |
-| **Claude** | the rest of the submission in Partner Center: the listing (§11), the ten screenshots in order (§8), the testers' notes (§10), Submit |
+| **Ron** | Hand-test 24 (`manual-test\PLCPlus.exe`), WACK on `artifacts\store\PLCPlus_3.0.0.0_x64_bundle.msixupload` (`.\packaging\run-wack.ps1`, administrator), then upload it (Packages) |
+| **Ron / Claude** | The rest of the submission in Partner Center: the listing (§11), the ten screenshots in order (§8), the testers' notes (§10), Submit |
 | — | Add-ons: **none** (PLC+ is free, the whole book) |
 
 ---
 
-*The history below is the 1.0 and 1.1 submissions; §2–§11 are current for 2.0.0.*
+*The history below is the 1.0, 1.1, and 2.0 submissions; §2–§12 are current for 3.0.0.*
 
 **1.0.0.0 is live on the Store** (Ron, 2026-11-17), first hidden for the instructors, **public and discoverable since 2026-11-18** (Ron, plan 12.3). **1.0.1** was prepared 2026-11-17 and **never
 submitted**; **1.1.0** replaces it (Ron, 2026-11-23: "Prepare an update package for PLC+"). It is an update to the same product:
@@ -68,8 +61,14 @@ Publisher account: publishing as **Dean Eaglin** (the same account as SMADA, Sta
 | ☑ | `packaging/make-msixupload.ps1`: `SHA256.HashData` (PowerShell 7 only) replaced by `SHA256.Create().ComputeHash(...)`, so it runs in Windows PowerShell 5.1 | 2026-12-01 |
 | ☑ | **The 2.0.0 package** with the real identity: `artifacts\store\PLCPlus_2.0.0.0_x64_bundle.msixupload` (**69.6 MB**; bundle 70.2 MB, symbols 0.2 MB), identity `DeanEaglin.PLC` 2.0.0.0 read back from the package, family name `DeanEaglin.PLC_xs303fgqvwdg8` checked | §6, 2026-12-01 |
 | ☑ | Ten screenshots, 1427 × 864, in `store/screenshots/`, drawn from today's build by `StoreShotsTests` (§8) | 2026-12-01 |
-| ☐ | **Ron:** hand-test 20 (`manual-test\PLCPlus.exe`, now 2.0.0), WACK (§7), upload the package | Ron |
-| ☐ | **Claude:** the listing (§11), the screenshots (§8), the testers' notes (§10), Submit | after Ron's upload |
+| ☑ | **2.0.0** submitted to Partner Center (all 12 modules, 5 free Tools, W.8–W.14, Learning Core 1.40.1) | 2026-12-02 |
+| ☑ | **3.0.0** in `Directory.Build.props` (`PlcPlusVersion`) and `content/plcplus-foundations/manifest.json`; **Learning Core 3.1.2**, AI Manager 1.9.0; `plusbook-plc://` protocol declared in `packaging/AppxManifest.xml` | 2026-12-10 |
+| ☑ | All 49 strict content checks fixed (`status: ready`, module minute sums, US spelling, quiz option-length balance): `Learning.Cli check --strict` = **0 problems**; `ContentValidator` = **no problems** | 2026-12-10 |
+| ☑ | UI polish & audit: all 4 duplicate access keys fixed, sentence-case menus, `Redeem an access code` hidden (free book), `ClassView.RemoveCoursePack` wired, stale `"in development"` / `"written so far"` copy removed; **572 / 572 tests pass** (engine 530, editor 16, shell 26 including `PlusBookUiAudit` & `StoreShotsTests`) | 2026-12-10 |
+| ☑ | **The 3.0.0.0 package** with the real identity: `artifacts\store\PLCPlus_3.0.0.0_x64_bundle.msixupload` (**80.9 MB** / 84,805,827 bytes; bundle 81.9 MB, symbols 0.2 MB), identity `DeanEaglin.PLC` `3.0.0.0` + `plusbook-plc` protocol + content `3.0.0` verified back from the package, family name `DeanEaglin.PLC_xs303fgqvwdg8` checked | §6, 2026-12-10 |
+| ☑ | Ten screenshots, 1427 × 864, in `store/screenshots/`, redrawn from the 3.0.0 / Learning Core 3.1.2 build by `StoreShotsTests` (§8) | 2026-12-10 |
+| ☐ | **Ron:** hand-test 24 (`manual-test\PLCPlus.exe`, 3.0.0 on Learning Core 3.1.2), WACK (§7), upload `PLCPlus_3.0.0.0_x64_bundle.msixupload` | Ron |
+| ☐ | **Ron / Claude:** the 3.0.0 listing (§11), the ten redrawn screenshots (§8), the testers' notes (§10), Submit | after upload |
 
 **The deploy of the site (2026-11-17):** the PLC+ examples session's `deploy.ps1 -Only plcplus` failed on the server's install
 step (log `%LOCALAPPDATA%\SoftwarePlus\deploy\runs\20261117-164942-23896.log`), then Ron said go: deployed 20:19 the same day
@@ -117,9 +116,7 @@ cd ..\SoftwarePlus
 
 ## 5. The version
 
-`Directory.Build.props` → `<PlcPlusVersion>2.0.0</PlcPlusVersion>` (and the content manifest's `version`). The package version
-is `2.0.0.0` (the Store needs the fourth part to be 0). Every later upload needs a higher version (2.0.1, 2.1.0, …). 2.0.0 is
-higher than 1.1.0.0 (live); 1.2.0 was planned and never packaged.
+`Directory.Build.props` → `<PlcPlusVersion>3.0.0</PlcPlusVersion>` (and `content/plcplus-foundations/manifest.json` `"version": "3.0.0"`), on `<LearningCoreVersion>3.1.2</LearningCoreVersion>`. The package version is `3.0.0.0` (the Store needs the fourth part to be 0). Every later upload needs a higher version (`3.0.1`, `3.1.0`, …).
 
 ## 6. Build the submission package
 
@@ -132,9 +129,7 @@ higher than 1.1.0.0 (live); 1.2.0 was planned and never packaged.
 
 It runs in Windows PowerShell 5.1 (since 2026-12-01 the family name is hashed with `SHA256.Create().ComputeHash`).
 
-Output: `artifacts\store\PLCPlus_2.0.0.0_x64_bundle.msixupload` (69.6 MB, 2026-12-01: the program, .NET, and the lessons, machines and
-questions in `content\plcplus-foundations`). The package is **unsigned** on purpose: the Store signs it. The content needs
-no signature of its own in this release, because it ships inside the package the Store signs (plan 12.5).
+Output: `artifacts\store\PLCPlus_3.0.0.0_x64_bundle.msixupload` (**80.9 MB** / 84,805,827 bytes, 2026-12-10: the program, .NET, Learning Core 3.1.2, and all 12 ready modules, machines and questions in `content\plcplus-foundations`). The package is **unsigned** on purpose: the Store signs it. The content needs no signature of its own in this release, because it ships inside the package the Store signs (plan 12.5).
 
 ## 7. Run the certification kit (Ron)
 
@@ -148,7 +143,7 @@ for a few minutes; leave the computer alone while it does. Expected, as for ever
 
 ## 8. Screenshots
 
-`store/screenshots/`, 1427 × 864 (Partner Center wants at least 1366 × 768), drawn on 2026-12-01 from the 2.0.0 build by the
+`store/screenshots/`, 1427 × 864 (Partner Center wants at least 1366 × 768), redrawn on 2026-12-10 from the 3.0.0 / Learning Core 3.1.2 build by the
 window's own rendering, with a fresh learner "Maria Gomez":
 
 ```powershell
@@ -225,8 +220,7 @@ Do not upload `asset-contact-sheet.png`; it is the proof sheet.
 
 ### Packages
 
-Upload `artifacts\store\PLCPlus_2.0.0.0_x64_bundle.msixupload` (the one built with the real identity, §6). Remove 1.1.0's package
-from the submission if Partner Center carries it over.
+Upload `artifacts\store\PLCPlus_3.0.0.0_x64_bundle.msixupload` (80.9 MB, built with the real identity, §6). Remove any prior package (`1.1.0` / `2.0.0`) from the submission if Partner Center carries it over.
 
 ### Add-ons
 
@@ -243,26 +237,26 @@ Paste the notes in §10 on the **Additional Testing Information** page, then **S
 
 ## 10. Notes for the certification testers
 
-> **runFullTrust.** PLC+ is a Win32 desktop application (WPF on .NET 10) distributed as an MSIX package, which needs the
-> `runFullTrust` restricted capability to run as an ordinary desktop process. It reads its own lessons from the package and
+> **runFullTrust & protocol.** PLC+ is a Win32 desktop application (WPF on .NET 10, Learning Core 3.1.2) distributed as an MSIX package, which needs the
+> `runFullTrust` restricted capability to run as an ordinary desktop process. It declares the `plusbook-plc` URI protocol so an LMS link or instructor syllabus can jump straight to a lesson or exercise (single-instance activation). It reads its own lessons from the package and
 > keeps each learner's progress in `C:\ProgramData\PLCPlus\Learners`, which every account on the computer shares (several
 > students use one lab computer, each with a PIN-locked file of their own). It needs no administrator rights, installs no
 > drivers or services, and touches no other application's data.
 >
 > **Network.** PLC+ works offline and sends nothing about its users. It connects only when the user asks: Help › Check for a
-> new version (the Microsoft Store), the optional Ask the AI on an item's My notes tab and the optional Google voices for Read
-> aloud. Those two work only after the user enters their own key from an AI company or Google in AI › AI settings, and send the
+> new version (the Microsoft Store), loading an instructor's course pack from an HTTPS URL the user enters, the optional Ask the AI on an item's Ask the AI (optional) tab, and the optional Google voices for Read
+> aloud. The AI and Google voice features work only after the user enters their own key from an AI company or Google in AI › AI settings, preview the exact non-personal text before sending, and send only the
 > user's question and the lesson's text (the book's words), never the learner's name, progress or notes. Without a key they say
-> what they need and everything else works. Links to help pages and Help › Send feedback open in the user's web browser.
+> what they need and everything else works. Links to help pages, Help › Send feedback, and an item's Feedback tab open in the user's web browser (optional technical details on the Feedback tab are unchecked by default and contain no personal information).
 >
 > **How to try it.** On the first screen open Who is learning? (the green section) and press New learner, type any name and a
 > 4-digit PIN, and keep or skip the recovery code. The modules open on the left, under PlusBook Tools. Choose Module 5 › 5.2, then the Examples tab: it opens on "Example 2: the machine",
 > where a working program runs a simulated pump; press Start and Stop on the machine. On 6.1's Examples tab, Example 1 is a small timer program running
-> live: hold Go down. The Exercise tab is the same machine with an empty program to build. Nothing needs
+> live: hold Go down. The Exercise tab is the same machine with an empty program to build. Press Ctrl+K for Quick Search, or switch reading themes under View › Reading theme. Nothing needs
 > a sign-in, an account or a purchase.
 >
-> **Audience.** PLC+ is public and free, with no purchases. Students and the PLC instructors reviewing the course use it; all twelve
-> modules are written. The Tools page (in PlusBook Tools at the top of the path) opens five free tools in windows of their own.
+> **Audience.** PLC+ is public and free, with no purchases or add-ons. Students and the PLC instructors reviewing the course use it; all twelve
+> modules are complete and ready. The Tools page (in PlusBook Tools at the top of the path) opens five free tools in windows of their own.
 >
 > **Privacy policy:** https://softwareplus.ai/plcplus/privacy/
 
@@ -300,7 +294,10 @@ THE COURSES IT FOLLOWS
 PLC+ follows Florida's PLC course guides: ETS1542C and ETS1542 Introduction to Programmable Logic Controllers, ETS2542C Programmable Logic Controllers, ETS2544C, and ETS1540 Industrial Applications Using PLCs and Robotics. Each module's page shows what you will be able to do and the course outcomes it meets, so you and your instructor can see how it fits your course.
 
 LEARN IN ITEMS
-Each item has its tabs: Learn (the lesson, which PLC+ can read aloud), Example (examples to try and a working program on a simulated machine, with a common mistake to see go wrong), Exercise (write your own program, or answer practice questions), Laboratory (the lab exercise for the real PLC), Review (takeaways, key terms, flashcards and a self-test), Reference (the symbols and rules on one page), My notes, Ask the AI (optional) and Print (the whole module as text, to print or keep; never an answer key).
+Each item has its tabs: Learn (the lesson, which PLC+ can read aloud), Example (examples to try and a working program on a simulated machine, with a common mistake to see go wrong), Exercise (write your own program, or answer practice questions), Laboratory (the lab exercise for the real PLC), Review (takeaways, key terms, spaced-repetition flashcards and a self-test), Reference (the symbols and rules on one page), My notes (with highlights, bookmarks and "I'm confused here" study marks), Ask the AI (optional), Print (the whole module as text, to print or keep; never an answer key) and Feedback.
+
+NEW IN VERSION 3.0 (LEARNING CORE 3)
+Instant Quick Search (Ctrl+K) across lessons, glossary terms, tools and notes; 5-minute daily review powered by spaced-repetition flashcards; four reading themes (Light, Warm sepia, Dark and High contrast) with comfortable line width and dyslexia-friendly spacing; automatic rotating progress backups; personalized study guide, work portfolio and signed completion certificate exports; a dedicated Feedback tab with opt-in technical details; a Class tab for instructor course packs (with LMS deep links via plusbook-plc://); and an offline Instructor Dashboard for batch report verification, class heatmaps and Canvas/D2L/Blackboard grade CSV export.
 
 MACHINES IN PLACE OF HARDWARE
 Pilot lights, a motor starter, a traffic light, a garage door, a tank, a sorting conveyor, pumps, cylinders, a stamping station, a water bath and an oven under PID control, 4-20 mA transmitters, valves, a conveyor on a drive, an HMI, a safety guard and more. Press their buttons, block their sensors, break a wire, and watch the program live beside them.
@@ -333,20 +330,20 @@ Analog signals, scaling, alarms and PID control with live trends
 Structured Text and function blocks, with each line's values
 Variable-frequency drives, HMI messages, safety and watchdogs
 A ladder editor for beginners: every change runs straight away
-Check my program says which test failed, in plain words
-Replay a failed test step by step
-Every lesson has a working example on a machine like the exercise's
+Check my program and step-by-step Replay of failed tests
 Find-the-fault machines and programs to fix
 Five free Tools: ladder editor, numbers, truth table, Ohm's law, reports
-Print tab: the whole module as text, to print or keep
+Quick Search (Ctrl+K) across lessons, glossary, tools and notes
+Study marks, bookmarks, notes and 5-minute daily flashcard review
+Four reading themes (Light, Warm sepia, Dark, High contrast)
+Print tab, personal study guides, portfolios and signed certificates
+Signed PDF progress reports and offline Instructor Dashboard
+Course packs, Class tab and plusbook-plc:// LMS deep links
 Each module shows the Florida course outcomes it meets
-Hear any page read aloud; your own notes and a Glossary
-IEC 61131-3 names, with the Allen-Bradley name beside each one
-A window with room: the path and help hide; fits 1280 x 720
-Many learners on one computer, each with a PIN-locked progress file
-Signed PDF progress reports to hand in; instructors can check them
-Optional Ask the AI, on its own tab, with your own key
-Free, works offline, sends nothing about you
+Hear any page read aloud; IEC 61131-3 and Allen-Bradley names
+Dedicated Feedback tab with opt-in non-personal technical details
+Optional zero-PII Ask the AI tutor with pre-send preview
+Free, works offline, automatic local backups, sends nothing about you
 ```
 
 **Search terms** [up to 7] — the listing is public, so these are what people search for
@@ -364,14 +361,17 @@ PID control
 **What's new in this version**
 
 ```
-New in 2.0.0:
-- All twelve modules are written. New: Module 9 Analog and process control (4-20 mA, scaling with SCP, alarms with a deadband, on/off control, PID and tuning, with live trends), Module 10 Structured Text and function blocks (a Structured Text editor; IF, CASE, loops, timers and function blocks of your own), Module 12 Industrial systems (HMI, networks and a heartbeat watchdog, machine safety, variable-frequency drives, vendor dialects). New machine parts: transmitters, valves, heated processes, a drive, a two-channel guard.
-- Five free Tools: the free ladder editor, the number converter, the truth table and logic rung, Ohm's law and circuits, and Check a report.
-- The Print tab: the whole module as text, to print or keep.
-- Each module's page shows the courses its outcomes meet (ETS1542C, ETS1542, ETS2542C, ETS2544C, ETS1540).
-- More room: the path hides to the left (F2), Fold the modules, help hides to the right (F1); every screen fits a 1280 x 720 display.
-- Ask the AI (optional) on its own tab; Send feedback about this page from My notes.
-- The PlusBooks' new shared core (Learning Core 1.40).
+New in 3.0.0 (Learning Core 3.1.2):
+- Quick Search (Ctrl+K) across lessons, glossary terms, tools and your notes, plus keyboard shortcuts cheat sheet (?).
+- Study marks & bookmarks: highlight paragraphs, mark "I'm confused here", bookmark pages (Ctrl+D), and review them from My notes.
+- 5-Minute Daily Review powered by spaced-repetition (SM-2) flashcards.
+- Reading themes and comfort: Light, Warm sepia, Dark and High contrast themes, comfortable 70 ch reading width, and dyslexia-friendly line spacing.
+- Structured zero-PII AI tutor on the Ask the AI (optional) tab with one-click study actions and pre-send text & cost preview.
+- Study guide, replayable work portfolio, and cryptographically signed PDF completion certificate exports.
+- Auto-sync backup folder (keeps rotating backups automatically) and faster ReadyToRun startup with splash screen.
+- Dedicated Feedback tab (with optional technical details unchecked by default) and Help > What's new.
+- Instructor suite: offline Instructor Dashboard (batch report verification, Canvas/D2L/Blackboard grade CSV, class heatmap), Course Pack Builder & Class tab, syllabus/outcome alignment packet, Gamify+ review deck export, and plusbook-plc:// deep links.
+- Content & UI polish across all twelve modules (strict content validation clean, unique menu access keys).
 ```
 
 **Copyright and trademark info**
@@ -392,7 +392,7 @@ Ron Eaglin
 
 ☐ Copy the live link into the testing guide (`site/plcplus/testing/`, `store-link`) and the program's page; deploy.
 ☐ Send the instructors the testing guide's address (plan 12.10).
-☐ Tag the commit: `git tag v2.0.0` and push the tag (1.1.0 is `v1.1.0`).
+☐ Tag the commit: `git tag v3.0.0` and push the tag (1.1.0 is `v1.1.0`).
 ☐ Note it in `docs/DEVELOPMENT-PLAN.md` (12.10), `CLAUDE.md` and `..\CLAUDE.md`.
 ☐ Try Help ▸ Check for a new version in the Store copy.
 

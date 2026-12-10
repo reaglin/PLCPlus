@@ -13,6 +13,19 @@ Record each step as ✅ / ❌ with a note. A ❌ or a note goes back into `docs/
 
 ---
 
+## Hand-test 24 — PLC+ 3.0.0 release readiness (Learning Core 3.1.2), 2026-12-10
+
+**On `learningcore-3.0-pilot`**, `manual-test\PLCPlus.exe` (version **3.0.0**, on **Learning Core 3.1.2**, matching `artifacts\store\PLCPlus_3.0.0.0_x64_bundle.msixupload`). Quick final smoke test before WACK and Partner Center upload:
+
+1. **Startup, About & sidebar polish.** Launch `manual-test\PLCPlus.exe`. Confirm the splash screen opens promptly, **Help ▸ About PLC+…** shows **3.0.0** and **LearningCore 3.1.2**, and the green **PlusBook Learning** block shows `0 of 69 items · 0 of 12 modules complete` with no stale *"written so far"* or *"in development"* text.
+2. **Menus & free-book hygiene.** Open **File**, **Learner**, **Go**, **View**, and **Help ▸ For instructors**: confirm sentence-case labels, no duplicate underlined access keys (`Alt` key), **Learner ▸ Redeem an access code…** is hidden (PLC+ is 100% free), and **Help ▸ For instructors ▸ Campus lab and access codes…** shows the plain-English free-book message.
+3. **Course pack load & clean removal.** Create a quick test `.coursepack` in **Course pack builder…**, load it via **Learner ▸ Load a course pack…**, confirm the **Class** tab appears, then click **Remove** on the Class tab and verify the tab disappears and any optional-module markers restore cleanly.
+4. **Feedback tab & F1 Help.** Open **5.2 ▸ Feedback**: confirm **About this page (5.2)** is checked and **Include technical details…** is **unchecked by default**. Press **F1** and confirm Help describes the **Class** tab, **Feedback** tab, and 3.0 shortcuts (`Ctrl+K`, `Ctrl+D`, `?`).
+5. **Core 3.0 features & machines sanity.** Press `Ctrl+K` (Quick Search), switch **View ▸ Reading theme** (Warm sepia / Dark / High contrast), open **5.2 ▸ Examples** and **10.1 ▸ Exercise** (Structured Text) to confirm machines and grading work cleanly at `1280 × 720`.
+6. **Protocol activation.** With PLC+ running, run `manual-test\PLCPlus.exe plusbook-plc://item/plc.m5.seal-in?tab=exercise` and confirm the existing window activates and jumps to **5.2 Exercise**.
+
+---
+
 ## Hand-test 23 — LearningCore 3.0.0 full feature preview (Phases E–H), 2026-12-07
 
 **On `learningcore-3.0-pilot`**, `manual-test\PLCPlus.exe` (version **3.0.0**, on **Learning Core 3.0.0**). Use a test learner.

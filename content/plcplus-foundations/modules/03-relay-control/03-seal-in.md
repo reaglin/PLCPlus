@@ -28,7 +28,7 @@ Here **PumpStop** is TRUE while nobody presses it. Find the row where PumpStart 
 
 The Stop button's contacts are closed until it is pressed, so its input is TRUE while all is well. If the wire to it breaks, the input goes FALSE, which is the same as pressing Stop, and the machine stops. A broken wire fails *safe*. That is why the program checks Stop with a normally **open** contact: the contact passes power while the input is TRUE (not pressed). The Reference tab explains this again; it catches out almost everyone once.
 
-## Practise
+## Practice
 
 Open the **Example** tab and run the pump: press Start, let go, then press Stop. Then choose *A common mistake* in Program: it checks Stop with a normally closed contact, because it is "a stop button". Press Start and see what happens, and why. In module 5 you will write the seal-in yourself, for a motor.
 

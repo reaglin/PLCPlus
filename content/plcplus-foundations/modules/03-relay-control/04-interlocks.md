@@ -23,7 +23,7 @@ So whichever starts first locks the other out. In a relay panel this is often do
 
 Each direction also needs to stop on its own at the end of its travel. A **limit switch** at the top and one at the bottom do that: each is a normally closed contact in its direction's rung, so reaching the limit breaks the rung.
 
-## Practise
+## Practice
 
 The **Example** tab runs a conveyor motor that can run forward or in reverse: two seal-ins, one per direction, each with an interlock. Press Forward, then press Reverse while it is still running: nothing happens until you press Stop. Choose *A common mistake* in Program to see the same circuit without the interlocks: press Forward, then Reverse, and read what the motor says.
 

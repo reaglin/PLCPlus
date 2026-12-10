@@ -11,9 +11,9 @@
       "prompt": "A program writes a status number for the HMI: MOVE 0, then MOVE 1 if Running, then MOVE 2 if Faulted, in that order. The machine is running **and** faulted. What does the HMI show?",
       "options": [
         "2, the fault: the last rung to write the tag in a scan wins",
-        "1",
-        "0",
-        "1 and 2 in turn"
+        "1, running: the first TRUE rung locks the status tag so later MOVE instructions in the scan are skipped",
+        "0, idle: the unconditional MOVE 0 at the top of the routine overrides both conditional rungs below it",
+        "1 and 2 in turn on alternating scans because the HMI reads the status tag between each pair of rungs"
       ],
       "correct": [
         0
@@ -68,9 +68,9 @@
       "prompt": "An emergency stop is pressed and then pulled out. What should the machine do?",
       "options": [
         "Stay stopped until someone presses Reset, and then Start",
-        "Restart where it left off",
-        "Restart after a short delay",
-        "Restart if the guard is shut"
+        "Restart automatically where it left off as soon as the emergency stop button is pulled back out",
+        "Restart automatically after a short safety delay once the emergency stop contacts close again",
+        "Restart by itself as soon as the guard door is closed and all interlocks read TRUE again"
       ],
       "correct": [
         0
@@ -161,9 +161,9 @@
       "prompt": "An Allen-Bradley program has XIO Stop and OTE Motor. What are they in IEC 61131-3 (as in PLC+)?",
       "options": [
         "A normally closed contact -|/|- and a coil -( )-",
-        "A normally open contact and a set coil",
-        "A rising-edge contact and a reset coil",
-        "A compare and a MOVE"
+        "A normally open contact -| |- and a latching set coil -(S)- that holds the output until reset",
+        "A rising-edge contact -|P|- and a reset coil -(R)- that clears the tag on the next scan",
+        "A compare instruction and a MOVE box that copies the input value directly into the output tag"
       ],
       "correct": [
         0

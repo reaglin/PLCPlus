@@ -2,8 +2,8 @@
 id: plc.m11
 number: 11
 title: Troubleshooting
-status: draft
-minutes: 330
+status: ready
+minutes: 295
 prerequisites: [plc.m6]
 outcomes:
   - plc.m11.o1: Follow a troubleshooting method, and use diagnostic tools (live values on the rungs, the wiring list, stepping one scan, forcing, the replay of a failed test) to find where a fault is.

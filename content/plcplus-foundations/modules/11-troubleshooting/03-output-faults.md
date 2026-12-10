@@ -45,7 +45,7 @@ A failed device often shows up somewhere else first. If the fill valve of a tank
 
 A reversing conveyor runs forward but not in reverse. Press Reverse: the Reverse light comes on, the Reverse coil on rung 2 is TRUE, and What every part is doing says the conveyor motor is stopped. RevPB, StopPB and the interlock all passed power, so the inputs and the program are fine. The light is lit by the same Reverse tag, so the PLC is asking for reverse. The fault is in the reverse contactor or its wiring.
 
-## Practise
+## Practice
 
 On the **Example** tab is the reversing conveyor from module 5, working. Run it forward, then stop it, and right-click the **Reverse** coil: choose **Force Reverse ON**. The motor runs in reverse, though the program did not ask it to, and the rung shows FORCED. That is how a technician checks an output: if the device moves when forced, it works. Choose **Remove the force**, or press **Reset**.
 

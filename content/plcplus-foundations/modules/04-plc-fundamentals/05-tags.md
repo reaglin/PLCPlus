@@ -64,7 +64,7 @@ Micro800 controllers name their built-in points another way again, such as `_IO_
 - Be consistent: PB for push buttons, a noun for an output (**FillValve**).
 - No spaces. Many PLCs do not allow them.
 
-## Practise
+## Practice
 
 Open the **Example** tab: one button that turns a work light on and off. Open **The wiring: which tag is which**. In PLC+ that list *is* the tag list for the machine's inputs and outputs: LightPB is an input and WorkLight an output. Pulse is a memory tag, so it is not in the list. Press the button and watch all three on the rungs. Pulse is TRUE for only one scan; to catch it, press **Pause**, tick **keep pressed** under the Light button, and press **Step one scan**: Pulse is TRUE. Press **Step one scan** again and it is FALSE, though the button is still held. (The `-|P|-` contact that does this is explained in 5.5.) Then answer the questions on the **Exercise** tab.
 

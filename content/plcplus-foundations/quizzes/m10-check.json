@@ -36,9 +36,9 @@
       "prompt": "`IF Level > 90.0 THEN Alarm := TRUE; END_IF;` runs every scan. The level rises to 95, then falls to 40. What is Alarm?",
       "options": [
         "TRUE: nothing ever sets it back to FALSE",
-        "FALSE: the IF is FALSE now",
-        "It flickers",
-        "The program will not run"
+        "FALSE: once the IF condition becomes FALSE on the next scan, Structured Text automatically resets Alarm",
+        "It flickers TRUE and FALSE on alternating scans while the level remains below the 90.0 threshold",
+        "The program will not run because Structured Text refuses any IF statement that omits an ELSE branch"
       ],
       "correct": [
         0
@@ -84,9 +84,9 @@
       "prompt": "`Cells : ARRAY[1..4] OF INT;` and `FOR i := 0 TO 4 DO Sum := Sum + Cells[i]; END_FOR;`. What happens?",
       "options": [
         "The PLC stops with an index fault: Cells[0] does not exist",
-        "It adds up four cells and ignores 0",
-        "It adds five cells",
-        "Sum is always 0"
+        "It adds up the four valid array elements and silently ignores the out-of-range index 0 on the first pass",
+        "It adds five elements by automatically extending the array down to index 0 with a default value of zero",
+        "Sum stays at 0 because a FOR loop whose starting index is outside the array bounds skips its entire body"
       ],
       "correct": [
         0
@@ -116,9 +116,9 @@
       "prompt": "Two pumps use one function block, `P1, P2 : PumpControl;`, and the block has a TON inside it. How many timers are there?",
       "options": [
         "Two: each instance has its own",
-        "One, shared by both pumps",
-        "None until it is called",
-        "Four"
+        "One shared timer instance that both pumps overwrite whenever their blocks are called in the same scan",
+        "None until both pump instances have been called on at least two consecutive scans of the program",
+        "Four: two timers inside each function block instance so the block can track both on-delay and off-delay"
       ],
       "correct": [
         0

@@ -42,7 +42,7 @@ A broken wire always reads FALSE. So a signal that must stop the machine, such a
 
 A limit switch or float switch is just a contact: two wires, in series with the input. Electronic sensors such as a prox or a photo eye need power to run, so most are **three-wire**: +24 V, 0 V, and an output wire to the input point. The output is either PNP (sourcing) or NPN (sinking), and must match the input module (item 4.2). Some electronic sensors are two-wire, wired in series like a switch; they let a small current through even when off, which can confuse some input modules.
 
-## Practise
+## Practice
 
 Open the **Example** tab: an overheat alarm. Its temperature switch is a sensor: a thermostat whose contact closes when the oven is too hot (in PLC+ you turn it by hand, to play the oven). Turn it to Too hot and watch Overheat turn TRUE on the rungs. Then ask: if the wire to this switch broke, what would Overheat read, and would anyone know? (It would read FALSE, the same as Normal, so nobody would know: this switch fails unsafe. A real overheat switch is wired normally closed, like a Stop button.) The `-(S)-` and `-(R)-` coils in its program are explained in 5.4; for now, watch the Overheat contact. You will meet the conveyor's proximity sensor and photo eye in module 5. Then answer the questions on the **Exercise** tab.
 

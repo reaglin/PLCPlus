@@ -8,8 +8,8 @@
     <Version>$(PlcPlusVersion)</Version>
     <AssemblyVersion>$(PlcPlusVersion).0</AssemblyVersion>
     <FileVersion>$(PlcPlusVersion).0</FileVersion>
-    <!-- The Learning Core packages' version, one place for every project (upgraded to 3.0.0, Phases A-H). -->
-    <LearningCoreVersion>3.0.0</LearningCoreVersion>
+    <!-- The Learning Core packages' version, one place for every project (upgraded to 3.1.2). -->
+    <LearningCoreVersion>3.1.2</LearningCoreVersion>
   </PropertyGroup>
 
   <PropertyGroup>

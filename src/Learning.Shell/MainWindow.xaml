@@ -78,9 +78,9 @@
                 <Separator />
                 <MenuItem Header="_Check a report (for instructors)…" Click="CheckReport_Click"
                           ToolTip="For instructors: checks that a PLC+ progress report (PDF) or result line is genuine and was not changed, and makes a class code" />
-                <MenuItem Header="Export My _Study Guide…" Click="ExportStudyGuide_Click"
+                <MenuItem Header="Export my study _guide…" Click="ExportStudyGuide_Click"
                           ToolTip="Export a personalized PDF or Markdown study guide built from your notes, takeaways, key terms, and confused marks" />
-                <MenuItem Header="Export P_ortfolio &amp; Certificate…" Click="ExportPortfolio_Click"
+                <MenuItem Header="Export port_folio and certificate…" Click="ExportPortfolio_Click"
                           ToolTip="Export a replayable HTML/Markdown work portfolio and a cryptographically signed PDF completion certificate" />
                 <Separator />
                 <MenuItem Header="E_xit" Click="Exit_Click" ToolTip="Closes PLC+. Your progress and My program are saved in your progress file first." />
@@ -95,7 +95,7 @@
                           ToolTip="Add links to your course in the LMS (Canvas, Brightspace …) and to the course website, from your instructor (optional)" />
                 <MenuItem Header="Load a course _pack…" Click="LoadCoursePack_Click"
                           ToolTip="Load an instructor's .coursepack overlay for due dates, class announcements, custom notes, and schedule" />
-                <MenuItem Header="Redeem an _access code…" Click="LabAdmin_Click"
+                <MenuItem x:Name="RedeemAccessCodeItem" Header="Redeem an _access code…" Click="LabAdmin_Click" Visibility="Collapsed"
                           ToolTip="Enter an offline institutional or bookstore access code (PBK1.…) or manage shared lab settings" />
                 <Separator />
                 <MenuItem Header="_Switch learner" InputGestureText="Ctrl+Shift+L" Click="SwitchLearner_Click"
@@ -104,9 +104,9 @@
             <MenuItem Header="_Go">
                 <MenuItem Header="_Quick search…" InputGestureText="Ctrl+K" Command="{x:Static local:MainWindow.QuickSearch}"
                           ToolTip="Search across lessons, glossary, labs, reference sheets, outcomes, tools, and your notes (Ctrl+K)" />
-                <MenuItem Header="_5-Minute Daily Review…" Click="DailyReview_Click"
+                <MenuItem Header="_5-minute daily review…" Click="DailyReview_Click"
                           ToolTip="Review due flashcards, confused marks, outcomes needing review, and missed prompts" />
-                <MenuItem Header="Bookmark this _page" InputGestureText="Ctrl+D" Command="{x:Static local:MainWindow.ToggleBookmark}" ToolTipService.ShowOnDisabled="True"
+                <MenuItem Header="_Bookmark this page" InputGestureText="Ctrl+D" Command="{x:Static local:MainWindow.ToggleBookmark}" ToolTipService.ShowOnDisabled="True"
                           ToolTip="Toggle a bookmark on the current item (Ctrl+D)" />
                 <Separator />
                 <MenuItem Header="_My progress" InputGestureText="Ctrl+Shift+Home" Command="{Binding ShowDashboardCommand}"
@@ -136,12 +136,12 @@
                 <MenuItem Header="L_aboratory tab" InputGestureText="Ctrl+4" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="3" />
                 <MenuItem Header="Re_view tab" InputGestureText="Ctrl+5" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="4" />
                 <MenuItem Header="_Reference tab" InputGestureText="Ctrl+6" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="5" />
-                <MenuItem Header="My notes ta_b" InputGestureText="Ctrl+7" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="6" />
+                <MenuItem Header="M_y notes tab" InputGestureText="Ctrl+7" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="6" />
                 <MenuItem x:Name="AiTabMenuItem" Header="As_k the AI tab (optional)" InputGestureText="Ctrl+8" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="7"
                           ToolTip="Optional: ask an AI about this item; PLC+ works fully without it (Ctrl+8)" />
                 <MenuItem Header="Pr_int tab" InputGestureText="Ctrl+9" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="8"
                           ToolTip="The whole module as text, to print or save (Ctrl+9)" />
-                <MenuItem Header="Fee_dback tab" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="9"
+                <MenuItem Header="_Feedback tab" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="9"
                           ToolTip="Send feedback about this page to Dr. Ron Eaglin, or see what reader feedback has changed in PLC+" />
                 <Separator />
                 <MenuItem x:Name="CourseTextItem" Header="My course _website" Click="CourseText_Click"
@@ -157,9 +157,9 @@
                 <Separator />
                 <MenuItem Header="Reading _theme" ToolTip="Choose a WCAG AA reading color theme (saved in your progress file)">
                     <MenuItem x:Name="ThemeLightItem" Header="_Light" IsCheckable="True" IsChecked="True" Click="ThemeLight_Click" />
-                    <MenuItem x:Name="ThemeSepiaItem" Header="_Warm Sepia" IsCheckable="True" Click="ThemeSepia_Click" />
+                    <MenuItem x:Name="ThemeSepiaItem" Header="_Warm sepia" IsCheckable="True" Click="ThemeSepia_Click" />
                     <MenuItem x:Name="ThemeDarkItem" Header="_Dark" IsCheckable="True" Click="ThemeDark_Click" />
-                    <MenuItem x:Name="ThemeHighContrastItem" Header="_High Contrast" IsCheckable="True" Click="ThemeHighContrast_Click" />
+                    <MenuItem x:Name="ThemeHighContrastItem" Header="_High contrast" IsCheckable="True" Click="ThemeHighContrast_Click" />
                 </MenuItem>
                 <MenuItem x:Name="MeasureMenuItem" Header="Comfortable reading _width (70 ch)" IsCheckable="True" Click="MeasureComfort_Click"
                           ToolTip="Keeps lesson text within a comfortable 65–75 character reading measure" />
@@ -197,13 +197,13 @@
                 <MenuItem Header="For _instructors" ToolTip="Offline batch grading, class heatmap, course pack builder, syllabus alignment, Gamify+ deck export, and campus lab tools">
                     <MenuItem Header="Instructor _Dashboard (Batch Grade &amp; Heatmap)…" Click="InstructorDashboard_Click"
                               ToolTip="Verify a folder of student PDFs or ResultLines, export Canvas/D2L/Blackboard CSV, and inspect the Class Heatmap &amp; Confusion Radar" />
-                    <MenuItem Header="Course Pack _Builder…" Click="CoursePackBuilder_Click"
+                    <MenuItem Header="Course pack _builder…" Click="CoursePackBuilder_Click"
                               ToolTip="Create a signed .coursepack with custom module order, due dates, notes, and edition pinning" />
                     <MenuItem Header="Export _syllabus &amp; outcome alignment…" Click="SyllabusExport_Click"
                               ToolTip="Export a faculty adoption packet with weekly schedule, OutcomeMap alignment, and lab equipment list" />
                     <MenuItem Header="Export review deck for _Gamify+…" Click="ExportGamifyDeck_Click"
                               ToolTip="Export key terms, takeaways, and review questions directly into Gamify+ JSON format" />
-                    <MenuItem Header="Campus _lab &amp; institutional access codes…" Click="LabAdmin_Click"
+                    <MenuItem Header="Campus _lab and access codes…" Click="LabAdmin_Click"
                               ToolTip="Redeem offline institutional access codes, configure idle lock, and manage shared lab profiles" />
                 </MenuItem>
                 <Separator />
@@ -284,7 +284,11 @@
                     </TextBlock>
                     <TextBlock Text="An item's tabs" FontWeight="SemiBold" Margin="0,6,0,2" />
                     <TextBlock Style="{StaticResource Lead}">
-                        Learn: read the lesson. Example: a working program on a machine like the exercise's (not the same one): run it, and see a common mistake. Exercise: write your own program and check it, or answer practice questions. Laboratory: the lab exercise you do live on the real PLC, when the item has one. Review: the key takeaways, key terms, flashcards and a self-test that counts for nothing. Reference: the symbols and rules the item uses, on one page. My notes: your own notes on the item. Ask the AI (optional): a question about the item, answered from its lesson. Print: the whole module as text, to print or save. Feedback: send feedback about this page or see what reader feedback has changed. Pop out gives a tab a window of its own.
+                        Learn: read the lesson. Example: a working program on a machine like the exercise's (not the same one): run it, and see a common mistake. Exercise: write your own program and check it, or answer practice questions. Laboratory: the lab exercise you do live on the real PLC, when the item has one. Review: the key takeaways, key terms, flashcards and a self-test that counts for nothing. Reference: the symbols and rules the item uses, on one page. My notes: your own notes and study marks on the item. Ask the AI (optional): a question about the item or guided study actions, answered from its lesson. Print: the whole module as text, to print or save. Feedback: send feedback about this page or see what reader feedback has changed. Class: shown automatically when you load an instructor's course pack (Learner ▸ Load a course pack…). Pop out gives a tab a window of its own.
+                    </TextBlock>
+                    <TextBlock Text="Finding your way" FontWeight="SemiBold" Margin="0,6,0,2" />
+                    <TextBlock Style="{StaticResource Lead}">
+                        Press Ctrl+K to search across lessons, glossary terms, reference pages and your notes. Press Ctrl+D to bookmark a page, or right-click a paragraph to add a note, highlight or "I'm confused here" mark. Go ▸ 5-minute daily review… opens due flashcards and missed questions. View ▸ Reading theme switches between Light, Warm sepia, Dark and High contrast. Learner ▸ Auto-sync backup folder… mirrors rotating backups automatically. Press ? for all keyboard shortcuts.
                     </TextBlock>
                     <TextBlock Text="Completing an item" FontWeight="SemiBold" Margin="0,6,0,2" />
                     <TextBlock Style="{StaticResource Lead}">
@@ -388,10 +392,10 @@
                     </Expander.Header>
                 <StackPanel Margin="4,4,0,2">
                     <TextBlock x:Name="PathProgress" Text="{Binding TotalsText}" Style="{StaticResource Lead}" Margin="0" Foreground="{DynamicResource InkBrush}"
-                               ToolTip="In the modules written so far. Go ▸ My progress has the detail" />
+                               ToolTip="Go ▸ My progress has the detail" />
                     <TextBlock x:Name="PathTime" Text="{Binding TimeText}" Style="{StaticResource Lead}" Margin="0,2,0,0" Foreground="{DynamicResource InkBrush}"
                                ToolTip="Time counts while you are using PLC+ (a key or the mouse in the last two minutes), not while it sits idle" />
-                    <TextBlock x:Name="PathKey" Text="+ PlusBook Tools · ⚒ Tools · ★ mastered · ✓ complete · ↺ review · ◐ started · ○ not started · – in development" Style="{StaticResource Lead}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap" />
+                    <TextBlock x:Name="PathKey" Text="+ PlusBook Tools · ⚒ Tools · ★ mastered · ✓ complete · ↺ review · ◐ started · ○ not started" Style="{StaticResource Lead}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap" />
                     <!-- Plan W.1: PLC+ is one part, so it has no part rows. W.11 (Ron, 2026-11-25): Collapse Menu says what it does; with no
                          parts it folds the modules, so it is "Fold the modules" (Hide menu, above, hides the whole path). -->
                     <Button x:Name="FoldPartsButton" Content="Fold the modules" Click="FoldParts_Click" Margin="0,6,0,0" HorizontalAlignment="Left"

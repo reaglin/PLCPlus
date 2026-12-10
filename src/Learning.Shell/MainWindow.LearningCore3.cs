@@ -97,13 +97,14 @@ public partial class MainWindow
             SetStatus("Opened Ask the AI (optional) with a Socratic explanation prompt for this question. Preview the exact non-PII text before sending.");
         };
 
-        // Phase F2.2: Layer 2 CoursePack Class tab links
+        // Phase F2.2: Layer 2 CoursePack Class tab links and removal (3.1.2)
         ClassView.OpenUrl = (url, title) => WebPages.Open(url, DialogOwner, title);
         ClassView.NavigateToTarget = targetId =>
         {
             if (_package.FindItem(targetId) is { } it) _vm.Select(it);
             else if (_package.FindModule(targetId) is { } mod) _vm.SelectModule(mod);
         };
+        ClassView.RemoveCoursePack = RemoveActiveCoursePack;
 
         // Phase E.6: '?' opens Keyboard Shortcuts cheat sheet when not typing in a text input
         PreviewKeyDown += (_, e) =>
@@ -314,7 +315,10 @@ public partial class MainWindow
     private void ExportPortfolio_Click(object sender, RoutedEventArgs e)
     {
         if (_session is null) return;
-        new PortfolioDialog(DialogOwner, _package, _session.Data, _places, branding: _branding).ShowDialog();
+        var dlg = new PortfolioDialog(DialogOwner, _package, _session.Data, _places, branding: _branding);
+        dlg.ShowDialog();
+        if (!string.IsNullOrWhiteSpace(dlg.LastExportedPath))
+            SetStatus($"Saved to {dlg.LastExportedPath}.");
     }
 
     // ---- Phase E.6: Reading Themes, Comfort, Shortcuts & Backup Sync -----------------------------------
@@ -387,6 +391,16 @@ public partial class MainWindow
     {
         if (_session is not { } s) return;
         var current = s.Data.Preferences.GetValueOrDefault(BackupSync.FolderPreferenceKey) ?? "";
+        if (current.Length > 0 && !ChoiceWindow.Ask(DialogOwner, "PLC+ — Automatic backups",
+                $"Automatic backups go to {current}.", "Choose another folder for them, or stop automatic backups. Stopping keeps the copies already in that folder.",
+                "Choose another folder…", "Pick a different folder for the automatic copies",
+                "Stop automatic backups", "No more automatic copies; your progress file and Learner ▸ Back up my progress… are unchanged"))
+        {
+            s.Data.Preferences.Remove(BackupSync.FolderPreferenceKey);
+            SaveProgress();
+            SetStatus($"Automatic backups are stopped. The copies already in {current} are still there.");
+            return;
+        }
         var dlg = new OpenFolderDialog
         {
             Title = "PLC+ — Choose optional auto-sync backup folder (e.g., OneDrive or USB)",
@@ -481,6 +495,8 @@ public partial class MainWindow
 
     public void ApplyCoursePack(CoursePack pack, string? sourcePath = null)
     {
+        if (_activeCoursePack is not null)
+            CoursePackOverlay.Remove(_package, _activeCoursePack);
         _activeCoursePack = CoursePackOverlay.Apply(_package, pack, DateTimeOffset.Now, _session?.Data);
         ClassTab.Visibility = Visibility.Visible;
         ClassView.Show(_activeCoursePack, _item);
@@ -492,6 +508,29 @@ public partial class MainWindow
             _vm.Refresh();
         }
         SetStatus($"Loaded course pack “{pack.Title}”. The Class tab is now available.");
+    }
+
+    /// <summary>Removes the active course pack after confirmation, restoring defaults and hiding the Class tab (3.1.2).</summary>
+    public void RemoveActiveCoursePack()
+    {
+        if (_activeCoursePack is null) return;
+        var title = string.IsNullOrWhiteSpace(_activeCoursePack.Pack.Title) ? _activeCoursePack.Pack.Course : _activeCoursePack.Pack.Title;
+        var confirm = MessageBox.Show(DialogOwner,
+            $"Remove the course pack “{title}” from your profile?\n\nThe Class tab will be hidden. Your progress and notes are kept, and you can load the pack again later.",
+            "PLC+ — Remove course pack",
+            MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (confirm != MessageBoxResult.Yes) return;
+        CoursePackOverlay.Remove(_package, _activeCoursePack, _session?.Data);
+        _activeCoursePack = null;
+        ClassView.Show(null, _item);
+        if (ItemTabs.SelectedItem == ClassTab) ItemTabs.SelectedItem = LearnTab;
+        ClassTab.Visibility = Visibility.Collapsed;
+        if (_session is not null)
+        {
+            SaveProgress();
+            _vm.Refresh();
+        }
+        SetStatus($"Removed course pack “{title}”.");
     }
 
     /// <summary>Handles a plusbook-plc:// deep link from CourseBuilder+ or an LMS (Phase G.1).</summary>

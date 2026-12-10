@@ -55,7 +55,7 @@ The Example tab runs the parts washer written this way: one BOOL per step, S0 to
 
 [[ladder: programs/m8-parts-washer-sfc.json]]
 
-## Practise
+## Practice
 
 1. Open the **Example** tab. It starts with *Written as an SFC* chosen in **Program**, above the machine. Press **Start** and watch S0 to S4 take turns, and read each rung's comment: which part of the chart is it? Compare it with *Works*, the same machine with a step number.
 2. Open the **Exercise** tab and answer the questions; press **Check my answers**. These are practice: a wrong answer shows you the right one. This item is complete when you pass its questions.

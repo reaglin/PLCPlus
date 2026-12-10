@@ -2,8 +2,8 @@
 id: plc.m1
 number: 1
 title: Electrical foundations
-status: draft
-minutes: 180
+status: ready
+minutes: 135
 prerequisites: []
 outcomes:
   - plc.m1.o1: Explain voltage, current and resistance, and use Ohm's law to find one from the other two.

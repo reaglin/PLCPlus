@@ -29,7 +29,7 @@ Contacts side by side (in **parallel**) make OR: power can pass along either pat
 
 [[see-example: 1]]
 
-## Practise
+## Practice
 
 Open the **Example** tab. The rungs run live beside the press: press the hand buttons (hold the mouse down on them) and turn the Guard switch, and watch which rungs pass power. A rung that passes power is drawn green and thick, and its parts say TRUE. Then choose *A common mistake* in Program: its two hand buttons are side by side (OR). Try one hand alone to see why that is dangerous.
 

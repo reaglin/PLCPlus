@@ -80,10 +80,10 @@ deadband alarms, on/off, PID and tuning with trends), **10** Structured Text and
 parts in `src/Plc.Scenes/AnalogComponents.cs`; 27 machines from `tools/make-advanced-modules.py` (its source: edit it and run it again); a new
 outcome plc.m12.o4; **ETS1540** mapped as a fifth course; UX and PLC-accuracy reviews fixed; Learning Core 1.40.1; 563 tests.
 ⚠️ Ron: hand-test 20.
-**2.0.0 prepared for the Store 2026-12-01** (the 1.2.0 became 2.0.0 for the core changes, `..\PLUSBOOK-2.0-PACKAGE.md`; plan "The 2.0.0 package"):
-`artifacts\store\PLCPlus_2.0.0.0_x64_bundle.msixupload` (69.6 MB, identity `DeanEaglin.PLC`), the whole book free with no add-ons, ten new
-screenshots (`StoreShotsTests`), the listing in `docs/release/STORE-SUBMISSION.md`, softwareplus.ai/plcplus saying 2.0. ⚠️ Ron: WACK and upload;
-then Claude the rest of the submission.
+**2.0.0 prepared for the Store 2026-12-01** (submitted 2026-12-02; plan "The 2.0.0 package"):
+`artifacts\store\PLCPlus_2.0.0.0_x64_bundle.msixupload` (69.6 MB, identity `DeanEaglin.PLC`), the whole book free with no add-ons, ten screenshots (`StoreShotsTests`), Learning Core 1.40.1.
+**3.0.0 prepared for the Store 2026-12-10** (branch `learningcore-3.0-pilot`; plan "The 3.0.0 package"):
+upgraded to **Learning Core 3.1.2** (shared shell controls, splash screen, dedicated Feedback tab with opt-in diagnostics, Quick Search `Ctrl+K`, Study Marks & Bookmarks, 5-Minute Daily Review, Reading Themes & Comfort, Structured Zero-PII AI Tutor, Study Guide / Portfolio / Signed Certificate exports, Auto-Sync Backups, Instructor Dashboard & Course Packs with clean removal, `plusbook-plc://` protocol activation); all 49 `Learning.Cli check --strict` items fixed (`0 problems`), `ContentValidator` clean, 4 access-key clashes fixed, `Redeem an access code` hidden (free book), **572 / 572 tests pass** (530 engine, 16 editor, 26 shell); `manual-test\PLCPlus.exe` rebuilt; `artifacts\store\PLCPlus_3.0.0.0_x64_bundle.msixupload` (**80.9 MB**, `DeanEaglin.PLC` `3.0.0.0`, family name `DeanEaglin.PLC_xs303fgqvwdg8`, `plusbook-plc`, content `3.0.0` verified); ten redrawn screenshots; `docs/release/STORE-SUBMISSION.md` and `softwareplus.ai/plcplus` updated for 3.0.0. ⚠️ Ron: Hand-test 24, WACK, and Partner Center upload/submit.
 
 **The goal now (Ron, 2026-11-05, D24): the instructors' release.** PLC+ 1.0 on the Microsoft Store, hidden (direct link only), for
 the PLC instructors who give feedback; modules 1–8 and 11 written; a testing guide at softwareplus.ai/plcplus/testing/. Plan phases
