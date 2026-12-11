@@ -73,6 +73,22 @@ repeated prerequisite material are approved. The brief is `..\PLUSBOOK-READINESS
 | RR.13 | **Both reviews, fixed**: UX (walkthrough + heuristics, 0 critical, 6 major, 16 minor: all major fixed, 2 minor left as recorded; `docs/ux-reviews/2026-12-01-modules-9-10-12.md`) and a PLC instructor's accuracy review (3 errors, 12 misleading, 13 improvements: all fixed; `docs/PLC-REVIEW-MODULES-9-10-12.md`; among them a new outcome **plc.m12.o4** for the dialects, Reset acting on release in the safety item, *On Studio 5000* sections in module 10, `**` above the minus sign, partial mappings marked) | ⚠️ Fixed 2026-12-01; Ron: hand-test 20 |
 | RR.14 | **The outcomes and ETS1540**: `tools/make_outcomes.py` rerun — 44 outcomes, every one taught and tested; **ETS1540**'s guide (published at the book's request 2026-12-01) saved in `docs/sources/guides/ets1540.txt` and mapped as a fifth course on every module's page; `plc.m12.o3` (drives) meets ETS1542C's VFD outcome; gaps left to the course: robots, vision, supply chain, SCADA, servo motion, IIoT, OT security. Learning Core **1.40.1**. Tests: engine 530, editor 16, window 17 (563). softwareplus.ai/plcplus, help, testing guide and review site updated | ⚠️ Ron: the mapping (REVIEW-LIST 2) |
 
+## The 3.1.0 package: waits for the Resources tab (Ron, 2026-12-11)
+
+Ron, 2026-12-11: *"We are going to wait until the Resources tab for PLC+ is complete before building."* The release is renumbered
+**3.1.0.0** (it moves to the newer Learning Core that has the tab); the 3.0.0.0 package is not submitted. The Resources tab is
+portfolio rule **W.19** (`..\.agents\skills\plusbook-resources\`): outside learning resources for each module (websites, videos,
+books, lab equipment, simulations, OER, standards, software, audio, societies). Ron: *"I have Neon in Antigravity working on doing
+the research and finding the resources. These are added to a JSON and md file. Claude sessions will use these to actually build
+the tabs into the software. … I am doing them in alphabetic order."*
+
+| # | Task | Done when |
+|---|---|---|
+| 3.1.1 | **The resources research** for PLC+'s twelve modules: `docs/resources.json` and `docs/RESOURCES.md`, done by Neon in Antigravity (the books in alphabetical order). Not Claude's work | ⬜ The two files are in `docs/` |
+| 3.1.2 | **Learning Core with the Resources tab (W.19)**: built in another session, not here | ⬜ A Learning Core 3.x with the tab is in `C:\nuget-local` |
+| 3.1.3 | **Claude: the Resources tab in PLC+**: move to that Learning Core; `docs/resources.json` into `content/plcplus-foundations/resources.json` (the skill's `references/resources-schema.md`); version **3.1.0** (`Directory.Build.props`, `manifest.json`); tests, the strict check, UX review of the tab; `manual-test\PLCPlus.exe`, the 3.1.0.0 package, screenshots, listing and site | ⬜ after 3.1.1 and 3.1.2 |
+| 3.1.4 | **Ron: hand-test, WACK and Partner Center upload of 3.1.0.0**; then Claude the rest of the submission, `RELEASES.md`, and once live the tag `v3.1.0` | ⬜ after 3.1.3 |
+
 ## The 3.0.0 package (Ron, 2026-12-10)
 
 Ron, 2026-12-09/10: *"Every release on the new Learning Core (3.x) is numbered 3.x.x.x"* and *"Lets get PLC+ 3.0.0.0 completed."* Built on `learningcore-3.0-pilot` with **Learning Core 3.1.2** (full Phases A–H plus 3.1.2 polish). PLC+ remains 100% free with no add-ons.
@@ -81,7 +97,7 @@ Ron, 2026-12-09/10: *"Every release on the new Learning Core (3.x) is numbered 3
 |---|---|---|
 | 3.0.1 | **Learning Core 3.1.2 & strict release gate**: `Directory.Build.props` at `PlcPlusVersion` `3.0.0` / `LearningCoreVersion` `3.1.2`; `content/plcplus-foundations/manifest.json` at `3.0.0`; `plusbook-plc` URI protocol declared in `packaging/AppxManifest.xml`; all 49 `Learning.Cli check --strict` items resolved (12 modules `status: ready`, 11 module minute sums, 23 US-spelling files, 3 module-check option-length balances) → **0 problems**; `ContentValidator` clean; 4 duplicate access keys fixed, sentence-case menus, `Redeem an access code` hidden (free book), `ClassView.RemoveCoursePack` & stop-backups & portfolio status wired, stale `"written so far"` / `"in development"` copy removed; **572 / 572 tests pass** (engine 530, editor 16, shell 26 including `PlusBookUiAudit` & `StoreShotsTests`) | ⚠️ Built & verified 2026-12-10 |
 | 3.0.2 | **Artifacts & site**: `manual-test\PLCPlus.exe` republished as `3.0.0`; `artifacts\store\PLCPlus_3.0.0.0_x64_bundle.msixupload` (**80.9 MB** / 84,805,827 bytes; bundle 81.9 MB, symbols 0.2 MB) built and inspected (`DeanEaglin.PLC` `3.0.0.0`, family name `DeanEaglin.PLC_xs303fgqvwdg8`, `plusbook-plc`, content `3.0.0`); ten `1427 × 864` screenshots redrawn; `docs/release/STORE-SUBMISSION.md` and `docs/MANUAL-TESTING.md` (Hand-test 24) updated; `softwareplus.ai/plcplus` (home, help, privacy) updated and deployed (`-Only plcplus`) | ⚠️ Built 2026-12-10 |
-| 3.0.3 | **Ron: Hand-test 24, WACK & Partner Center upload**: test `manual-test\PLCPlus.exe` (`docs/MANUAL-TESTING.md` Hand-test 24), run `.\packaging\run-wack.ps1` (administrator) on `artifacts\store\PLCPlus_3.0.0.0_x64_bundle.msixupload`, upload & submit 3.0.0 in Partner Center (listing §11, screenshots §8, testers' notes §10), merge `learningcore-3.0-pilot` and tag `v3.0.0` once live | ⚠️ Ron |
+| 3.0.3 | **Ron: Hand-test 24, WACK & Partner Center upload**: test `manual-test\PLCPlus.exe` (`docs/MANUAL-TESTING.md` Hand-test 24), run `.\packaging\run-wack.ps1` (administrator) on `artifacts\store\PLCPlus_3.0.0.0_x64_bundle.msixupload`, upload & submit 3.0.0 in Partner Center (listing §11, screenshots §8, testers' notes §10), merge `learningcore-3.0-pilot` and tag `v3.0.0` once live | ❌ Not submitted: the release waits for the Resources tab and becomes 3.1.0.0 (Ron, 2026-12-11; section 3.1.0). `learningcore-3.0-pilot` merged to `main` 2026-12-11 and the branch deleted |
 
 ## The 2.0.0 package (Ron, 2026-12-01)
 
