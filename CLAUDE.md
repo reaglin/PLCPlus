@@ -82,8 +82,9 @@ outcome plc.m12.o4; **ETS1540** mapped as a fifth course; UX and PLC-accuracy re
 ⚠️ Ron: hand-test 20.
 **2.0.0 prepared for the Store 2026-12-01** (the 1.2.0 became 2.0.0 for the core changes, `..\PLUSBOOK-2.0-PACKAGE.md`; plan "The 2.0.0 package"):
 `artifacts\store\PLCPlus_2.0.0.0_x64_bundle.msixupload` (69.6 MB, identity `DeanEaglin.PLC`), the whole book free with no add-ons, ten new
-screenshots (`StoreShotsTests`), the listing in `docs/release/STORE-SUBMISSION.md`, softwareplus.ai/plcplus saying 2.0. ⚠️ Ron: WACK and upload;
-then Claude the rest of the submission.
+screenshots (`StoreShotsTests`), the listing in `docs/release/STORE-SUBMISSION.md`, softwareplus.ai/plcplus saying 2.0. Submitted 2026-12-02;
+**live on the Microsoft Store by 2026-12-11** (Ron), tagged `v2.0.0`. **Next: 3.0.0.0 on Learning Core 3.x**, to publish soon (Ron, 2026-12-11);
+its work is on the branch `learningcore-3.0-pilot` (`c037e9c`, release readiness on Learning Core 3.1.2, 2026-12-10).
 
 **The goal now (Ron, 2026-11-05, D24): the instructors' release.** PLC+ 1.0 on the Microsoft Store, hidden (direct link only), for
 the PLC instructors who give feedback; modules 1–8 and 11 written; a testing guide at softwareplus.ai/plcplus/testing/. Plan phases
