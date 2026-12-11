@@ -2,8 +2,8 @@
 id: plc.m9
 number: 9
 title: Analog and process control
-status: draft
-minutes: 330
+status: ready
+minutes: 340
 prerequisites: [plc.m7]
 outcomes:
   - plc.m9.o1: Scale a 4–20 mA analog signal to engineering units (and explain the other ranges, such as 0–10 V), tell a broken wire from a real reading, and raise alarms on it with a deadband.

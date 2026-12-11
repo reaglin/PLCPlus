@@ -66,7 +66,7 @@ END_VAR
 
 ## On Studio 5000
 
-Studio 5000's Structured Text is IEC 61131-3 ST with Rockwell's differences. The statements and operators of this item are the same. But a routine has **no VAR block**: every tag, the routine's own included, is created in the controller's or program's **tag database**. And some editions (Mini, Lite) do not include Structured Text at all: check your lab's licence.
+Studio 5000's Structured Text is IEC 61131-3 ST with Rockwell's differences. The statements and operators of this item are the same. But a routine has **no VAR block**: every tag, the routine's own included, is created in the controller's or program's **tag database**. And some editions (Mini, Lite) do not include Structured Text at all: check your lab's license.
 
 ## How to do it
 

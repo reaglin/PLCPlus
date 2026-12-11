@@ -61,7 +61,7 @@ Every motor, transformer and power supply has a **nameplate** with its ratings. 
 
 A 24 V DC power supply's nameplate gives its output current, such as 5 A. Add up the current of everything on it (as in the last item) to make sure it is enough.
 
-## Practise
+## Practice
 
 Open the **Exercise** tab and answer its practice questions: match each kind of power to its use, and read a frequency and a nameplate. The Reference tab has AC and DC in a panel on one page.
 

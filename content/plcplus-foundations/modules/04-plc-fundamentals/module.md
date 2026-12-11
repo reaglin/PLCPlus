@@ -2,8 +2,8 @@
 id: plc.m4
 number: 4
 title: PLC fundamentals
-status: draft
-minutes: 200
+status: ready
+minutes: 165
 prerequisites: [plc.m3]
 outcomes:
   - plc.m4.o1: Name the parts of a PLC (power supply, processor, memory, input and output modules, rack, programming software) and say what each does.

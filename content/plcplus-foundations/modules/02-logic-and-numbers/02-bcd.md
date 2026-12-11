@@ -69,7 +69,7 @@ Four bits have sixteen codes, 0000 to 1111. BCD uses only ten of them. The six c
 
 The waste adds up. Sixteen bits in BCD hold 0 to 9,999. The same sixteen bits in plain binary hold 0 to 65,535. BCD is used because it is easy for simple devices, not because it is efficient.
 
-## Practise
+## Practice
 
 Open the **Exercise** tab for six practice questions: write numbers in BCD, read BCD back, spot a code that cannot be BCD, and count the inputs a set of thumbwheels needs. Type BCD answers in groups of four, such as `0010 0101`; the spaces are optional.
 

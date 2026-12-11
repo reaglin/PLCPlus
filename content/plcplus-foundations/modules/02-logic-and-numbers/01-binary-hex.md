@@ -96,7 +96,7 @@ IEC writes hex as `16#FF`; you will also see 0xFF (in C and on many drives) and 
 
 INT and DINT use their top bit for the sign (plus or minus); module 7 explains how. Counted without a sign, 16 bits hold 0 to 65,535, which is `16#FFFF`.
 
-## Practise
+## Practice
 
 Open the **Exercise** tab for six practice questions: write numbers in binary and hex, read them back in decimal, and read an input module's word. Type a binary answer with only 0s and 1s (spaces are fine: 0010 1101). Type a hex answer with 0–9 and A–F; 16#, 0x and a trailing h are accepted. Each answer tells you why, and shows the right one when yours is wrong. Use the Reference tab for the 0–15 table.
 

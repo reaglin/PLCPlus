@@ -13,6 +13,76 @@ Record each step as ✅ / ❌ with a note. A ❌ or a note goes back into `docs/
 
 ---
 
+## Hand-test 24 — PLC+ 3.0.0 release readiness (Learning Core 3.1.2), 2026-12-10
+
+**On `learningcore-3.0-pilot`**, `manual-test\PLCPlus.exe` (version **3.0.0**, on **Learning Core 3.1.2**, matching `artifacts\store\PLCPlus_3.0.0.0_x64_bundle.msixupload`). Quick final smoke test before WACK and Partner Center upload:
+
+1. **Startup, About & sidebar polish.** Launch `manual-test\PLCPlus.exe`. Confirm the splash screen opens promptly, **Help ▸ About PLC+…** shows **3.0.0** and **LearningCore 3.1.2**, and the green **PlusBook Learning** block shows `0 of 69 items · 0 of 12 modules complete` with no stale *"written so far"* or *"in development"* text.
+2. **Menus & free-book hygiene.** Open **File**, **Learner**, **Go**, **View**, and **Help ▸ For instructors**: confirm sentence-case labels, no duplicate underlined access keys (`Alt` key), **Learner ▸ Redeem an access code…** is hidden (PLC+ is 100% free), and **Help ▸ For instructors ▸ Campus lab and access codes…** shows the plain-English free-book message.
+3. **Course pack load & clean removal.** Create a quick test `.coursepack` in **Course pack builder…**, load it via **Learner ▸ Load a course pack…**, confirm the **Class** tab appears, then click **Remove** on the Class tab and verify the tab disappears and any optional-module markers restore cleanly.
+4. **Feedback tab & F1 Help.** Open **5.2 ▸ Feedback**: confirm **About this page (5.2)** is checked and **Include technical details…** is **unchecked by default**. Press **F1** and confirm Help describes the **Class** tab, **Feedback** tab, and 3.0 shortcuts (`Ctrl+K`, `Ctrl+D`, `?`).
+5. **Core 3.0 features & machines sanity.** Press `Ctrl+K` (Quick Search), switch **View ▸ Reading theme** (Warm sepia / Dark / High contrast), open **5.2 ▸ Examples** and **10.1 ▸ Exercise** (Structured Text) to confirm machines and grading work cleanly at `1280 × 720`.
+6. **Protocol activation.** With PLC+ running, run `manual-test\PLCPlus.exe plusbook-plc://item/plc.m5.seal-in?tab=exercise` and confirm the existing window activates and jumps to **5.2 Exercise**.
+
+---
+
+## Hand-test 23 — LearningCore 3.0.0 full feature preview (Phases E–H), 2026-12-07
+
+**On `learningcore-3.0-pilot`**, `manual-test\PLCPlus.exe` (version **3.0.0**, on **Learning Core 3.0.0**). Use a test learner.
+
+1. **Quick Search (`Ctrl+K`, Phase E.2).** Press `Ctrl+K` (or **Go ▸ Quick search…**): search for `"seal-in"`, `"timer"`, or a glossary term/note. Confirm instant filtering across lessons, glossary, tools, and notes, and pressing Enter jumps directly to the match.
+2. **Study Marks & Bookmarks (Phase E.1).** On **5.2 Learn**, right-click a paragraph and test **Mark “I'm confused here”**, **Highlight this paragraph**, and **Bookmark this page** (`Ctrl+D`). Confirm inline markers appear, `My notes` shows the bookmark badge `🔖` and filter chips, and `Go ▸ My notes` lists all marks.
+3. **5-Minute Daily Review & SM-2 Flashcards (Phase E.4).** Open **5.2 ▸ Review**, rate 1–2 flashcards (`Again` / `Good`), then open **Go ▸ My progress** (confirm the **5-Minute Daily Review** banner appears) and click **Start 5-Minute Daily Review…** (or **Go ▸ 5-Minute Daily Review…**).
+4. **Reading Themes & Comfort (Phase E.6).** Try **View ▸ Reading theme** (**Light**, **Warm Sepia**, **Dark**, **High Contrast**), plus **Comfortable reading width (70 ch)** and **Dyslexia-friendly line spacing**. Sign out and back in: confirm your theme and comfort settings persist.
+5. **Structured Zero-PII AI Tutor (Phase E.3).** Open **5.2 ▸ Ask the AI (optional)** (`Ctrl+8`). Click a one-click study action (e.g., **Explain another way**, **Socratic hint**, **Quick concept check**), expand **Preview exact non-PII text & cost estimate before sending**, and verify zero learner PII appears. Also test clicking **Ask AI to explain this error** on a missed quiz question.
+6. **Study Guide & Portfolio / Certificate Exports (Phases E.5 & H.3).**
+   - **File ▸ Export My Study Guide…** — export a personalized PDF or Markdown study guide.
+   - **File ▸ Export Portfolio & Certificate…** — export a replayable HTML/Markdown work portfolio and a cryptographically signed landscape PDF completion certificate.
+7. **Auto-Sync Backup Folder & Keyboard Shortcuts (Phase E.6).**
+   - Press `?` (or **Help ▸ Keyboard shortcuts…**) to open the shortcuts cheat sheet.
+   - **Learner ▸ Auto-sync backup folder…** — point to a test folder, make an edit/note, and verify `.bak1` appears automatically.
+8. **Instructor Suite & Integrations (`Help ▸ For instructors`, Phases F & G).**
+   - **Instructor Dashboard (Batch Grade & Heatmap)…** — verify batch PDF/ResultLine verification, Canvas/D2L/Blackboard CSV export, and Class Heatmap.
+   - **Course Pack Builder…** — create a `.coursepack`, then load it via **Learner ▸ Load a course pack…** and verify the **Class** tab appears with announcements/schedule.
+   - **Export syllabus & outcome alignment…** — generate an adoption packet.
+   - **Export review deck for Gamify+…** — save a `plc-gamify-deck.json` deck.
+   - **Campus lab & institutional access codes…** (also **Learner ▸ Redeem an access code…**) — inspect lab settings & offline access-code dialog.
+9. **Protocol Activation (`plusbook-plc://`, Phase G.1).** Run `manual-test\PLCPlus.exe plusbook-plc://item/plc.m5.seal-in?tab=exercise` while PLC+ is already running and confirm it activates the existing window and jumps directly to 5.2 Exercise.
+10. **About & `1280 × 720` sanity.** Open **Help ▸ About PLC+…** and confirm version **3.0.0** / **LearningCore 3.0.0** and clean fit at `1280 × 720`.
+
+---
+
+## Hand-test 22 — LearningCore 2.0.0 pilot (Phase C shared shell controls & About), 2026-12-07
+
+**On `learningcore-2.0-pilot`**, `manual-test\PLCPlus.exe` (version **2.0.0**, on **Learning Core 2.0.0**, replacing ~2,600 lines of duplicated local shell code across `MarkdownView`, `QuizView`, `Reader`, `ReviewParts`, `TextbookDialogs`, `NotesPanel`, and `AboutWindow`). Use a test learner.
+
+1. **Lessons, callouts & widgets (`MarkdownView`).** Open **5.2** and **10.1** on **Learn**, **Reference**, and **Review**. Confirm tables, bold+code formatting, ladder/ST diagrams, `[[see-example]]` buttons, and dotted glossary key-term links render cleanly and click through to the Glossary.
+2. **Glossary & Back button (`GlossaryPanel`).** Click a dotted key term in **5.2**, verify the Glossary opens to that term with **Used in** links, and click **← Back** to confirm you return to **5.2**.
+3. **Read Aloud & voice settings (`Reader` + `ReaderSettingsWindow`).** Click **🔊 Read** on **5.2** (confirm ladder symbols are spoken in words, Pause/Go on/Stop work cleanly), and open **View ▸ Reader voice and speed…** (confirm PLC+'s seal-in sample sentence plays cleanly).
+4. **Quizzes & Question Feedback link (`QuizView`).** Open a module check (e.g., **5.6**), verify questions grade cleanly, find-the-fault machines still run, and clicking *"Think this question has an error? Send feedback…"* opens the **Feedback** tab pre-filled with that question's ID when technical details are ticked.
+5. **My notes & Ask the AI (`NotesPanel` + `NoteDialog`).** Right-click a paragraph in **5.2** ▸ **Add a note to this paragraph…**, confirm the `✎` marker appears and clicking it highlights the note on **My notes** with `▶ The note you went to`. Verify **Ask the AI (optional)** tab opens cleanly and **My notes** in the left path searches across items.
+6. **Help ▸ About (`PlusBookAboutWindow`).** Open **Help ▸ About PLC+…** (both from the start screen and main window): verify version + LearningCore `2.0.0`, Dr. Ron Eaglin's photo/tagline, links, and `1280 × 720` fit.
+
+---
+
+## Hand-test 21 — LearningCore 1.42.0 pilot (Phases A & B: fast start, splash, Feedback tab with opt-in diagnostics, What's new), 2026-12-06
+
+**On `learningcore-1.42-pilot`**, `manual-test\PLCPlus.exe` (version **2.0.0**, on **Learning Core 1.42.0**, built with automatic ReadyToRun from `Eaglin.Learning.Wpf.props`). Use a test learner.
+
+1. **Splash screen & startup feel (W.15 + W.17).** Double-click `manual-test\PLCPlus.exe`. Does the steel-blue **PLC+** splash screen (ladder-rung icon, *"Loading the book…"*, *"Created by Dr. Ron Eaglin / SoftwarePlus.ai"*, and *"a PlusBook"* lockup) appear immediately and disappear smoothly as soon as the main window paints?
+2. **Double-click guard (`StartupGuard`).** Close PLC+, then quickly double-click `manual-test\PLCPlus.exe` twice in a row before the main window opens. Does only one copy open (bringing the first copy forward rather than stacking two windows)?
+3. **Glossary responsiveness (B.1 lazy `GlossaryUsedIn`).** Sign in and open **Go ▸ Glossary** (or click a dotted key term in any lesson, e.g. 5.2). Does the glossary open briskly, list all key terms, and jump cleanly via **Used in** buttons?
+4. **Dedicated Feedback tab & opt-in technical details (W.16+, Decision D5).** Open item **5.2**, switch to **Exercise**, then open the new **Feedback** tab (after **Print**, or **Go ▸ Feedback tab**).
+   - Verify **About this page (5.2)** is checked and **Include technical details to help reproduce this issue** is **unchecked by default**.
+   - Click **Send feedback…** (don't submit): verify the browser URL includes `program=plcplus`, `version=...`, `&module=5.2`, `&item=...`, and `&tab=Exercise`, with **no** `&diag=`.
+   - Now check **Include technical details to help reproduce this issue**: does the inline preview box appear showing exact non-personal details (Program/Version/Core, Page, Item ID, Tab, Exercise template, Window/DPI) with **zero** learner name, PIN, notes, or progress? Try **Copy technical details**, and verify **Send feedback…** appends compact `&diag=`.
+   - Click **What we changed from your feedback…**: does it open `softwareplus.ai/feedback/changes/?program=plcplus`?
+   - Press **F1** on the Feedback tab: does the Help panel describe the Feedback tab accurately?
+5. **What's new dialog (B.6).** Open **Help ▸ What's new…**: does the dialog open centered, fit cleanly inside `1280 × 720`, show the *"What we changed from your feedback…"* link, and close cleanly on **Esc**?
+6. **Core regression sanity (Phase A 1.41.0).** Open **5.2 ▸ Print** (verify readable preview + Print/Save as text), generate a **Hand in a report** PDF and verify it under **File ▸ Check a report**, and test **1280 × 720** window resizing.
+
+---
+
 ## Hand-test 20 — modules 9, 10 and 12 (plan RR.9–RR.14), 2026-12-01
 
 **On `main`**, `manual-test\PLCPlus.exe` (rebuilt 2026-12-01, version **2.0.0** — the Store package's code, on Learning Core 1.40.1). Use a test learner. Every module

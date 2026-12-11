@@ -78,7 +78,7 @@ Two Start buttons, one at each end of a conveyor, are wired this way.
 
 This is the bridge to ladder logic. In a ladder program, contacts in series are AND and contacts side by side are OR, exactly as the switches here. You will meet that again in modules 2 and 3.
 
-## Practise
+## Practice
 
 Open the **Exercise** tab and answer its practice questions: a series total, a parallel current, and the truth table for switches in series. The Reference tab has AND and OR with contacts, and Ohm's law, on one page each.
 

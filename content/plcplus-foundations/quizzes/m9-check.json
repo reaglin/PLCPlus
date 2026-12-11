@@ -21,9 +21,9 @@
       "prompt": "A level transmitter's raw count reads **0**. What does that most likely mean?",
       "options": [
         "The wire to the transmitter is broken (or the transmitter has failed): no current flows",
-        "The tank is empty",
-        "The tank is exactly half full",
-        "The transmitter is over its range"
+        "The tank is empty and the transmitter is sending its normal zero-level signal to the analog input",
+        "The tank is exactly half full and the analog input card is dividing the count in half automatically",
+        "The transmitter is over its range and the analog module has wrapped the count back down to zero"
       ],
       "correct": [
         0
@@ -63,9 +63,9 @@
       "prompt": "A high-level alarm is set at 85 % and reset below 80 %. The level rises to 86 %, then falls to 82 %. Is the alarm on?",
       "options": [
         "Yes: between 80 and 85 % it keeps its state, and it was on",
-        "No: 82 % is below 85 %",
-        "Only while the horn sounds",
-        "It flickers on and off"
+        "No: once the level drops to 82 %, any reading below the 85 % trip point immediately clears the alarm",
+        "Only while the horn is still sounding; acknowledging the horn automatically resets the level alarm",
+        "It flickers on and off repeatedly until the level drops below 80 % or rises back above 85 %"
       ],
       "correct": [
         0
@@ -111,9 +111,9 @@
       "prompt": "On a trend, a temperature swings above and below its set point and keeps swinging. Which change is most likely to settle it?",
       "options": [
         "Lower KP (and lengthen TI if the swings are slow and large)",
-        "Raise KP",
-        "Shorten TI",
-        "Turn on a large TD"
+        "Raise KP so the controller reacts harder and pushes the temperature back toward the set point faster",
+        "Shorten TI so the integral action builds up faster and cancels the swings on each half-cycle",
+        "Turn on a large TD so the derivative term dominates the output whenever the trend changes direction"
       ],
       "correct": [
         0

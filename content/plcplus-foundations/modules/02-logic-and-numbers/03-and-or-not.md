@@ -71,7 +71,7 @@ Different books and programs write the same three operations in different ways. 
 
 Careful: in a textbook A + B means OR, not addition. 1 + 1 is 1 in Boolean logic, because "TRUE OR TRUE" is just TRUE.
 
-## Practise
+## Practice
 
 Open the **Exercise** tab for five practice questions. In the three truth tables, choose TRUE or FALSE as the result of each row. Answer them all, then press **Check my answers** at the bottom. The last two ask how a press's contacts are wired, and when a normally closed contact passes power. The Reference tab has the three tables and their contacts on one page.
 

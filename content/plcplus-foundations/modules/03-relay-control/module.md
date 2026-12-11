@@ -2,8 +2,8 @@
 id: plc.m3
 number: 3
 title: Relay control
-status: draft
-minutes: 150
+status: ready
+minutes: 120
 prerequisites: [plc.m1, plc.m2]
 outcomes:
   - plc.m3.o1: Explain how a relay and a contactor work: a coil that, when energized, opens or closes contacts.

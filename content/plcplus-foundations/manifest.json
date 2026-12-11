@@ -1,10 +1,10 @@
 {
   "id": "plcplus-foundations",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "title": "PLC+ — foundations",
   "dependencies": [],
   "minimumAppVersion": "0.1.0",
-  "note": "Modules 1-12 are first drafts (9, 10 and 12 written 2026-12-01, D3). Challenges marked example are the machines on the Example tabs, like the exercises' machines but not the same ones (D21).",
+  "note": "All twelve modules ready (9, 10 and 12 written 2026-12-01, D3). Challenges marked example are the machines on the Example tabs, like the exercises' machines but not the same ones (D21).",
   "challenges": [
     {
       "file": "challenges/pilot-lights.json",

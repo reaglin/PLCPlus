@@ -47,6 +47,14 @@
           Square310x310Logo="Assets\Square310x310Logo.png" />
         <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#14324A" />
       </uap:VisualElements>
+      <!-- Deep links (Learning Core 3): plusbook-plc://item/plc.m5.seal-in?tab=exercise opens that page, from CourseBuilder+ or an LMS. -->
+      <Extensions>
+        <uap:Extension Category="windows.protocol">
+          <uap:Protocol Name="plusbook-plc">
+            <uap:DisplayName>PLC+</uap:DisplayName>
+          </uap:Protocol>
+        </uap:Extension>
+      </Extensions>
     </Application>
   </Applications>
 

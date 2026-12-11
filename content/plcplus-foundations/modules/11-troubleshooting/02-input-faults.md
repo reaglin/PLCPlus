@@ -41,9 +41,9 @@ A Stop button is wired **normally closed** so that its input is TRUE while all i
 
 A motor station's motor will not start. Start's contact turns green when the button is pressed, but the Stop contact is FALSE and stays FALSE, though nobody is pressing Stop. The wiring list says Stop is TRUE while it is NOT pressed, so FALSE means "pressed" to the PLC. Forcing Stop ON lets the motor start. The fault: the wire to the Stop button is broken, or the button's contact has failed open. The motor failed safe.
 
-## Practise
+## Practice
 
-On the **Example** tab is the press guard from module 5, working. Practise reading inputs: press each hand button alone and watch which contacts on rung 2 turn green; turn the Guard switch and watch the three rungs. Then right-click the **GuardShut** contact and choose **Force GuardShut ON** with the guard open: Ready lights and the press can close, with the guard open. That is what a shorted guard switch would do, and why safety guards are not trusted to one input alone. Choose **Remove the force**.
+On the **Example** tab is the press guard from module 5, working. Practice reading inputs: press each hand button alone and watch which contacts on rung 2 turn green; turn the Guard switch and watch the three rungs. Then right-click the **GuardShut** contact and choose **Force GuardShut ON** with the guard open: Ready lights and the press can close, with the guard open. That is what a shorted guard switch would do, and why safety guards are not trusted to one input alone. Choose **Remove the force**.
 
 Then open the **Exercise** tab. Each question is a machine you know from module 5, running its working program with one real fault. Work it as the question says, watch the rungs, and choose what is wrong. Press **Check my answers**.
 

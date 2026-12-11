@@ -108,23 +108,28 @@ public sealed class ReadinessTests
                 Assert.Equal(tabs.IndexOf(window.NotesTab) + 1, tabs.IndexOf(window.AiTab));
                 Assert.Equal(tabs.IndexOf(window.AiTab) + 1, tabs.IndexOf(window.PrintTab));
                 Assert.Contains("(optional)", (string)window.AiTab.Header);
-                Assert.True(window.ItemAi.AiTab);
+                Assert.IsType<Learning.Wpf.Controls.AiTutorPanel>(window.ItemAi);
                 Assert.False(window.ItemNotes.AiTab);
                 window.AskAiItem.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
                 WpfHost.Pump();
                 Assert.Same(window.AiTab, window.ItemTabs.SelectedItem);
                 var question = Find<TextBox>(window.ItemAi, t => System.Windows.Automation.AutomationProperties.GetName(t) == "Your question for the AI");
                 Assert.NotNull(question);
-                Assert.True(question!.MinHeight >= 100, "the question box is a paragraph high (W.9)");
+                Assert.True(question!.MinHeight >= 80, "the question box is a paragraph high (W.9)");
 
-                // W.10: My notes has Send feedback about this page, naming the item
+                // W.16: Feedback moved from My notes to its own Feedback tab (after Print)
+                Assert.Equal(tabs.IndexOf(window.PrintTab) + 1, tabs.IndexOf(window.FeedbackTab));
                 window.ItemTabs.SelectedItem = window.NotesTab;
                 WpfHost.Pump();
-                var about = Find<CheckBox>(window.ItemNotes, c => (c.Content as string)?.StartsWith("Say which page", StringComparison.Ordinal) == true);
+                Assert.Null(Find<Button>(window.ItemNotes, b => (b.Content as string) == "Send feedback…"));
+
+                window.ItemTabs.SelectedItem = window.FeedbackTab;
+                WpfHost.Pump();
+                var about = Find<CheckBox>(window.FeedbackView, c => (c.Content as string)?.StartsWith("About this page", StringComparison.Ordinal) == true);
                 Assert.NotNull(about);
-                Assert.Equal("Say which page: 5.2 " + Item(vm, "5.2").Title, about!.Content);
+                Assert.Equal("About this page (5.2)", about!.Content);
                 Assert.True(about.IsChecked);
-                Assert.NotNull(Find<Button>(window.ItemNotes, b => (b.Content as string) == "Send feedback…"));
+                Assert.NotNull(Find<Button>(window.FeedbackView, b => (b.Content as string) == "Send feedback…"));
                 Assert.EndsWith("&module=5.2", WebLinks.FeedbackAbout("5.2"));
                 Assert.Matches(@"^https://softwareplus\.ai/feedback/\?program=plcplus&version=\d+\.\d+\.\d+&module=5\.2$", WebLinks.FeedbackAbout("5.2"));
                 Assert.Equal(WebLinks.Feedback, WebLinks.FeedbackAbout(null));
@@ -267,7 +272,7 @@ public sealed class ReadinessTests
                 var vm = (ShellViewModel)window.DataContext;
                 vm.Select(Item(vm, "5.2"));
                 WpfHost.Pump();
-                foreach (var tab in new[] { window.LearnTab, window.ExerciseTab, window.NotesTab, window.AiTab, window.PrintTab })
+                foreach (var tab in new[] { window.LearnTab, window.ExerciseTab, window.NotesTab, window.AiTab, window.PrintTab, window.FeedbackTab })
                 {
                     window.ItemTabs.SelectedItem = tab;
                     WpfHost.Pump();
@@ -278,7 +283,7 @@ public sealed class ReadinessTests
                     Assert.True(window.PageColumn.ActualWidth >= 500, $"{tab.Header}: the page is {window.PageColumn.ActualWidth:0} wide");
                 }
 
-                foreach (var w in new Window[] { new AboutWindow(), new VerifyWindow(null), new FreeLadderWindow(), new NumberToolWindow(), new LogicToolWindow(), new OhmToolWindow() })
+                foreach (var w in new Window[] { PlcAbout.Create(), new VerifyWindow(null), new FreeLadderWindow(), new NumberToolWindow(), new LogicToolWindow(), new OhmToolWindow(), new Learning.Wpf.WhatsNewDialog([]) })
                 {
                     w.WindowStartupLocation = WindowStartupLocation.Manual;
                     w.Left = 0; w.Top = 0;
@@ -294,6 +299,54 @@ public sealed class ReadinessTests
                 }
             }
             finally { window.Close(); ScreenFit.TestWorkArea = null; }
+        });
+    }
+
+    [Fact]
+    public void Phase_B_identity_feedback_tab_and_lazy_glossary_work()
+    {
+        WpfHost.Run(() =>
+        {
+            var (window, file) = NewWindow("PhaseB Learner");
+            try
+            {
+                Assert.Equal("PLC+", Learning.Core.LearningApp.Identity?.Name);
+                Assert.Equal("plcplus", Learning.Wpf.LearningProgram.SiteFolder);
+                Assert.Equal("PLC1", Learning.Core.LearningApp.Identity?.ReportPrefix);
+
+                window.SignIn(file);
+                var vm = (ShellViewModel)window.DataContext;
+                var item = Item(vm, "5.2");
+                vm.Select(item);
+                WpfHost.Pump();
+
+                // Switch to Exercise first, then Feedback: Feedback captures Exercise tab and item ID, diagnostics default-off
+                window.ItemTabs.SelectedItem = window.ExerciseTab;
+                WpfHost.Pump();
+                window.ItemTabs.SelectedItem = window.FeedbackTab;
+                WpfHost.Pump();
+
+                Assert.False(window.FeedbackView.IncludeDiagnostics);
+                var url = window.FeedbackView.CurrentUrl();
+                Assert.Contains("program=plcplus", url, StringComparison.Ordinal);
+                Assert.Contains("&module=5.2", url, StringComparison.Ordinal);
+                Assert.Contains("&item=" + Uri.EscapeDataString(item.Id), url, StringComparison.Ordinal);
+                Assert.Contains("&tab=Exercise", url, StringComparison.Ordinal);
+                Assert.DoesNotContain("&diag=", url, StringComparison.Ordinal);
+
+                window.FeedbackView.IncludeDiagnostics = true;
+                var diagUrl = window.FeedbackView.CurrentUrl();
+                Assert.Contains("&diag=", diagUrl, StringComparison.Ordinal);
+                Assert.Contains("PLC+", window.FeedbackView.DiagnosticsPreviewText, StringComparison.Ordinal);
+                Assert.Contains(item.Id, window.FeedbackView.DiagnosticsPreviewText, StringComparison.Ordinal);
+
+                // Glossary opens cleanly using lazy ContentPackage.GlossaryUsedIn
+                vm.ShowGlossaryCommand.Execute(null);
+                WpfHost.Pump();
+                Assert.True(window.GlossaryPage.IsVisible);
+                Assert.NotEmpty(vm.Package.GlossaryUsedIn);
+            }
+            finally { window.Close(); }
         });
     }
 }

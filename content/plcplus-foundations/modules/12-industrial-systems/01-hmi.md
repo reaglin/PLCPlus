@@ -31,8 +31,8 @@ The pattern is: **MOVE the default first, then one rung per state, each MOVE ove
 
 ISA-101, the standard for HMI design in process plants, recommends:
 
-- **Grey backgrounds and little colour.** Colour is kept for what is **abnormal**, so a red alarm stands out instead of being one red among many.
-- **Words and shapes as well as colour**, for operators who cannot tell red from green.
+- **Grey backgrounds and little color.** Color is kept for what is **abnormal**, so a red alarm stands out instead of being one red among many.
+- **Words and shapes as well as color**, for operators who cannot tell red from green.
 And ISA-18.2, the alarm-management standard, adds: **alarms that need action.** An alarm the operator cannot do anything about trains people to ignore alarms.
 
 And from machine safety: **an HMI is not a safety device.** A Stop button on a touch screen is a convenience; the emergency stop is a hardwired red button (item 12.3). A network glitch can freeze a screen with a button held down: the PLC program must still behave safely.

@@ -2,8 +2,8 @@
 id: plc.m6
 number: 6
 title: Timers and counters
-status: draft
-minutes: 300
+status: ready
+minutes: 250
 prerequisites: [plc.m5]
 outcomes:
   - plc.m6.o1: Use on-delay, off-delay and pulse timers (TON, TOF, TP) to time events.

@@ -2,8 +2,8 @@
 id: plc.m10
 number: 10
 title: Structured Text and function blocks
-status: draft
-minutes: 300
+status: ready
+minutes: 285
 prerequisites: [plc.m7]
 outcomes:
   - plc.m10.o1: Read and write logic in Structured Text (IEC 61131-3 ST) — assignments and expressions, IF and CASE, timers and counters, and FOR loops over arrays — and say what a program does on each scan.

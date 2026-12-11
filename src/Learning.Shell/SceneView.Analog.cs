@@ -20,33 +20,40 @@ internal sealed partial class SceneView
     /// <summary>A transmitter: by hand, a slider over its range; linked to the machine, a small instrument box. Both can have their wire broken.</summary>
     private void DrawTransmitter(Transmitter tx)
     {
-        var y = tx.Y;
-        Label(tx.Label, tx.X, y, 240, bold: true);
-        y += 20;
+        var panelWidth = AvailableWidth(tx, minWidth: 200, desiredWidth: Math.Max(240, MeasureSingleLine(tx.Label, 12.5, FontWeights.SemiBold) + 4), height: tx.Source is null ? 105 : 80);
+        var panel = new StackPanel { Width = panelWidth };
+        panel.Children.Add(new TextBlock
+        {
+            Text = tx.Label, Foreground = Ink, FontSize = 12.5, FontWeight = FontWeights.SemiBold,
+            TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 3),
+        });
         if (tx.Source is null)
         {
             var slider = new Slider
             {
-                Minimum = Math.Min(tx.RangeLow, tx.RangeHigh), Maximum = Math.Max(tx.RangeLow, tx.RangeHigh), Value = tx.Value, Width = 200,
+                Minimum = Math.Min(tx.RangeLow, tx.RangeHigh), Maximum = Math.Max(tx.RangeLow, tx.RangeHigh), Value = tx.Value, Width = Math.Min(200, panelWidth),
+                HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 4),
                 SmallChange = 1, LargeChange = Math.Max(1, Math.Round((tx.RangeHigh - tx.RangeLow) / 10)), IsSnapToTickEnabled = true, TickFrequency = 1,
                 ToolTip = $"What the {tx.Label.ToLowerInvariant()} measures, {Transmitter.Fmt(tx.RangeLow)} to {Transmitter.Fmt(tx.RangeHigh)} {tx.Units}. Drag it, or Tab to it and use the arrow keys (Page Up and Page Down for bigger steps).",
             };
             AutomationProperties.SetName(slider, $"{tx.Label}, in {tx.Units}");
             slider.ValueChanged += (_, e) => tx.Set((int)Math.Round(e.NewValue));
-            Place(slider, tx.X, y);
+            panel.Children.Add(slider);
             _updates.Add(() => { if (Math.Abs(slider.Value - tx.Value) > 0.5) slider.Value = tx.Value; });
-            y += 26;
         }
         var wire = new ToggleButton
         {
             Content = "Break the wire", FontSize = 12, Padding = new Thickness(6, 2, 6, 2), IsChecked = tx.WireBroken,
+            HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 4),
             ToolTip = "Breaks the transmitter's wire: the loop current falls to 0 mA, as a cut cable or a failed transmitter does. Press again to mend it.",
         };
         AutomationProperties.SetName(wire, $"{tx.Label} wire broken");
         wire.Checked += (_, _) => tx.Operate(true);
         wire.Unchecked += (_, _) => tx.Operate(false);
-        Place(wire, tx.X, y);
-        var text = Label("", tx.X, y + 28, 250);
+        panel.Children.Add(wire);
+        var text = new TextBlock { Foreground = Ink, FontSize = 12.5, TextWrapping = TextWrapping.Wrap };
+        panel.Children.Add(text);
+        Place(panel, tx.X, tx.Y);
         _updates.Add(() =>
         {
             if (wire.IsChecked != tx.WireBroken) wire.IsChecked = tx.WireBroken;
@@ -87,7 +94,12 @@ internal sealed partial class SceneView
         var coil = new Polyline { Stroke = Ink, StrokeThickness = 3, Points = [new(10, 0), new(25, -8), new(40, 0), new(55, -8), new(70, 0), new(85, -8), new(100, 0), new(115, -8), new(130, 0)] };
         Place(coil, pr.X + 5, pr.Y + h - 14);
         var heater = Label("", pr.X, pr.Y + h + 6, w + 60);
-        var door = new ToggleButton { Content = $"Open the {pr.LoadLabel.ToLowerInvariant()}", FontSize = 12.5, Padding = new Thickness(6, 3, 6, 3), IsChecked = pr.LoadOn };
+        var loadWord = pr.LoadLabel.ToLowerInvariant();
+        string[] doorTexts = [$"Open the {loadWord}", $"Shut the {loadWord}"];
+        var doorNeeded = doorTexts.Max(t => MeasureSingleLine(t, 12.5, FontWeights.Normal)) + 20;
+        var doorWidth = AvailableWidthAt(pr, pr.X + w + 10, pr.Y + 10, minWidth: 86, desiredWidth: doorNeeded, height: 42);
+        var doorCaption = new TextBlock { Text = doorTexts[0], TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
+        var door = new ToggleButton { Content = doorCaption, Width = doorWidth, MinHeight = 30, FontSize = 12.5, Padding = new Thickness(6, 3, 6, 3), IsChecked = pr.LoadOn };
         AutomationProperties.SetName(door, $"{pr.Label} {pr.LoadLabel.ToLowerInvariant()} open");
         door.ToolTip = $"Opens the {pr.LoadLabel.ToLowerInvariant()}: heat escapes, pulling the temperature down by up to {Transmitter.Fmt(pr.LoadDrop)} {pr.Units}. A good control loop brings it back. Press again to shut it.";
         door.Checked += (_, _) => pr.Operate(true);
@@ -104,7 +116,7 @@ internal sealed partial class SceneView
             coil.StrokeThickness = pr.Input > 0 ? 4 : 2;
             heater.Text = $"Heater: {pr.Input.ToString("0.0", CultureInfo.InvariantCulture)} %" + (pr.LoadOn ? $"; {pr.LoadLabel.ToLowerInvariant()} OPEN" : "");
             if (door.IsChecked != pr.LoadOn) door.IsChecked = pr.LoadOn;
-            door.Content = pr.LoadOn ? $"Shut the {pr.LoadLabel.ToLowerInvariant()}" : $"Open the {pr.LoadLabel.ToLowerInvariant()}";
+            doorCaption.Text = pr.LoadOn ? $"Shut the {pr.LoadLabel.ToLowerInvariant()}" : $"Open the {pr.LoadLabel.ToLowerInvariant()}";
         });
     }
 
@@ -205,17 +217,21 @@ internal sealed partial class SceneView
     /// <summary>Under a guard: a fault to try (channel B shorted), and the channels in words.</summary>
     private void DrawGuardShort(GuardDoor gd)
     {
+        var width = AvailableWidthAt(gd, gd.X, gd.Y + 50, minWidth: 150, desiredWidth: 210, height: 55);
+        var panel = new StackPanel { Width = width };
         var shorted = new CheckBox
         {
-            Content = "Short channel B (a wiring fault)", FontSize = 12, IsChecked = gd.ChannelBShorted,
+            Content = new TextBlock { Text = "Short channel B (a wiring fault)", TextWrapping = TextWrapping.Wrap },
+            FontSize = 12, IsChecked = gd.ChannelBShorted,
             ToolTip = "Puts a wiring fault on channel B: it reads TRUE (closed) whatever the guard does, as a short in the cable would. Open the guard to see the two channels disagree. Untick it to mend the wire.",
         };
         AutomationProperties.SetName(shorted, $"{gd.Label} channel B shorted");
         shorted.Checked += (_, _) => gd.ChannelBShorted = true;
         shorted.Unchecked += (_, _) => gd.ChannelBShorted = false;
-        Place(shorted, gd.X, gd.Y + 50);
-        var text = Label("", gd.X, gd.Y + 72, 170);
-        text.FontSize = 11.5;
+        panel.Children.Add(shorted);
+        var text = new TextBlock { Foreground = Ink, FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0) };
+        panel.Children.Add(text);
+        Place(panel, gd.X, gd.Y + 50);
         _updates.Add(() => text.Text = gd.StateText.Replace($"{gd.Label}: ", "", StringComparison.Ordinal));
     }
 
@@ -224,16 +240,18 @@ internal sealed partial class SceneView
     {
         var face = new Border
         {
-            Width = hmi.Width, Height = 50, Background = Panel, BorderBrush = Ink, BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(3),
-            Padding = new Thickness(8, 4, 8, 4),
+            Width = hmi.Width, MinHeight = 50, Background = Panel, BorderBrush = Ink, BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(3),
+            Padding = new Thickness(8, 5, 8, 5), Margin = new Thickness(0, 3, 0, 3),
         };
-        var words = new TextBlock { FontSize = 17, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
+        var words = new TextBlock { FontSize = 15, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
         face.Child = words;
         AutomationProperties.SetName(face, $"{hmi.Label}, an HMI message");
-        Label($"HMI: {hmi.Label}", hmi.X, hmi.Y, hmi.Width, bold: true);
-        Place(face, hmi.X, hmi.Y + 20);
-        var code = Label("", hmi.X, hmi.Y + 74, hmi.Width);
-        code.FontSize = 11.5;
+        var code = new TextBlock { Foreground = Ink, FontSize = 11.5, TextWrapping = TextWrapping.Wrap };
+        var panel = new StackPanel { Width = hmi.Width };
+        panel.Children.Add(new TextBlock { Text = $"HMI: {hmi.Label}", Foreground = Ink, FontSize = 12.5, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
+        panel.Children.Add(face);
+        panel.Children.Add(code);
+        Place(panel, hmi.X, hmi.Y);
         _updates.Add(() =>
         {
             var style = hmi.Current?.Style ?? "alarm";

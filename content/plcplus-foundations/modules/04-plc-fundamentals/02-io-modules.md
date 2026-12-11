@@ -55,7 +55,7 @@ Many DC input modules can be wired either way, by what you connect to the module
 
 An output point can carry only a small current, often an amp or less. A motor needs far more. So the output drives the **coil of a contactor** (or a motor starter), and the contactor's heavy contacts switch the motor, exactly as in module 3. This also keeps the motor's power wiring away from the PLC.
 
-## Practise
+## Practice
 
 Open the **Example** tab: a press guard station. Open **The wiring: which tag is which** under the machine: LeftHand, RightHand and GuardShut are inputs, and Ready, PressClose and GuardOpen are outputs. Turn the Guard switch and watch its tag turn TRUE on the rungs, then the Ready light's tag. Then answer the questions on the **Exercise** tab.
 

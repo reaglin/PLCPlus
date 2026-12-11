@@ -2,7 +2,7 @@
 id: plc.m7
 number: 7
 title: Data and math
-status: draft
+status: ready
 minutes: 200
 prerequisites: [plc.m5]
 outcomes:

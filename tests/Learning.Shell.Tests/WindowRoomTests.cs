@@ -83,7 +83,8 @@ public sealed partial class WindowRoomTests
                 Assert.Equal("Fold the modules", window.FoldPartsButton.Content);
                 Assert.Equal("Course Links…", window.CourseLinksButton.Content);
                 Assert.StartsWith("+ PlusBook Tools", window.PathKey.Text);
-                Assert.EndsWith("– in development", window.PathKey.Text);
+                Assert.EndsWith("○ not started", window.PathKey.Text);
+                Assert.DoesNotContain("in development", window.PathKey.Text, StringComparison.OrdinalIgnoreCase);
             }
             finally { window.Close(); }
         });

@@ -342,7 +342,7 @@ public sealed partial class ShellViewModel : ObservableObject
                     : "A reading: complete when you press I have read this";
             }
         }
-        TotalsText = $"{summary.Totals.ItemsComplete} of {summary.Totals.Items} items · {summary.Totals.ModulesComplete} of {summary.Totals.Modules} modules complete (the {summary.Totals.Modules} written so far)";
+        TotalsText = $"{summary.Totals.ItemsComplete} of {summary.Totals.Items} items · {summary.Totals.ModulesComplete} of {summary.Totals.Modules} modules complete";
         ShowTime(now);
     }
 
@@ -493,7 +493,7 @@ public sealed partial class ShellViewModel : ObservableObject
         var t = d.Totals;
         var md = new StringBuilder();
         md.AppendLine("## So far").AppendLine();
-        md.AppendLine($"- **{t.ItemsComplete} of {t.Items} items** complete, in the modules written so far");
+        md.AppendLine($"- **{t.ItemsComplete} of {t.Items} items** complete");
         md.AppendLine($"- **{t.ModulesComplete} of {t.Modules} modules** complete");
         md.AppendLine($"- **{t.OutcomesMastered} of {t.Outcomes} outcomes** mastered");
         md.AppendLine("- **Time in PLC+:** " + (t.Time.TotalMinutes < 1 ? "none yet" :
@@ -525,7 +525,7 @@ public sealed partial class ShellViewModel : ObservableObject
             md.AppendLine($"| {e.Module.Number}. {e.Module.Title} | {Core.Progress.Dashboard.Mark(e.State)} {Core.Progress.Dashboard.Words(e)} | " +
                           (e.State == PathState.ComingLater ? "–" : $"{e.Complete} of {e.Total}") + $" | {(e.Time > TimeSpan.Zero ? Core.Progress.Dashboard.Duration(e.Time) : "–")} |");
         md.AppendLine();
-        md.AppendLine("*★ mastered: complete, and every outcome mastered. ✓ complete, not every outcome mastered yet. ↺ complete, review suggested. ◐ in progress. ○ not started (\"after module N\": recommended first, not required). – in development.*").AppendLine();
+        md.AppendLine("*★ mastered: complete, and every outcome mastered. ✓ complete, not every outcome mastered yet. ↺ complete, review suggested. ◐ in progress. ○ not started (\"after module N\": recommended first, not required).*").AppendLine();
 
         md.AppendLine("## Outcomes").AppendLine();
         foreach (var e in d.Modules.Where(e => LearningProgress.Learnable(e.Module) && e.Outcomes.Count > 0))

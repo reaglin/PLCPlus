@@ -2,8 +2,8 @@
 id: plc.m8
 number: 8
 title: Sequencing and state machines
-status: draft
-minutes: 270
+status: ready
+minutes: 255
 prerequisites: [plc.m6]
 outcomes:
   - plc.m8.o1: Program a machine as a sequence of steps, one memory bit per step, each step moving on only when a sensor says the step before has finished.

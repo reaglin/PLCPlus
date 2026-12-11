@@ -48,7 +48,7 @@ The standard calls these **POUs** (program organization units):
 | POU | Has memory? | For |
 |---|---|---|
 | **function** | no: same inputs, same answer | a calculation (ABS, SQRT, LIMIT; or your own) |
-| **function block** | yes, one set per instance | a device or a behaviour: a pump, a valve, a timer |
+| **function block** | yes, one set per instance | a device or a behavior: a pump, a valve, a timer |
 | **program** | yes | the top level that calls the rest |
 
 ## On Allen-Bradley: tasks, programs and routines

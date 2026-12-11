@@ -2,8 +2,8 @@
 id: plc.m12
 number: 12
 title: Industrial systems
-status: draft
-minutes: 300
+status: ready
+minutes: 285
 prerequisites: [plc.m8]
 outcomes:
   - plc.m12.o1: Explain how an HMI and a PLC share data, write the status and alarm logic an HMI shows, and describe industrial networks (EtherNet/IP, Modbus, IP addresses), with a watchdog for a lost connection.

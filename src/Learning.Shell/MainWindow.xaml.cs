@@ -15,6 +15,8 @@ using Learning.Core.Notes;
 using Learning.Core.Progress;
 using System.Windows.Threading;
 using Learning.Shell.ViewModels;
+using Learning.Wpf.Controls;
+using Learning.Wpf.Screens;
 using Plc.Grading;
 
 namespace Learning.Shell;
@@ -47,12 +49,29 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _idleTimer = new() { Interval = TimeSpan.FromSeconds(TickSeconds) };
 
     /// <summary>The learner signed in (plan 6.1): their unlocked progress file. Null while the start screen shows.</summary>
-    private LearnerFile? _session => _vm.Session;
+    private LearnerFile? _session => _vm?.Session;
     /// <summary>The signed-in learner's progress (nobody's while the start screen shows).</summary>
     private LearningProgress _progress => _vm.Progress;
     private LearningItem? _item;
     private LearningModule? _module;
+    private string _lastNonFeedbackTab = "Learn";
+    private string? _reportedQuestionId;
     private bool _helpHiddenForMachine;
+
+    /// <summary>Ladder logic symbols as Read Aloud speaks them (subject-specific transform for Learning.Wpf.Controls.MarkdownView).</summary>
+    private static string SpeakPlcSymbols(string text)
+    {
+        foreach (var (symbol, words) in PlcSymbolWords)
+            text = text.Replace(symbol, words, StringComparison.Ordinal);
+        return text;
+    }
+
+    private static readonly (string, string)[] PlcSymbolWords =
+    [
+        ("-|/|-", " normally closed contact symbol "), ("-| |-", " normally open contact symbol "),
+        ("-|P|-", " rising edge contact symbol "), ("-|N|-", " falling edge contact symbol "),
+        ("-(/)-", " negated coil symbol "), ("-(S)-", " set coil symbol "), ("-(R)-", " reset coil symbol "), ("-( )-", " coil symbol "),
+    ];
 
     public MainWindow()
     {
@@ -76,6 +95,8 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or KeyNotFoundException or ContentException)
         {
+            global::Learning.Wpf.Splash.Close();
+            global::Learning.Wpf.StartupGuard.Loaded();
             MessageBox.Show(
                 "PLC+ could not open its lesson files (the content folder beside PLCPlus.exe). " +
                 "Reinstall PLC+, or if you copied the program, copy the content folder with it.\n\nDetails for support: " + ex.Message,
@@ -83,6 +104,7 @@ public partial class MainWindow : Window
             Loaded += (_, _) => Close();
             return;
         }
+        global::Learning.Wpf.Splash.Log("MainWindow.ContentLoaded");
 
         _vm = new ShellViewModel(_package);
         DataContext = _vm;
@@ -108,6 +130,8 @@ public partial class MainWindow : Window
         ReportsPanel.Save = () => { SaveProgress(); _vm.Refresh(); };
         ReportsPanel.Status = SetStatus;
         PrintView.Status += (_, text) => SetStatus(text);
+        FeedbackView.Status = SetStatus;
+        FeedbackView.Open = (url, title) => global::Learning.Wpf.WebPages.Open(url, DialogOwner, title);
         ReportsPanel.Picture = evidence =>
         {
             try { return LadderPrinter.Png(Plc.Engine.ProjectJson.Deserialize(evidence.Program)); }
@@ -127,8 +151,10 @@ public partial class MainWindow : Window
         }
         SignInScreen.SignedIn += SignIn;
         SignInScreen.Done += text => Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => SetStatus(text));
-        // Auto-lock (plan 6.4): any key or mouse use counts as activity.
-        InputManager.Current.PreProcessInput += (_, e) => { if (e.StagingItem.Input is KeyboardEventArgs or MouseButtonEventArgs or MouseWheelEventArgs) _lastInput = DateTime.Now; };
+        // Auto-lock (plan 6.4): any key or mouse use counts as activity (unsubscribed on Closed to avoid leaking MainWindow).
+        PreProcessInputEventHandler trackInput = (_, e) => { if (e.StagingItem.Input is KeyboardEventArgs or MouseButtonEventArgs or MouseWheelEventArgs) _lastInput = DateTime.Now; };
+        InputManager.Current.PreProcessInput += trackInput;
+        Closed += (_, _) => InputManager.Current.PreProcessInput -= trackInput;
         PreviewMouseMove += (_, _) => _lastInput = DateTime.Now;
         _idleTimer.Tick += (_, _) =>
         {
@@ -155,18 +181,26 @@ public partial class MainWindow : Window
         ExerciseWorkspace.Checked += Exercise_Checked;
         QuizPanel.Graded += Quiz_Graded;
         QuizPanel.FaultMachine = FaultMachine;
+        QuizPanel.ReportQuestionIssue += q =>
+        {
+            _reportedQuestionId = q.Id;
+            ItemTabs.SelectedItem = FeedbackTab;
+            RefreshFeedback();
+            SetStatus($"Feedback opened for question {q.Id}. Tick 'Include technical details' to include the question ID.");
+        };
         // A wrong answer to a check names the item to read again: the first lesson that teaches the question's outcome.
         QuizPanel.WhereToLook = q => _package.AllItems.FirstOrDefault(i => i.Kind == ItemKind.Lesson && q.Objective is not null
             && i.Objectives.Contains(q.Objective, StringComparer.OrdinalIgnoreCase))?.ToString();
 
         // My notes (Learning Core plan 3.2): beside an item, and as a page in the path.
-        foreach (var panel in new[] { ItemNotes, ItemAi, AllNotesPanel })
+        foreach (var panel in new[] { ItemNotes, AllNotesPanel })
         {
             panel.Session = () => _session;
             panel.FindItem = _package.FindItem;
             panel.Changed = NotesChanged;
             panel.Status = SetStatus;
             panel.GoTo = GoToNote;
+            panel.Confirm = (owner, title, heading, detail, yes, no) => ChoiceWindow.Ask(owner, title, heading, detail, yes, yes, no, no);
             panel.PageText = (item, tab) => tab switch
             {
                 NoteTabs.Reference => ReferenceMarkdown(item),
@@ -175,16 +209,11 @@ public partial class MainWindow : Window
                 _ => ExamplePages.Split(item.Learn).Learn,
             };
         }
-        // Feedback about this page (W.10, Ron 2026-11-25): the form with the module and item, from the My notes tab.
-        ItemNotes.SendFeedback = page => WebLinks.Open(this, WebLinks.FeedbackAbout(page), "The feedback form");
-        // Ask the AI (Learning Core plan 3.8): optional, through the shared AI Manager, on its own tab (W.9).
-        ItemAi.AiReady = () => PlcAi.Shared.IsReady;
-        ItemAi.AiStatus = () => PlcAi.Shared.Status;
-        ItemAi.AiSettings = AiSettingsDone;
-        ItemAi.AskAi = (item, question, ct) => PlcAi.Shared.AskAsync(PlcAi.TutorInstructions("PLC+"), PlcAi.Prompt(item, item.Learn, question), ct);
+        // Ask the AI (Phase E.3 AiTutorPanel) and all LearningCore 3.0.0 features are wired in InitializeLearningCore3().
         foreach (var (view, tab) in NotedPages)
         {
             view.EnableNotes();
+            view.SpeechTransform = SpeakPlcSymbols;
             view.NoteRequested += i => RequestNote(view, tab, i);
             view.NoteMarkClicked += i => ShowNotesOn(view, tab, i);
             view.ReadAloudRequested += i => _ = ReadPage(i);
@@ -217,7 +246,17 @@ public partial class MainWindow : Window
         };
         Closed += (_, _) => _reader.Dispose();
 
+        // Phase E-H (LearningCore 3.0.0): Quick Search, Study Marks, Daily Review, Reading Themes, Study Guide,
+        // Structured Zero-PII AI Tutor, Instructor Dashboard, Course Packs, Gamify+ Export, Portfolio & Certificate, Branding.
+        InitializeLearningCore3();
+
         Loaded += (_, _) => SignInScreen.Show();
+        ContentRendered += (_, _) =>
+        {
+            global::Learning.Wpf.Splash.Log("MainWindow.ContentRendered");
+            global::Learning.Wpf.Splash.Close();
+            global::Learning.Wpf.StartupGuard.Loaded();
+        };
     }
 
     // ---- My notes (Learning Core plan 3.2) --------------------------------------------------------------
@@ -226,11 +265,13 @@ public partial class MainWindow : Window
     private void NotesChanged()
     {
         if (_session is null) return;
+        _searchIndex = null;
         _session.Data.NotesChanged(DateTimeOffset.Now);
         SaveProgress();
         _vm.Refresh();
         RefreshNotes();
         if (NotesPage.Visibility == Visibility.Visible) AllNotesPanel.ShowAll();
+        if (DashboardPage.Visibility == Visibility.Visible) UpdateDailyReviewBanner();
     }
 
     /// <summary>The pages a learner can note, with the tab each is on.</summary>
@@ -249,13 +290,14 @@ public partial class MainWindow : Window
         foreach (var (view, tab) in NotedPages)
         {
             var here = book.Place(item.Id, tab, view.BlockSources).Where(p => p.Note.Anchor.Block is not null).ToList();
-            view.MarkNotes(here.Where(p => p.BlockIndex is not null).Select(p => (p.BlockIndex!.Value, NotesPanel.Short(p.Note.Text, 200))));
+            view.MarkAnnotations(here.Where(p => p.BlockIndex is not null).Select(p => (p.BlockIndex!.Value, p.Note.Kind, NotesPanel.Short(p.Note.Text, 200))));
             placed.AddRange(here);
         }
         ItemNotes.ShowItem(item, placed.GroupBy(p => p.Note.Id).ToDictionary(g => g.Key, g => g.First()));
-        ItemAi.ShowItem(item, new Dictionary<string, NoteLocation>());
+        ItemAi.ShowItem(item);
         var count = book.For(item.Id).Count;
-        NotesTab.Header = count == 0 ? "My no_tes" : $"My no_tes ({count})";
+        var bookmarked = book.IsBookmarked(item.Id);
+        NotesTab.Header = count == 0 ? "My no_tes" : bookmarked ? $"My no_tes ({count} 🔖)" : $"My no_tes ({count})";
         System.Windows.Automation.AutomationProperties.SetName(NotesTab, count == 0 ? "My notes" : $"My notes, {count} on this item");
     }
 
@@ -266,7 +308,7 @@ public partial class MainWindow : Window
         var sources = view.BlockSources;
         var anchor = block is int i && i < sources.Count ? NoteAnchor.OnBlock(item.Id, tab, sources[i]) : NoteAnchor.OnItem(item.Id, tab);
         var page = $"{item.Number}'s {TabWord(tab)} page";
-        if (NoteWindow.Ask(DialogOwner, anchor, page) is not { } text) { SetStatus("No note was added."); return; }
+        if (NoteDialog.Ask(DialogOwner, anchor, page) is not { } text) { SetStatus("No note was added."); return; }
         if (_session.Data.Notes.Add(anchor, text, DateTimeOffset.Now) is null) return;
         NotesChanged();
         SetStatus(anchor.Block is null
@@ -406,6 +448,7 @@ public partial class MainWindow : Window
             // The notes were cleared from the screen when it locked: the same learner gets them back (UX review 2026-11-15).
             if (_item is not null) RefreshNotes();
             if (NotesPage.Visibility == Visibility.Visible) AllNotesPanel.ShowAll();
+            OnSignInLearningCore3(file);
             SetStatus($"Welcome back, {file.Data.Profile.DisplayName}. Everything is as you left it.");
             return;
         }
@@ -417,6 +460,7 @@ public partial class MainWindow : Window
         _module = null;
         foreach (var r in _vm.AllNodes) { r.IsSelected = false; r.IsExpanded = false; }
         Welcome();
+        OnSignInLearningCore3(file);
     }
 
     /// <summary>
@@ -647,6 +691,7 @@ public partial class MainWindow : Window
         var next = _progress.Continue(_package);
         DashboardContinueButton.Content = next is null ? "Every item is complete" : $"_Continue with {next}";
         DashboardContinueButton.IsEnabled = next is not null;
+        UpdateDailyReviewBanner();
         DashboardView.Markdown = _vm.DashboardMarkdown();
         ShowScreenHelp();
         SetStatus("My progress: each module, the module checks, outcomes to review, and your time. Choose a module or an item on the left to work on it.");
@@ -919,12 +964,16 @@ public partial class MainWindow : Window
         ShowInThisItem(item);
 
         // My notes: the ✎ after noted paragraphs, the My notes tab.
+        _reportedQuestionId = null;
         RefreshNotes();
+        RefreshFeedback();
+        if (_activeCoursePack is not null) ClassView.Show(_activeCoursePack, item);
 
         ShowItemStatus();
-        // Moving on from the My notes, Ask the AI or Print tab stays on it (reading notes item by item); from anywhere else, the lesson first.
-        ItemTabs.SelectedItem = tabBefore == NotesTab ? NotesTab : tabBefore == AiTab ? AiTab : tabBefore == PrintTab ? PrintTab : LearnTab;
+        // Moving on from the My notes, Ask the AI, Print or Feedback tab stays on it; from anywhere else, the lesson first.
+        ItemTabs.SelectedItem = tabBefore == NotesTab ? NotesTab : tabBefore == AiTab ? AiTab : tabBefore == PrintTab ? PrintTab : tabBefore == FeedbackTab ? FeedbackTab : LearnTab;
         if (ItemTabs.SelectedItem == PrintTab) ShowPrint();
+        else if (ItemTabs.SelectedItem == FeedbackTab) RefreshFeedback();
         ShowScreenHelp();
         SetStatus((keptNote is null ? "" : keptNote + " ") + $"{item}: {LearnFooterText.Text}" + (missing.Count > 0
             ? $" (Recommended first: {string.Join(" and ", missing.Select(m => $"module {m.Number}"))}. You can work on this now; PLC+ notes that you started early.)"
@@ -1175,7 +1224,11 @@ public partial class MainWindow : Window
         }
     }
 
-    private void SaveProgress() => _vm.Save();
+    private void SaveProgress()
+    {
+        _vm.Save();
+        MirrorBackupOnSave();
+    }
 
     private void ItemTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -1194,12 +1247,19 @@ public partial class MainWindow : Window
             HelpPanel.Visibility = Visibility.Collapsed;
             hid = " (Help is hidden to the right to make room for the machine; the light blue Help strip at the right edge, or F1, opens it.)";
         }
+        if (ItemTabs.SelectedItem is TabItem selectedTab && selectedTab != FeedbackTab)
+            _lastNonFeedbackTab = TabName(selectedTab);
         if (ItemTabs.SelectedItem == PrintTab && _item is not null)
         {
             ShowPrint();
             SetStatus(PrintView.Printable
                 ? $"Module {_item.Module.Number} as it prints. To keep it, use Print this module… or Save as text…"
                 : $"There is nothing of module {_item.Module.Number} to print yet; the page says why.");
+        }
+        else if (ItemTabs.SelectedItem == FeedbackTab && _item is not null)
+        {
+            RefreshFeedback();
+            SetStatus($"Feedback about {_item.Number} {_item.Title}: send a note to Dr. Ron Eaglin or view what reader feedback has changed.");
         }
         else if (ItemTabs.SelectedItem == AiTab && _item is not null)
             SetStatus(PlcAi.Shared.IsReady ? $"Ask the AI about {_item.Number}: type your question and press Enter. You choose whether to keep the answer."
@@ -1553,11 +1613,13 @@ public partial class MainWindow : Window
             : ItemTabs.SelectedItem == LabTab
                 ? ("This screen: Laboratory", "The lab exercise for this item: what you do live, on the real PLC and equipment in the lab, what to bring and what to show your lab instructor. Read it before the lab session. Not every item has one; your instructor may add more for your class. Right-click a paragraph to keep a note on it.")
             : ItemTabs.SelectedItem == NotesTab
-                ? ("This screen: My notes", "Your own notes on this item. Write a note on the item as a whole in Write a note. To note one paragraph, right-click it in the lesson: a ✎ after the paragraph shows it, and clicking the ✎ brings you here. Answers you kept from the Ask the AI tab are listed here too, marked as the AI's. Only you see your notes; they never go in a report. Go ▸ My notes lists every note, with a search. Send feedback about this page opens the feedback form in your browser, telling Dr. Ron Eaglin which page it is about (untick Say which page for the whole book); nothing from your progress file is sent.")
+                ? ("This screen: My notes", "Your own notes on this item. Write a note on the item as a whole in Write a note. To note one paragraph, right-click it in the lesson: a ✎ after the paragraph shows it, and clicking the ✎ brings you here. Answers you kept from the Ask the AI tab are listed here too, marked as the AI's. Only you see your notes; they never go in a report. Go ▸ My notes lists every note, with a search. To send feedback about this page, use the Feedback tab.")
             : ItemTabs.SelectedItem == AiTab
                 ? ("This screen: Ask the AI (optional)", "Optional: PLC+ works fully without it. Type a question about this item and press Enter (Shift+Enter starts a new line): the AI answers from the item's lesson. Save to my notes keeps the question and the answer on the My notes tab, marked as the AI's; Discard throws it away. The AI's words are not the book's: check them against the lesson. AI settings… chooses the AI company and its key, kept on this computer only; only the question and the lesson are sent, never your name or progress.")
             : ItemTabs.SelectedItem == PrintTab
                 ? ("This screen: Print", "The whole module as text, for paper: its outcomes and the courses they meet, every lesson, its written examples, each exercise as it is set (never its answer), its lab pages and the Reference pages it uses. The module check and its answers are left out. Print this module… opens Windows' print dialog (Microsoft Print to PDF makes a PDF); Save as text… keeps it as a file. A module still in development has nothing to print yet.")
+            : ItemTabs.SelectedItem == FeedbackTab
+                ? ("This screen: Feedback", "Send feedback about this page directly to Dr. Ron Eaglin on softwareplus.ai, or see the list of changes made in PLC+ from reader feedback. By default only the page number, item ID and tab are included when About this page is checked; technical details (version, exercise ID and screen size) are off by default and shown in full before opening your browser. Nothing personal or from your progress file is ever sent.")
             : ItemTabs.SelectedItem == ExerciseTab
                 ? QuizScroll.Visibility == Visibility.Visible
                     ? ("This screen: Questions", "Answer every question, then press Check my answers at the bottom. Each answer is marked ✓ or ✗. In practice questions every answer says why, and a wrong one shows the right answer. In a module check, a wrong one says where to read again. Change the wrong ones and check again; your answers stay while PLC+ is open. For a machine with a fault, work its buttons and watch which contact or device never changes; right-click a contact or coil to force it.")
@@ -1659,7 +1721,7 @@ public partial class MainWindow : Window
     private void FitToWidth()
     {
         var w = ActualWidth;
-        if (w <= 0) return;
+        if (w <= 0 || _vm is null) return;
         var folded = "";
         if (w < 1000 && HelpPanel.Visibility == Visibility.Visible && !_narrowFolded.help)
         {
@@ -1743,10 +1805,44 @@ public partial class MainWindow : Window
     private void ShowHelpAsLeft() =>
         HelpPanel.Visibility = _session?.Data.Preferences.GetValueOrDefault(HelpPreference) == "folded" || _vm.TextScale > 1.2 ? Visibility.Collapsed : Visibility.Visible;
 
+    /// <summary>Updates the W.16+ Feedback tab with current item, last-viewed tab, and optional exercise ID (zero PII).</summary>
+    private void RefreshFeedback()
+    {
+        if (_item is not { } item) { FeedbackView.ShowItem(null, null); return; }
+        FeedbackView.ShowContext(new global::Learning.Wpf.FeedbackContext(
+            ModuleNumber: item.Number,
+            ItemId: item.Id,
+            ItemTitle: item.Title,
+            ActiveTab: _lastNonFeedbackTab,
+            TemplateId: _lastNonFeedbackTab == "Exercise" ? item.Exercise : null,
+            QuestionId: _reportedQuestionId));
+    }
+
+    /// <summary>Help ▸ What's new… (LearningCore 1.42.0, B.6): shows release notes and feedback-driven changes.</summary>
+    private void WhatsNew_Click(object sender, RoutedEventArgs e)
+    {
+        if (_package.WhatsNew.Count > 0)
+        {
+            global::Learning.Wpf.WhatsNewDialog.Show(this, _package.WhatsNew, onOpenItem: id =>
+            {
+                if (_package.FindItem(id) is { } target) _vm.Select(target);
+            });
+        }
+        else
+        {
+            var dlg = new global::Learning.Wpf.WhatsNewDialog(_package.WhatsNew)
+            {
+                Owner = this,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            };
+            dlg.ShowDialog();
+        }
+    }
+
     /// <summary>Help ▸ Send feedback (plan F.1): the feedback form on softwareplus.ai, naming PLC+ and this version.</summary>
     private void SendFeedback_Click(object sender, RoutedEventArgs e) => WebLinks.Open(this, WebLinks.Feedback, "The feedback form");
 
-    private void About_Click(object sender, RoutedEventArgs e) => new AboutWindow { Owner = this }.ShowDialog();
+    private void About_Click(object sender, RoutedEventArgs e) => PlcAbout.Create(this).ShowDialog();
 
     private void WebHelp_Click(object sender, RoutedEventArgs e) => WebLinks.Open(this, WebLinks.Help, "Help on the web");
 
@@ -1776,7 +1872,16 @@ public partial class MainWindow : Window
     private UIElement? ReviewWidget(WidgetTag w)
     {
         if (_package.FindItem(w.Argument) is not { } item) return null;
-        if (w.Name == "flashcards") return new FlashcardsView(item.Terms.Select(_package.Glossary.Find).OfType<GlossaryEntry>());
+        if (w.Name == "flashcards")
+        {
+            ReviewSchedule? schedule = null;
+            if (_session is { } s)
+            {
+                s.Data.ReviewSchedule ??= new ReviewSchedule();
+                schedule = s.Data.ReviewSchedule;
+            }
+            return new FlashcardsView(item.Terms.Select(_package.Glossary.Find).OfType<GlossaryEntry>(), schedule, (_, _, _) => SaveProgress());
+        }
         if (w.Name == "self-test" && item.SelfTest is { } quiz)
         {
             _selfTest?.Remember();
@@ -1872,7 +1977,7 @@ public partial class MainWindow : Window
 
     public static readonly RoutedUICommand ReadAloud = new("Read aloud", nameof(ReadAloud), typeof(MainWindow));
 
-    private readonly Reader _reader = new();
+    private readonly Reader _reader = new(PlcAi.Shared);
     private int _readRun;
     /// <summary>Why reading stopped, for the status line (a tab change, another page).</summary>
     private string? _stopReason;
@@ -1944,7 +2049,7 @@ public partial class MainWindow : Window
         }
         var blocks = view.ReadableBlocks;
         var (voice, rate) = ReaderSettingsWindow.Chosen(_session.Data);
-        if (voice.Google)
+        if (voice.IsCloud)
         {
             var characters = blocks.Skip(from ?? 0).Sum(b => b.Length);
             var cost = PlcAi.Shared.EstimateSpeech(voice.Id, characters);
@@ -1987,7 +2092,7 @@ public partial class MainWindow : Window
         bool saved;
         try
         {
-            saved = await ReaderSettingsWindow.EditAsync(this, _session.Data);
+            saved = await ReaderSettingsWindow.EditAsync(this, _session.Data, PlcAi.Shared);
         }
         catch (Exception ex)
         {
@@ -2027,7 +2132,7 @@ public partial class MainWindow : Window
     private void CourseLinks_Click(object sender, RoutedEventArgs e)
     {
         if (_session is null) return;
-        if (CourseLinksWindow.Edit(this, _session.Data.Course) is not { } links) { SetStatus("Your course links are as they were."); return; }
+        if (CourseLinksDialog.Edit(this, _session.Data.Course) is not { } links) { SetStatus("Your course links are as they were."); return; }
         _session.Data.Course = links.IsEmpty ? null : links;
         _session.Data.NotesChanged(DateTimeOffset.Now);
         SaveProgress();
@@ -2065,8 +2170,8 @@ public partial class MainWindow : Window
             return;
         }
         ItemTabs.SelectedItem = AiTab;
-        ItemAi.FocusQuestion();
-        SetStatus(PlcAi.Shared.IsReady ? "Type your question on the Ask the AI tab and press Enter." : "The AI is not set up yet: press AI settings… on the Ask the AI tab. Everything else works without it.");
+        FocusAiQuestion();
+        SetStatus(PlcAi.Shared.IsReady ? "Pick a study action or type your question on the Ask the AI tab." : "The AI is not set up yet: preview the exact non-PII prompt or press AI settings… on the Ask the AI tab.");
     }
 
     private void AiSettings_Click(object sender, RoutedEventArgs e) => AiSettingsDone();
@@ -2075,7 +2180,7 @@ public partial class MainWindow : Window
     private void AiSettingsDone()
     {
         var saved = PlcAi.Shared.ShowSettings(DialogOwner);
-        ItemAi.AiSettingsChanged();
+        ItemAi.Refresh();
         SetStatus(!saved ? "AI settings were not changed."
             : PlcAi.Shared.IsReady ? "The AI is set up. Ask it on any item's Ask the AI tab (AI ▸ Ask the AI about this item, Ctrl+8)."
             : "AI settings were saved, but the AI is not ready yet: it needs a key. AI ▸ AI settings… again to add one.");
@@ -2091,7 +2196,8 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
-    private async void CheckForUpdate_Click(object sender, RoutedEventArgs e) => await StoreUpdates.CheckAsync(this);
+    private async void CheckForUpdate_Click(object sender, RoutedEventArgs e) =>
+        await global::Learning.Wpf.StoreUpdates.CheckAsync(this, () => { ExerciseWorkspace.CommitPendingEdit(); KeepNoteDraft(); SaveProgress(); return Task.FromResult(true); });
 
     /// <summary>
     /// Larger text needs room (UX review 2026-11-05): the columns' smallest widths shrink with the scale, and above 120% the help
@@ -2127,6 +2233,11 @@ public partial class MainWindow : Window
 
     protected override void OnClosing(CancelEventArgs e)
     {
+        if (_vm is null)
+        {
+            base.OnClosing(e);
+            return;
+        }
         ExerciseWorkspace.CommitPendingEdit();
         if (_session is not null)
         {
