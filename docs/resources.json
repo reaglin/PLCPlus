@@ -1,0 +1,570 @@
+{
+  "schemaVersion": "1.0",
+  "madeBy": "plusbook-resources",
+  "bookId": "plcplus-foundations",
+  "bookTitle": "PLC+ — foundations",
+  "educationLevel": "College",
+  "lastVerified": "2026-12-15",
+  "resources": [
+    {
+      "id": "plc-electronics-textbook",
+      "category": "oer",
+      "scope": "book",
+      "modules": [],
+      "items": [],
+      "title": "Electronics textbook",
+      "publisher": "All About Circuits",
+      "url": "https://www.allaboutcircuits.com/textbook",
+      "cost": "free",
+      "summary": "Use the DC and digital volumes to translate a schematic into current paths before writing PLC logic.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-programmable-logic-controller-fundamentals",
+      "category": "oer",
+      "scope": "book",
+      "modules": [],
+      "items": [],
+      "title": "Programmable logic controller fundamentals",
+      "publisher": "Control.com",
+      "url": "https://control.com/textbook/programmable-logic-controllers/plc/",
+      "cost": "free",
+      "summary": "Compare the textbook drawings with the trainer and identify where field wiring ends and the program begins.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-iec-61131-3-programming-languages",
+      "category": "standard",
+      "scope": "book",
+      "modules": [],
+      "items": [],
+      "title": "IEC 61131-3 programming languages",
+      "publisher": "PLCopen",
+      "url": "https://www.plcopen.org/application/files/6017/5135/9016/info_iec61131-3ed4.0b.pdf",
+      "cost": "free",
+      "summary": "Use the language overview to distinguish standard concepts from the editor conventions of a particular PLC.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-plc-language-overview",
+      "category": "website",
+      "scope": "book",
+      "modules": [],
+      "items": [],
+      "title": "PLC language overview",
+      "publisher": "Control.com",
+      "url": "https://control.com/technical-articles/an-overview-of-software-languages-for-programmable-logic-controllers-plcs/",
+      "cost": "free",
+      "summary": "Compare representations of the same control decision before choosing ladder, a block diagram or text.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-hazardous-energy-control-programs",
+      "category": "standard",
+      "scope": "book",
+      "modules": [],
+      "items": [],
+      "title": "Hazardous energy control programs",
+      "publisher": "OSHA",
+      "url": "https://www.osha.gov/control-hazardous-energy/program",
+      "cost": "free",
+      "summary": "Review the purpose of an energy control program before a supervised lab. Follow the instructor and local procedures.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-dc-circuit-connections",
+      "category": "oer",
+      "scope": "module",
+      "modules": [
+        "plc.m1"
+      ],
+      "items": [
+        "plc.m1.vir",
+        "plc.m1.series-parallel", "plc.m1.check"
+      ],
+      "title": "DC circuit connections",
+      "publisher": "All About Circuits",
+      "url": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-2/circuit-wiring/",
+      "cost": "free",
+      "summary": "Trace the connections on a circuit diagram before calculating the voltage across each load.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-ohm-s-law-and-electrical-safety",
+      "category": "oer",
+      "scope": "module",
+      "modules": [
+        "plc.m1"
+      ],
+      "items": [
+        "plc.m1.vir",
+        "plc.m1.safety", "plc.m1.check"
+      ],
+      "title": "Ohm’s law and electrical safety",
+      "publisher": "All About Circuits",
+      "url": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-3/ohms-law-again/",
+      "cost": "free",
+      "summary": "Use the resistance examples to explain why the current depends on the full path.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-motor-control-circuits",
+      "category": "oer",
+      "scope": "module",
+      "modules": [
+        "plc.m1",
+        "plc.m3",
+        "plc.m5",
+        "plc.m11"
+      ],
+      "items": [
+        "plc.m3.seal-in",
+        "plc.m5.seal-in", "plc.m3.check", "plc.m5.check"
+      ],
+      "title": "Motor control circuits",
+      "publisher": "All About Circuits",
+      "url": "https://www.allaboutcircuits.com/textbook/digital/chpt-6/motor-control-circuits/",
+      "cost": "free",
+      "summary": "Trace the holding path after Start is released and predict the effect of opening the stop circuit.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-electromechanical-relay-logic-worksheet",
+      "category": "website",
+      "scope": "module",
+      "modules": [
+        "plc.m1",
+        "plc.m2",
+        "plc.m3",
+        "plc.m5",
+        "plc.m11"
+      ],
+      "items": [
+        "plc.m3.relays", "plc.m3.check"
+      ],
+      "title": "Electromechanical relay logic worksheet",
+      "publisher": "All About Circuits",
+      "url": "https://www.allaboutcircuits.com/worksheets/electromechanical-relay-logic/",
+      "cost": "free",
+      "summary": "Predict contact states on paper before checking the diagram. Compare the result with the equivalent logic in the simulator.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-digital-signals-and-gates",
+      "category": "oer",
+      "scope": "module",
+      "modules": [
+        "plc.m2",
+        "plc.m3",
+        "plc.m5"
+      ],
+      "items": [
+        "plc.m2.and-or-not",
+        "plc.m2.truth-tables",
+        "plc.m5.contacts-coils", "plc.m2.check", "plc.m5.check"
+      ],
+      "title": "Digital signals and gates",
+      "publisher": "All About Circuits",
+      "url": "https://www.allaboutcircuits.com/textbook/digital/chpt-3/digital-signals-gates/",
+      "cost": "free",
+      "summary": "Build a truth table from the inputs and compare the gate output to series and parallel contacts.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-octal-and-hexadecimal-numeration",
+      "category": "oer",
+      "scope": "module",
+      "modules": [
+        "plc.m2",
+        "plc.m7"
+      ],
+      "items": [
+        "plc.m2.binary-hex", "plc.m2.check"
+      ],
+      "title": "Octal and hexadecimal numeration",
+      "publisher": "All About Circuits",
+      "url": "https://www.allaboutcircuits.com/textbook/digital/chpt-1/octal-and-hexadecimal-numeration/",
+      "cost": "free",
+      "summary": "Group the bits in a register into fours and check the hexadecimal value without a calculator.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-operators-and-expressions",
+      "category": "standard",
+      "scope": "module",
+      "modules": [
+        "plc.m2",
+        "plc.m5",
+        "plc.m7",
+        "plc.m10"
+      ],
+      "items": [
+        "plc.m7.compare",
+        "plc.m7.math", "plc.m7.check"
+      ],
+      "title": "Operators and expressions",
+      "publisher": "CODESYS",
+      "url": "https://content.helpme-codesys.com/en/CODESYS%20Development%20System/_cds_struct_reference_operators.html",
+      "cost": "free",
+      "summary": "Check which operators return a Boolean and which calculate a number before translating a rung to text.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-programmable-logic-controllers",
+      "category": "oer",
+      "scope": "module",
+      "modules": [
+        "plc.m3",
+        "plc.m4",
+        "plc.m5",
+        "plc.m11"
+      ],
+      "items": [
+        "plc.m3.ladder-diagrams",
+        "plc.m4.scan-cycle", "plc.m3.check", "plc.m4.check"
+      ],
+      "title": "Programmable logic controllers",
+      "publisher": "All About Circuits",
+      "url": "https://www.allaboutcircuits.com/textbook/digital/chpt-6/programmable-logic-controllers-plc/",
+      "cost": "free",
+      "summary": "Contrast an actual relay with a memory bit to explain the meaning of a contact in a program.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-input-and-output-capabilities",
+      "category": "oer",
+      "scope": "module",
+      "modules": [
+        "plc.m4",
+        "plc.m9",
+        "plc.m11",
+        "plc.m12"
+      ],
+      "items": [
+        "plc.m4.io-modules",
+        "plc.m4.sensors",
+        "plc.m9.analog-signals",
+        "plc.m11.input-faults",
+        "plc.m11.output-faults", "plc.m4.check", "plc.m9.check", "plc.m11.check"
+      ],
+      "title": "Input and output capabilities",
+      "publisher": "Control.com",
+      "url": "https://control.com/textbook/programmable-logic-controllers/inputoutput-io-capabilities/",
+      "cost": "free",
+      "summary": "Separate the signal measured at the field device from the value available to the controller.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-memory-maps-and-addressing",
+      "category": "oer",
+      "scope": "module",
+      "modules": [
+        "plc.m4",
+        "plc.m7",
+        "plc.m11",
+        "plc.m12"
+      ],
+      "items": [
+        "plc.m4.tags",
+        "plc.m7.move-types",
+        "plc.m7.arrays", "plc.m4.check", "plc.m7.check"
+      ],
+      "title": "Memory maps and addressing",
+      "publisher": "Control.com",
+      "url": "https://control.com/textbook/programmable-logic-controllers/memory-maps-and-i-o-addressing/",
+      "cost": "free",
+      "summary": "Follow a signal from an input address to a data value and check the intended tag before tracing the logic.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-plc-logic-programming",
+      "category": "oer",
+      "scope": "module",
+      "modules": [
+        "plc.m3",
+        "plc.m4",
+        "plc.m5",
+        "plc.m6",
+        "plc.m8",
+        "plc.m10"
+      ],
+      "items": [],
+      "title": "PLC logic programming",
+      "publisher": "Control.com",
+      "url": "https://control.com/textbook/programmable-logic-controllers/logic-programming/",
+      "cost": "free",
+      "summary": "Trace contacts and outputs across successive scans and compare the sequence with your program.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-standard-function-blocks",
+      "category": "standard",
+      "scope": "module",
+      "modules": [
+        "plc.m5",
+        "plc.m6",
+        "plc.m8",
+        "plc.m10",
+        "plc.m11"
+      ],
+      "items": [
+        "plc.m5.edges",
+        "plc.m5.set-reset",
+        "plc.m6.ton",
+        "plc.m6.tof-tp",
+        "plc.m6.counters",
+        "plc.m10.timers-st",
+        "plc.m10.function-blocks", "plc.m5.check", "plc.m6.check", "plc.m10.check"
+      ],
+      "title": "Standard function blocks",
+      "publisher": "CODESYS",
+      "url": "https://content.helpme-codesys.com/en/libs/Standard/Current/index.html",
+      "cost": "free",
+      "summary": "Compare timer, counter and edge detector inputs and outputs. Predict what an instance remembers on the next call.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-programming-in-structured-text",
+      "category": "standard",
+      "scope": "module",
+      "modules": [
+        "plc.m6",
+        "plc.m7",
+        "plc.m8",
+        "plc.m10"
+      ],
+      "items": [
+        "plc.m10.st-basics",
+        "plc.m10.if-case", "plc.m10.check"
+      ],
+      "title": "Programming in Structured Text",
+      "publisher": "CODESYS",
+      "url": "https://content.helpme-codesys.com/en/CODESYS%20Development%20System/_cds_programming_in_st.html",
+      "cost": "free",
+      "summary": "Rewrite a decision or timer call in text and check its syntax before comparing execution order.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-structured-text-expressions",
+      "category": "standard",
+      "scope": "module",
+      "modules": [
+        "plc.m6",
+        "plc.m7",
+        "plc.m8",
+        "plc.m10"
+      ],
+      "items": [
+        "plc.m7.math", "plc.m7.check"
+      ],
+      "title": "Structured Text expressions",
+      "publisher": "CODESYS",
+      "url": "https://content.helpme-codesys.com/en/CODESYS%20Development%20System/_cds_st_expressions.html",
+      "cost": "free",
+      "summary": "Check evaluation order in a transition condition or timer preset that combines several operators.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-sfc-processing-order",
+      "category": "standard",
+      "scope": "module",
+      "modules": [
+        "plc.m8",
+        "plc.m10"
+      ],
+      "items": [
+        "plc.m8.sfc",
+        "plc.m8.sequencers", "plc.m8.check"
+      ],
+      "title": "SFC processing order",
+      "publisher": "CODESYS",
+      "url": "https://content.helpme-codesys.com/en/CODESYS%20SFC/_cds_sfc_sequence_of_processing.html",
+      "cost": "free",
+      "summary": "Compare transition evaluation with actions to explain when a step first changes the output.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-sequential-function-chart-programming",
+      "category": "oer",
+      "scope": "module",
+      "modules": [
+        "plc.m8",
+        "plc.m12"
+      ],
+      "items": [
+        "plc.m8.state-machines",
+        "plc.m8.sfc", "plc.m8.check"
+      ],
+      "title": "Sequential function chart programming",
+      "publisher": "Control.com",
+      "url": "https://control.com/textbook/programmable-logic-controllers/sequential-function-chart-sfc-programming/",
+      "cost": "free",
+      "summary": "Map a sequence to steps, transitions and actions, then identify what permits the next step.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-analog-current-signals",
+      "category": "oer",
+      "scope": "module",
+      "modules": [
+        "plc.m9",
+        "plc.m11",
+        "plc.m12"
+      ],
+      "items": [
+        "plc.m9.analog-signals",
+        "plc.m9.scaling", "plc.m9.check"
+      ],
+      "title": "Analog current signals",
+      "publisher": "Control.com",
+      "url": "https://control.com/textbook/process-safety-and-instrumentation/4-to-20-ma-analog-current-signals/",
+      "cost": "free",
+      "summary": "Relate the endpoints of a current loop to engineering units and distinguish a live zero from loss of signal.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-pid-controller-design",
+      "category": "website",
+      "scope": "module",
+      "modules": [
+        "plc.m9"
+      ],
+      "items": [
+        "plc.m9.pid",
+        "plc.m9.tuning", "plc.m9.check"
+      ],
+      "title": "PID controller design",
+      "publisher": "University of Michigan",
+      "url": "https://ctms.engin.umich.edu/CTMS/index.php?example=Introduction&section=ControlPID",
+      "cost": "free",
+      "summary": "Compare response plots and explain changes in rise time, overshoot and steady-state error.",
+      "verifiedDate": "2026-12-15",
+      "verificationNote": "Automated link check blocked or timed out. Confirmed the publisher and title separately via web search on 2026-12-15."
+    },
+    {
+      "id": "plc-pid-function-block",
+      "category": "standard",
+      "scope": "module",
+      "modules": [
+        "plc.m9",
+        "plc.m10"
+      ],
+      "items": [
+        "plc.m9.pid",
+        "plc.m10.function-blocks", "plc.m9.check", "plc.m10.check"
+      ],
+      "title": "PID function block",
+      "publisher": "CODESYS",
+      "url": "https://content.helpme-codesys.com/en/libs/Util/Current/Controller/PID.html",
+      "cost": "free",
+      "summary": "Identify setpoint, measured value and controller output before interpreting a feedback trace.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-common-diagnostic-mistakes",
+      "category": "oer",
+      "scope": "module",
+      "modules": [
+        "plc.m4",
+        "plc.m11",
+        "plc.m12"
+      ],
+      "items": [],
+      "title": "Common diagnostic mistakes",
+      "publisher": "Control.com",
+      "url": "https://control.com/textbook/problem-solving-and-diagnostic-strategies/common-diagnostic-mistakes/",
+      "cost": "free",
+      "summary": "Use the examples to distinguish an observation from a suspected cause before revising the simulated program.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "plc-variable-frequency-drive-and-motor-trainer",
+      "category": "equipment",
+      "scope": "module",
+      "modules": [
+        "plc.m12"
+      ],
+      "items": [
+        "plc.m12.vfd", "plc.m12.check"
+      ],
+      "title": "Variable-frequency drive and motor trainer",
+      "publisher": "Rockwell Automation",
+      "url": "https://literature.rockwellautomation.com/idc/groups/literature/documents/td/520-td001_-en-e.pdf",
+      "cost": "paid",
+      "equipmentType": "Variable-frequency drive and motor trainer",
+      "summary": "Compare the nameplate and input specifications of the supervised trainer with this PowerFlex 520 series example.",
+      "verifiedDate": "2026-12-15",
+      "verificationNote": "Automated link check blocked or timed out. Confirmed the publisher and title separately via web search on 2026-12-15."
+    },
+    {
+      "id": "plc-current-loop-calibrator",
+      "category": "equipment",
+      "scope": "module",
+      "modules": [
+        "plc.m9"
+      ],
+      "items": [
+        "plc.m9.scaling", "plc.m9.check"
+      ],
+      "title": "Current loop calibrator",
+      "publisher": "Fluke",
+      "url": "https://media.fluke.com/2a8d38e9-5fe6-4ace-8cc7-b10800c234a2_original%20file.pdf",
+      "cost": "paid",
+      "equipmentType": "Current loop calibrator",
+      "summary": "Identify the current range of the lab instrument before interpreting a simulated transmitter reading.",
+      "verifiedDate": "2026-12-15"
+    },
+    {
+      "id": "college-plc-m9-alarms",
+      "category": "website",
+      "scope": "module",
+      "modules": [
+        "plc.m9"
+      ],
+      "items": [
+        "plc.m9.alarms",
+        "plc.m9.on-off-control", "plc.m9.check"
+      ],
+      "title": "On/off control and hysteresis",
+      "publisher": "Control.com",
+      "url": "https://control.com/textbook/flow-measurements-and-reynolds-numbers/onoff-control/",
+      "cost": "free",
+      "summary": "Compare the turn-on and turn-off thresholds. Explain why a deadband prevents chatter near a setpoint.",
+      "verifiedDate": "2026-12-16"
+    },
+    {
+      "id": "college-plc-m2-bcd",
+      "category": "website",
+      "scope": "module",
+      "modules": [
+        "plc.m2"
+      ],
+      "items": [
+        "plc.m2.bcd", "plc.m2.check"
+      ],
+      "title": "Binary-coded decimal",
+      "publisher": "All About Circuits",
+      "url": "https://www.allaboutcircuits.com/technical-articles/fundamentals-of-binary-coded-decimal-bcd/",
+      "cost": "free",
+      "summary": "Translate one decimal digit at a time, then compare the resulting bit pattern with straight binary.",
+      "verifiedDate": "2026-12-16"
+    },
+    {
+      "id": "college-plc-m1-ac-dc",
+      "category": "website",
+      "scope": "module",
+      "modules": [
+        "plc.m1"
+      ],
+      "items": [
+        "plc.m1.ac-dc", "plc.m1.check"
+      ],
+      "title": "Alternating and direct current",
+      "publisher": "All About Circuits",
+      "url": "https://www.allaboutcircuits.com/textbook/alternating-current/chpt-1/what-is-alternating-current-ac/",
+      "cost": "free",
+      "summary": "Compare the polarity of each waveform over time before identifying the supplies shown in the control diagram.",
+      "verifiedDate": "2026-12-16"
+    }
+  ]
+}

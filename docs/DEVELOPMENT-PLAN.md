@@ -463,6 +463,10 @@ the books as we release new versions."* Built and tested first in WebDevelopment
 
 ---
 
+## College review · 2026-12-16
+
+[Review and open findings](COLLEGE-REVIEW.md) · [Resources](RESOURCES.md). 30 resources cover 69 listed items. Recheck the tab and release diagnostics after Claude integrates LearningCore 3.5.x.x.
+
 ## References
 
 - `docs/SPECIFICATION.pdf` — Ron's technical specification, the source of every requirement

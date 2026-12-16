@@ -91,6 +91,7 @@ public partial class MainWindow : Window
         try
         {
             _package = ContentPackage.Load(PlcContent.DefaultFolder);
+            ResourcesView.LoadPackage(_package);
             _plc = new PlcContent(PlcContent.DefaultFolder);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or KeyNotFoundException or ContentException)
@@ -856,6 +857,7 @@ public partial class MainWindow : Window
         var tabBefore = _item is not null && _item != item ? ItemTabs.SelectedItem : null;
         if (_item?.Module != item.Module) PrintView.Invalidate();   // W.12: the Print tab is built once per module
         _item = item;
+        ResourcesView.ShowItem(item);
         _module = item.Module;
         _vm.CurrentItem = item;
         _vm.CurrentModule = item.Module;
@@ -971,7 +973,7 @@ public partial class MainWindow : Window
 
         ShowItemStatus();
         // Moving on from the My notes, Ask the AI, Print or Feedback tab stays on it; from anywhere else, the lesson first.
-        ItemTabs.SelectedItem = tabBefore == NotesTab ? NotesTab : tabBefore == AiTab ? AiTab : tabBefore == PrintTab ? PrintTab : tabBefore == FeedbackTab ? FeedbackTab : LearnTab;
+        ItemTabs.SelectedItem = tabBefore == ResourcesTab ? ResourcesTab : tabBefore == NotesTab ? NotesTab : tabBefore == AiTab ? AiTab : tabBefore == PrintTab ? PrintTab : tabBefore == FeedbackTab ? FeedbackTab : LearnTab;
         if (ItemTabs.SelectedItem == PrintTab) ShowPrint();
         else if (ItemTabs.SelectedItem == FeedbackTab) RefreshFeedback();
         ShowScreenHelp();

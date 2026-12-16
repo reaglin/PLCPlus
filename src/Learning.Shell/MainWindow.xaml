@@ -581,6 +581,9 @@
                     <TabItem x:Name="ClassTab" Header="Cla_ss" Visibility="Collapsed" ToolTip="Your instructor's course schedule, due dates, announcements, and notes">
                         <lwc:ClassTabPanel x:Name="ClassView" />
                     </TabItem>
+                    <TabItem x:Name="ResourcesTab" Header="Resources" ToolTip="Find related readings and tools for this item, module or book. Links open in your browser.">
+                        <lwc:ResourcesPanel x:Name="ResourcesView" />
+                    </TabItem>
                 </TabControl>
             </DockPanel>
         </Grid>
