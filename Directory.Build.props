@@ -4,12 +4,12 @@
 
   <PropertyGroup>
     <!-- One version property; the MSIX identity version will be read from it. -->
-    <PlcPlusVersion>3.0.0</PlcPlusVersion>
+    <PlcPlusVersion>3.5.0</PlcPlusVersion>
     <Version>$(PlcPlusVersion)</Version>
     <AssemblyVersion>$(PlcPlusVersion).0</AssemblyVersion>
     <FileVersion>$(PlcPlusVersion).0</FileVersion>
     <!-- The Learning Core packages' version, one place for every project (upgraded to 3.1.2). -->
-    <LearningCoreVersion>3.4.4</LearningCoreVersion>
+    <LearningCoreVersion>3.6.1</LearningCoreVersion>
   </PropertyGroup>
 
   <PropertyGroup>

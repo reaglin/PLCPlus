@@ -103,9 +103,10 @@ public sealed class ReadinessTests
                 vm.Select(Item(vm, "5.2"));
                 WpfHost.Pump();
 
-                // W.9: My notes, then Ask the AI (optional), then Print
+                // W.9 in the 3.5 order (W.21): My notes, Feedback, Ask the AI (optional), Print
                 var tabs = window.ItemTabs.Items.Cast<TabItem>().ToList();
-                Assert.Equal(tabs.IndexOf(window.NotesTab) + 1, tabs.IndexOf(window.AiTab));
+                Assert.Equal(tabs.IndexOf(window.NotesTab) + 1, tabs.IndexOf(window.FeedbackTab));
+                Assert.Equal(tabs.IndexOf(window.FeedbackTab) + 1, tabs.IndexOf(window.AiTab));
                 Assert.Equal(tabs.IndexOf(window.AiTab) + 1, tabs.IndexOf(window.PrintTab));
                 Assert.Contains("(optional)", (string)window.AiTab.Header);
                 Assert.IsType<Learning.Wpf.Controls.AiTutorPanel>(window.ItemAi);
@@ -117,8 +118,7 @@ public sealed class ReadinessTests
                 Assert.NotNull(question);
                 Assert.True(question!.MinHeight >= 80, "the question box is a paragraph high (W.9)");
 
-                // W.16: Feedback moved from My notes to its own Feedback tab (after Print)
-                Assert.Equal(tabs.IndexOf(window.PrintTab) + 1, tabs.IndexOf(window.FeedbackTab));
+                // W.16: Feedback moved from My notes to its own Feedback tab
                 window.ItemTabs.SelectedItem = window.NotesTab;
                 WpfHost.Pump();
                 Assert.Null(Find<Button>(window.ItemNotes, b => (b.Content as string) == "Send feedback…"));
@@ -221,10 +221,15 @@ public sealed class ReadinessTests
                 Assert.True(window.ToolsPage.IsVisible);
                 Assert.Equal("This screen: Tools", window.HelpScreenTitle.Text);
 
-                foreach (var id in PlcTools.Ids)
+                // each tool's window as the shelf makes it, but opened off-screen (never on the desktop while tests run)
+                foreach (var tool in global::Learning.Wpf.ToolShelf.Tools)
                 {
-                    var w = global::Learning.Wpf.ToolShelf.Open(id);
-                    w.Left = -32000;
+                    var id = tool.Id;
+                    var w = tool.Create();
+                    w.WindowStartupLocation = WindowStartupLocation.Manual;
+                    w.Left = -32000; w.Top = -32000;
+                    w.ShowInTaskbar = false; w.ShowActivated = false;
+                    w.Show();
                     WpfHost.Pump();
                     try
                     {
@@ -286,7 +291,7 @@ public sealed class ReadinessTests
                 foreach (var w in new Window[] { PlcAbout.Create(), new VerifyWindow(null), new FreeLadderWindow(), new NumberToolWindow(), new LogicToolWindow(), new OhmToolWindow(), new Learning.Wpf.WhatsNewDialog([]) })
                 {
                     w.WindowStartupLocation = WindowStartupLocation.Manual;
-                    w.Left = 0; w.Top = 0;
+                    w.Left = -32000; w.Top = -32000;   // off-screen: ScreenFit leaves such a window where it is, and its size is still measured
                     w.ShowInTaskbar = false; w.ShowActivated = false;
                     w.Show();
                     WpfHost.Pump();

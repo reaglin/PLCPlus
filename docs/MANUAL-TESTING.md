@@ -11,6 +11,29 @@ The `content\` folder is published beside the exe; keep them together.
 
 Record each step as ✅ / ❌ with a note. A ❌ or a note goes back into `docs/DEVELOPMENT-PLAN.md`.
 
+
+---
+
+## Round — 3.5.0 on Learning Core 3.5 (2026-12-16)
+
+Open `manual-test\PLCPlus.exe` (already built: version 3.5.0, Learning Core 3.6.1), sign in, open item 1.1 (PLC+ has no Parts).
+
+1. The tabs are in three coloured groups and every word fits inside its tab: green **Learn, Example, Laboratory, Exercise,
+   Review**; blue **Reference, Resources**; amber **My notes, Feedback, Ask the AI, Print**. Hover a tab: the tooltip
+   starts with "For learning", "Course and references" or "Your notes and tools".
+2. On Learn press **Next: Example ▸** (or Alt+Page Down): it goes through the learning tabs, skipping any marked "–" (nothing on it), and on
+   Review reads **Next item: … ▸** (PLC+ calls its topics items). **◂ Previous** walks back. Open **My notes**: the Next button reads **Resume: …**.
+3. Under the Example and the Exercise, a line in italics: "Teach with this book? Add an example (an exercise) of your own for this
+   page: Feedback tab ▸ Contribute…". A "Laboratory –" tab says "No laboratory exercise for this item. You can contribute
+   laboratory or other exercises from the Feedback tab (Contribute…)."
+4. **Feedback ▸ Contribute…** opens softwareplus.ai/contribute/ saying "To PLC+ 3.5.0, page …, <the title>." (Do not send it.)
+5. Help ▸ About and the window title say 3.5.0.
+6. PLC+'s own: **Ctrl+3** opens Laboratory and **Ctrl+4** Exercise (Go ▸ lists them in the new order). On 5.2 press Next ▸ from
+   Learn: Example (the pump machine runs), Laboratory (the seal-in lab sheet), Exercise (My program), Review, then **Next item: 5.3 ▸**.
+7. The machines and the Tools work exactly as before: on 5.2's Example run the working program and choose A common mistake; on its
+   Exercise write a rung, Check my program, Pop out and Close; open Go ▸ Tools ▸ the free ladder editor.
+8. **Resources** (blue): the item's websites, videos and books; Scope ▸ Whole book lists all 30.
+
 ---
 
 ## Hand-test 24 — PLC+ 3.0.0 release readiness (Learning Core 3.1.2), 2026-12-10

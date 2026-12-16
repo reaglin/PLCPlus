@@ -53,8 +53,10 @@ Press **F1** at any time for help on the screen.
 ## The screen
 
 - **Left: the learning path.** Choose a module to see its first page, or an item to work on it. **Next ▸** and **◂ Previous**
-  move through the path; **Go ▸ Continue where I left off** opens the first item not complete.
-- **An item's tabs:** Learn, Example, Exercise, Reference (Ctrl+1 to Ctrl+4).
+  move through an item's learning tabs and on to the next item; **Go ▸ Continue where I left off** opens the first item not complete.
+- **An item's tabs** (3.5.0), in three colored groups: for learning, Learn, Example, Laboratory, Exercise, Review (Ctrl+1 to Ctrl+5);
+  course and references, Reference (Ctrl+6), Resources, Class; your notes and tools, My notes (Ctrl+7), Feedback (with Contribute…
+  for instructors), Ask the AI (Ctrl+8), Print (Ctrl+9).
 
 On the **Example** and **Exercise** tabs:
 

@@ -9,21 +9,25 @@
         FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterScreen">
     <Window.InputBindings>
         <KeyBinding Key="F1" Command="ApplicationCommands.Help" />
-        <KeyBinding Key="D1" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="0" />
-        <KeyBinding Key="D2" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="1" />
-        <KeyBinding Key="D3" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="2" />
-        <KeyBinding Key="D4" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="3" />
-        <KeyBinding Key="D5" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="4" />
-        <KeyBinding Key="D6" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="5" />
-        <KeyBinding Key="D7" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="6" />
-        <KeyBinding Key="D8" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="7" />
-        <KeyBinding Key="D9" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="8" />
+        <!-- 3.5.0 (W.21): the tabs by name, in flow order: Ctrl+3 Laboratory, Ctrl+4 Exercise -->
+        <KeyBinding Key="D1" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="LearnTab" />
+        <KeyBinding Key="D2" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="ExampleTab" />
+        <KeyBinding Key="D3" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="LabTab" />
+        <KeyBinding Key="D4" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="ExerciseTab" />
+        <KeyBinding Key="D5" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="ReviewTab" />
+        <KeyBinding Key="D6" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="ReferenceTab" />
+        <KeyBinding Key="D7" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="NotesTab" />
+        <KeyBinding Key="D8" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="AiTab" />
+        <KeyBinding Key="D9" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="PrintTab" />
         <KeyBinding Key="F2" Command="{x:Static local:MainWindow.ToggleMenu}" />
         <KeyBinding Key="G" Modifiers="Ctrl+Shift" Command="{Binding ShowGlossaryCommand}" />
         <KeyBinding Key="A" Modifiers="Ctrl+Shift" Command="{x:Static local:MainWindow.ReadAloud}" />
         <KeyBinding Key="O" Modifiers="Ctrl+Shift" Command="{x:Static local:MainWindow.PopOutTab}" />
-        <KeyBinding Key="PageDown" Modifiers="Ctrl+Shift" Command="{Binding NextCommand}" />
-        <KeyBinding Key="PageUp" Modifiers="Ctrl+Shift" Command="{Binding PreviousCommand}" />
+        <!-- 3.5.0 (W.21): Alt+PgDn/PgUp a learning step, Ctrl+Shift+PgDn/PgUp a whole item (from a module's page: its first item) -->
+        <KeyBinding Key="PageDown" Modifiers="Alt" Command="{x:Static local:MainWindow.NextStep}" />
+        <KeyBinding Key="PageUp" Modifiers="Alt" Command="{x:Static local:MainWindow.PreviousStep}" />
+        <KeyBinding Key="PageDown" Modifiers="Ctrl+Shift" Command="{x:Static local:MainWindow.NextTopic}" />
+        <KeyBinding Key="PageUp" Modifiers="Ctrl+Shift" Command="{x:Static local:MainWindow.PreviousTopic}" />
         <KeyBinding Key="Home" Modifiers="Ctrl+Shift" Command="{Binding ShowDashboardCommand}" />
         <KeyBinding Key="R" Modifiers="Ctrl+Shift" Command="{Binding ShowReportsCommand}" />
         <KeyBinding Key="N" Modifiers="Ctrl+Shift" Command="{Binding ShowNotesCommand}" />
@@ -50,6 +54,10 @@
         <CommandBinding Command="{x:Static local:MainWindow.QuickSearch}" Executed="QuickSearch_Executed" CanExecute="SignedIn_CanExecute" />
         <CommandBinding Command="{x:Static local:MainWindow.ToggleBookmark}" Executed="ToggleBookmark_Executed" CanExecute="ItemShown_CanExecute" />
         <CommandBinding Command="{x:Static local:MainWindow.ShowShortcuts}" Executed="ShowShortcuts_Executed" />
+        <CommandBinding Command="{x:Static local:MainWindow.NextStep}" Executed="NextStep_Executed" CanExecute="NextStep_CanExecute" />
+        <CommandBinding Command="{x:Static local:MainWindow.PreviousStep}" Executed="PreviousStep_Executed" CanExecute="PreviousStep_CanExecute" />
+        <CommandBinding Command="{x:Static local:MainWindow.NextTopic}" Executed="NextTopic_Executed" CanExecute="NextTopic_CanExecute" />
+        <CommandBinding Command="{x:Static local:MainWindow.PreviousTopic}" Executed="PreviousTopic_Executed" CanExecute="PreviousTopic_CanExecute" />
     </Window.CommandBindings>
 
     <Grid>
@@ -125,24 +133,30 @@
                           ToolTip="Folds the path to show PlusBook Tools and the modules, one row each; open a module with the arrow beside it (or the → key)" />
                 <MenuItem Header="_Continue where I left off" Command="{Binding ContinueWhereILeftOffCommand}"
                           ToolTip="Opens the first item in the path you have not completed yet" />
-                <MenuItem Header="_Next item" InputGestureText="Ctrl+Shift+PgDn" Command="{Binding NextCommand}" ToolTipService.ShowOnDisabled="True"
-                          ToolTip="The next item in the path (from a module's first page: its first item). Greyed on the last item" />
-                <MenuItem Header="_Previous item" InputGestureText="Ctrl+Shift+PgUp" Command="{Binding PreviousCommand}" ToolTipService.ShowOnDisabled="True"
-                          ToolTip="The item before this one. Greyed on the first item, or when no item is open" />
+                <MenuItem Header="Next step" InputGestureText="Alt+PgDn" Command="{x:Static local:MainWindow.NextStep}" ToolTipService.ShowOnDisabled="True"
+                          ToolTip="The next learning tab of this item (Learn, Example, Laboratory, Exercise, Review; a tab with nothing on it is skipped), and after Review the next item's Learn tab: what Next ▸ does. Open an item to use it" />
+                <MenuItem Header="Previous step" InputGestureText="Alt+PgUp" Command="{x:Static local:MainWindow.PreviousStep}" ToolTipService.ShowOnDisabled="True"
+                          ToolTip="The learning tab before this one, and before Learn the previous item's last tab: what ◂ Previous does. Open an item to use it" />
+                <MenuItem Header="_Next item" InputGestureText="Ctrl+Shift+PgDn" Command="{x:Static local:MainWindow.NextTopic}" ToolTipService.ShowOnDisabled="True"
+                          ToolTip="The next item in the path, on its Learn tab, from any tab (from a module's first page: its first item). Greyed on the last item" />
+                <MenuItem Header="_Previous item" InputGestureText="Ctrl+Shift+PgUp" Command="{x:Static local:MainWindow.PreviousTopic}" ToolTipService.ShowOnDisabled="True"
+                          ToolTip="The item before this one, on its Learn tab. Greyed on the first item, or when no item is open" />
                 <Separator />
-                <MenuItem Header="_Learn tab" InputGestureText="Ctrl+1" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="0" />
-                <MenuItem Header="_Example tab" InputGestureText="Ctrl+2" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="1" />
-                <MenuItem Header="E_xercise tab" InputGestureText="Ctrl+3" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="2" />
-                <MenuItem Header="L_aboratory tab" InputGestureText="Ctrl+4" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="3" />
-                <MenuItem Header="Re_view tab" InputGestureText="Ctrl+5" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="4" />
-                <MenuItem Header="_Reference tab" InputGestureText="Ctrl+6" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="5" />
-                <MenuItem Header="M_y notes tab" InputGestureText="Ctrl+7" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="6" />
-                <MenuItem x:Name="AiTabMenuItem" Header="As_k the AI tab (optional)" InputGestureText="Ctrl+8" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="7"
+                <MenuItem Header="_Learn tab" InputGestureText="Ctrl+1" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="LearnTab" />
+                <MenuItem Header="_Example tab" InputGestureText="Ctrl+2" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="ExampleTab" />
+                <MenuItem Header="L_aboratory tab" InputGestureText="Ctrl+3" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="LabTab" />
+                <MenuItem Header="E_xercise tab" InputGestureText="Ctrl+4" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="ExerciseTab" />
+                <MenuItem Header="Re_view tab" InputGestureText="Ctrl+5" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="ReviewTab" />
+                <MenuItem Header="_Reference tab" InputGestureText="Ctrl+6" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="ReferenceTab" />
+                <MenuItem Header="Resources tab" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="ResourcesTab"
+                          ToolTip="Websites, videos, books and equipment outside the book on this item's topics; links open in your browser" />
+                <MenuItem Header="M_y notes tab" InputGestureText="Ctrl+7" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="NotesTab" />
+                <MenuItem Header="_Feedback tab" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="FeedbackTab"
+                          ToolTip="Send feedback about this page to Dr. Ron Eaglin, see what reader feedback has changed in PLC+, or (instructors) contribute to the book" />
+                <MenuItem x:Name="AiTabMenuItem" Header="As_k the AI tab (optional)" InputGestureText="Ctrl+8" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="AiTab"
                           ToolTip="Optional: ask an AI about this item; PLC+ works fully without it (Ctrl+8)" />
-                <MenuItem Header="Pr_int tab" InputGestureText="Ctrl+9" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="8"
+                <MenuItem Header="Pr_int tab" InputGestureText="Ctrl+9" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="PrintTab"
                           ToolTip="The whole module as text, to print or save (Ctrl+9)" />
-                <MenuItem Header="_Feedback tab" Command="{x:Static local:MainWindow.ShowTab}" CommandParameter="9"
-                          ToolTip="Send feedback about this page to Dr. Ron Eaglin, or see what reader feedback has changed in PLC+" />
                 <Separator />
                 <MenuItem x:Name="CourseTextItem" Header="My course _website" Click="CourseText_Click"
                           ToolTip="Opens your course's website in your web browser (or, if its address is not set yet, asks for it)" />
@@ -284,7 +298,7 @@
                     </TextBlock>
                     <TextBlock Text="An item's tabs" FontWeight="SemiBold" Margin="0,6,0,2" />
                     <TextBlock Style="{StaticResource Lead}">
-                        Learn: read the lesson. Example: a working program on a machine like the exercise's (not the same one): run it, and see a common mistake. Exercise: write your own program and check it, or answer practice questions. Laboratory: the lab exercise you do live on the real PLC, when the item has one. Review: the key takeaways, key terms, flashcards and a self-test that counts for nothing. Reference: the symbols and rules the item uses, on one page. My notes: your own notes and study marks on the item. Ask the AI (optional): a question about the item or guided study actions, answered from its lesson. Print: the whole module as text, to print or save. Feedback: send feedback about this page or see what reader feedback has changed. Class: shown automatically when you load an instructor's course pack (Learner ▸ Load a course pack…). Pop out gives a tab a window of its own.
+                        The tabs come in three groups, each its own color. For learning, in order: Learn: read the lesson. Example: a working program on a machine like the exercise's (not the same one): run it, and see a common mistake. Laboratory: the lab exercise you do live on the real PLC, when the item has one. Exercise: write your own program and check it, or answer practice questions. Review: the key takeaways, key terms, flashcards and a self-test that counts for nothing. Next ▸ and ◂ Previous (top right, or Alt+Page Down and Alt+Page Up) go through these, skipping a tab with nothing on it (marked –), and after Review on to the next item. Course and references: Reference, the symbols and rules the item uses, on one page; Resources, websites, videos, books and equipment on its topics; Class, your instructor's course pack, shown when you load one (Learner ▸ Load a course pack…). Your notes and tools: My notes, your own notes and study marks on the item; Feedback, send feedback about this page, see what reader feedback has changed, or (instructors) Contribute… your own example, exercise or laboratory; Ask the AI (optional), a question about the item or guided study actions, answered from its lesson; Print, the whole module as text, to print or save. Pop out gives a tab a window of its own.
                     </TextBlock>
                     <TextBlock Text="Finding your way" FontWeight="SemiBold" Margin="0,6,0,2" />
                     <TextBlock Style="{StaticResource Lead}">
@@ -473,7 +487,15 @@
             <!-- An item: Learn, Example, Exercise, Reference -->
             <DockPanel x:Name="ItemPage" Grid.Column="2" Margin="18,10,16,10" KeyboardNavigation.TabIndex="2" Visibility="Collapsed">
                 <DockPanel DockPanel.Dock="Top">
-                    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Top">
+                    <!-- 3.5.0: at most about half the page wide, so the buttons wrap (Next and Previous say where they go, and are longer)
+                         and the item's title keeps its room (MainWindow.Flow.cs) -->
+                    <StackPanel x:Name="ItemActions" DockPanel.Dock="Right" VerticalAlignment="Top">
+                    <!-- 3.5.0 (W.21, UX review): ◂ Previous and Next ▸ together on their own row, Next at the right; Learning Core's
+                         LearningTabs wires them (they go through the learning tabs to the next item) -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,4">
+                        <Button x:Name="PreviousButton" Content="◂ Previous" Margin="0,0,8,0" ToolTipService.ShowOnDisabled="True" />
+                        <Button x:Name="NextButton" Content="Next ▸" ToolTipService.ShowOnDisabled="True" Margin="0" />
+                    </StackPanel>
                     <WrapPanel HorizontalAlignment="Right">
                         <!-- Pop out (Ron, 2026-11-15): any tab in a full-size window of its own, for the tabs that need room. -->
                         <Button x:Name="PopOutTabButton" Content="⤢ Pop out" Margin="0,0,8,0" Command="{x:Static local:MainWindow.PopOutTab}" ToolTipService.ShowOnDisabled="True"
@@ -484,8 +506,6 @@
                                 ToolTip="Stops reading aloud" />
                         <Button x:Name="HandInButton" Content="Hand in a _report…" Click="HandIn_Click" Visibility="Collapsed"
                                 ToolTip="Make a progress report for this module check, to hand in to your instructor (you can make one before the check is complete: it is marked Incomplete)" />
-                        <Button x:Name="PreviousButton" Content="◂ Previous" Command="{Binding PreviousCommand}" ToolTipService.ShowOnDisabled="True" ToolTip="The item before this one (Ctrl+Shift+PgUp)" />
-                        <Button x:Name="NextButton" Content="Next ▸" Command="{Binding NextCommand}" ToolTipService.ShowOnDisabled="True" Margin="0" ToolTip="The next item in the path (Ctrl+Shift+PgDn)" />
                     </WrapPanel>
                     <!-- The Reader's voice, always in sight, with the way to change it (Ron, 2026-11-15). -->
                     <TextBlock x:Name="VoiceLine" HorizontalAlignment="Left" Margin="0,4,0,0" FontSize="12" Foreground="{DynamicResource MutedTextBrush}">
@@ -503,7 +523,7 @@
                 <TabControl x:Name="ItemTabs" Margin="0,6,0,0" SelectionChanged="ItemTabs_SelectionChanged">
                     <TabControl.Resources>
                         <Style TargetType="TabItem">
-                            <Setter Property="Padding" Value="16,5" />
+                            <Setter Property="Padding" Value="10,5" />
                             <Setter Property="FontSize" Value="15" />
                         </Style>
                     </TabControl.Resources>
@@ -528,6 +548,8 @@
                          the tabs Example 1, Example 2 … above them (the written ones first, the machine last). -->
                     <TabItem x:Name="ExampleTab" Header="Exa_mple" ToolTip="The examples to try, and the working program on its machine (Ctrl+2)">
                         <DockPanel Margin="8,0,8,8">
+                            <!-- W.22 (3.5.0): instructors' contributions for this page, under the example -->
+                            <Border x:Name="ExampleStripHost" DockPanel.Dock="Bottom" />
                             <TabControl x:Name="ExampleParts" DockPanel.Dock="Top" Visibility="Collapsed" Margin="0,6,0,4" Padding="0" BorderThickness="0,1,0,0"
                                         SelectionChanged="ExampleParts_SelectionChanged" AutomationProperties.Name="This item's examples: choose one" />
                             <Grid>
@@ -539,8 +561,18 @@
                             </Grid>
                         </DockPanel>
                     </TabItem>
-                    <TabItem x:Name="ExerciseTab" Header="Exerc_ise" ToolTip="Write your own program and check it (Ctrl+3)">
+                    <!-- Lab exercises done live on the real equipment (Ron, 2026-11-15; Learning Core plan 3.9). -->
+                    <TabItem x:Name="LabTab" Header="Lab_oratory" ToolTip="The lab exercise you do live, on the real equipment in the lab (Ctrl+3)">
+                        <lwc:MarkdownView x:Name="LabView" AutomationProperties.Name="Laboratory: the lab exercise for this item" />
+                    </TabItem>
+                    <TabItem x:Name="ExerciseTab" Header="Exerc_ise" ToolTip="Write your own program and check it (Ctrl+4)">
                         <Grid Margin="8,0,8,8">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <!-- W.22 (3.5.0): instructors' contributions for this page, under the exercise -->
+                            <Border x:Name="ExerciseStripHost" Grid.Row="1" />
                             <ScrollViewer x:Name="ExerciseScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" SizeChanged="MachineScroll_SizeChanged">
                                 <local:MachineWorkspace x:Name="ExerciseWorkspace" />
                             </ScrollViewer>
@@ -550,10 +582,6 @@
                             </ScrollViewer>
                         </Grid>
                     </TabItem>
-                    <!-- Lab exercises done live on the real equipment (Ron, 2026-11-15; Learning Core plan 3.9). -->
-                    <TabItem x:Name="LabTab" Header="Lab_oratory" ToolTip="The lab exercise you do live, on the real equipment in the lab (Ctrl+4)">
-                        <lwc:MarkdownView x:Name="LabView" AutomationProperties.Name="Laboratory: the lab exercise for this item" />
-                    </TabItem>
                     <!-- Review (Learning Core plan 3.11): the closer of a printed chapter. -->
                     <TabItem x:Name="ReviewTab" Header="Revie_w" ToolTip="Key takeaways, key terms, flashcards and a self-test that counts for nothing (Ctrl+5)">
                         <lwc:MarkdownView x:Name="ReviewView" AutomationProperties.Name="Review: key takeaways, key terms, flashcards and a self-test" />
@@ -561,9 +589,20 @@
                     <TabItem x:Name="ReferenceTab" Header="Refere_nce" ToolTip="The symbols and rules this item uses (Ctrl+6)">
                         <lwc:MarkdownView x:Name="ReferenceView" AutomationProperties.Name="Reference" />
                     </TabItem>
+                    <TabItem x:Name="ResourcesTab" Header="Resources" ToolTip="Websites, videos, books and equipment outside the book on this item's topics, its module or the whole book; links open in your browser">
+                        <lwc:ResourcesPanel x:Name="ResourcesView" />
+                    </TabItem>
+                    <!-- Phase F2.2 (LearningCore 2.3.0): Layer 2 CoursePack Class tab (visible once an instructor's .coursepack is loaded). -->
+                    <TabItem x:Name="ClassTab" Header="Cla_ss" Visibility="Collapsed" ToolTip="Your instructor's course schedule, due dates, announcements, and notes">
+                        <lwc:ClassTabPanel x:Name="ClassView" />
+                    </TabItem>
                     <!-- My notes (Ron, 2026-11-15: a tab, in place of the pane beside the tabs; Learning Core plan 3.2, 3.8). -->
                     <TabItem x:Name="NotesTab" Header="My no_tes" ToolTip="Your own notes on this item, and a box to write one (Ctrl+7)">
                         <lwc:NotesPanel x:Name="ItemNotes" />
+                    </TabItem>
+                    <!-- W.16+ (LearningCore 1.42.0): dedicated Feedback tab with &module=&item=&tab=, opt-in technical details preview, and "What we changed from your feedback". -->
+                    <TabItem x:Name="FeedbackTab" Header="Fee_dback" ToolTip="Send feedback about this page to Dr. Ron Eaglin, see what reader feedback has changed in PLC+, or (instructors) contribute to the book">
+                        <lw:FeedbackPanel x:Name="FeedbackView" />
                     </TabItem>
                     <!-- W.9 + Phase E.3: Structured zero-PII Ask the AI tutor on its own tab (with 5 one-click study actions & pre-send prompt preview). -->
                     <TabItem x:Name="AiTab" Header="As_k the AI (optional)" ToolTip="Optional: structured zero-PII AI Tutor about this item; PLC+ works fully without it (Ctrl+8)">
@@ -572,17 +611,6 @@
                     <!-- W.12 (Ron, 2026-11-30): the whole module as text, to print or save; the Learning Core's PrintPanel (1.39.1). -->
                     <TabItem x:Name="PrintTab" Header="_Print" ToolTip="The whole module as text, to print or save: its outcomes and the courses they meet, every lesson, its written examples, each exercise as it is set, the lab pages and the Reference pages (Ctrl+9)">
                         <lw:PrintPanel x:Name="PrintView" />
-                    </TabItem>
-                    <!-- W.16+ (LearningCore 1.42.0): dedicated Feedback tab with &module=&item=&tab=, opt-in technical details preview, and "What we changed from your feedback". -->
-                    <TabItem x:Name="FeedbackTab" Header="Fee_dback" ToolTip="Send feedback about this page to Dr. Ron Eaglin, or see what reader feedback has changed in PLC+">
-                        <lw:FeedbackPanel x:Name="FeedbackView" />
-                    </TabItem>
-                    <!-- Phase F2.2 (LearningCore 2.3.0): Layer 2 CoursePack Class tab (visible once an instructor's .coursepack is loaded). -->
-                    <TabItem x:Name="ClassTab" Header="Cla_ss" Visibility="Collapsed" ToolTip="Your instructor's course schedule, due dates, announcements, and notes">
-                        <lwc:ClassTabPanel x:Name="ClassView" />
-                    </TabItem>
-                    <TabItem x:Name="ResourcesTab" Header="Resources" ToolTip="Find related readings and tools for this item, module or book. Links open in your browser.">
-                        <lwc:ResourcesPanel x:Name="ResourcesView" />
                     </TabItem>
                 </TabControl>
             </DockPanel>

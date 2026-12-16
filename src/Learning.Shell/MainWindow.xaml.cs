@@ -250,6 +250,8 @@ public partial class MainWindow : Window
         // Phase E-H (LearningCore 3.0.0): Quick Search, Study Marks, Daily Review, Reading Themes, Study Guide,
         // Structured Zero-PII AI Tutor, Instructor Dashboard, Course Packs, Gamify+ Export, Portfolio & Certificate, Branding.
         InitializeLearningCore3();
+        // Learning Core 3.5's tab groups, Next and Previous through the learning tabs, and instructors' contributions (W.21, W.22)
+        InitializeFlow();
 
         Loaded += (_, _) => SignInScreen.Show();
         ContentRendered += (_, _) =>
@@ -872,8 +874,6 @@ public partial class MainWindow : Window
         ItemModuleText.Text = $"Module {item.Module.Number} · {item.Module.Title}";
         ItemTitle.Text = $"{item.Number} {item.Title}";
         var missing = _progress.MissingPrerequisites(_package, item.Module);
-        PreviousButton.ToolTip = _vm.PreviousInOrder(item) is { } before ? $"Back to {before} (Ctrl+Shift+PgUp)" : "This is the first item in the path";
-        NextButton.ToolTip = _vm.NextInOrder(item) is { } after ? $"On to {after} (Ctrl+Shift+PgDn)" : "This is the last item in the path";
 
         // The examples first: the Learn page's see-example buttons name them.
         var (learn, written) = ExamplePages.Split(item.Learn);
@@ -881,7 +881,7 @@ public partial class MainWindow : Window
         _exampleTitles = [.. written.Select(p => p.Title), .. example is null ? Array.Empty<string>() : [example.Challenge.Title]];
 
         // Learn
-        LearnView.Markdown = learn.Trim().Length > 0
+        _learnBase = learn.Trim().Length > 0
             ? learn
             : $"# {item.Title}\n\n*This page is still to be written. Module {item.Module.Number}'s learning outcomes are on the module's first page.*";
         ReadButton.Visibility = item.CompletesByReading ? Visibility.Visible : Visibility.Collapsed;
@@ -928,13 +928,14 @@ public partial class MainWindow : Window
                     + $"This is an example machine, like your exercise's but not the same one. Watch how it works here, then write your own program for “{own.Challenge.Title}” on the Exercise tab.";
             }
         }
-        ExampleTab.Header = _exampleTitles.Count switch { 0 => "Exa_mple (none)", 1 => "Exa_mple", var n => $"Exa_mples ({n})" };
-        ExampleTab.ToolTip = _exampleTitles.Count switch
+        _hasExample = _exampleTitles.Count > 0;
+        ExampleTab.Header = _exampleTitles.Count switch { 0 => "Exa_mple –", 1 => "Exa_mple", var n => $"Exa_mples ({n})" };
+        SetTabTip(ExampleTab, _exampleTitles.Count switch
         {
-            0 => "This item has no example to try (Ctrl+2)",
+            0 => "This item has no example of its own to try (Ctrl+2)",
             1 => example is null ? $"An example to try: {_exampleTitles[0]} (Ctrl+2)" : "Run the working program on its machine (Ctrl+2)",
             var n => $"{n} examples to try: {string.Join("; ", _exampleTitles)} (Ctrl+2)",
-        };
+        });
 
         // Exercise
         var exercise = _plc.Find(item.Exercise);
@@ -946,23 +947,27 @@ public partial class MainWindow : Window
         else if (item.Quiz is { } quiz) LoadQuiz(item, quiz);
         else ExerciseNone.Markdown = NoExerciseMarkdown(item);
         ExerciseTab.Header = exercise is null && item.Quiz is not null ? "Exerc_ise (questions)"
-            : exercise is not null || item.Kind == ItemKind.Assess ? "Exerc_ise" : "Exerc_ise (none)";
-        ExerciseTab.ToolTip = exercise is not null ? "Write your own program and check it (Ctrl+3)"
-            : item.Quiz is not null ? $"{item.Quiz.Questions.Count} questions to answer (Ctrl+3)"
-            : item.Kind == ItemKind.Assess ? "What this module check covers, and where you are (Ctrl+3)"
-            : "This item has no exercise: it is complete when you have read it (Ctrl+3)";
+            : exercise is not null || item.Kind == ItemKind.Assess ? "Exerc_ise" : "Exerc_ise –";
+        _hasExercise = exercise is not null || item.Quiz is not null || item.Kind == ItemKind.Assess;
+        SetTabTip(ExerciseTab, exercise is not null ? "Write your own program and check it (Ctrl+4)"
+            : item.Quiz is not null ? $"{item.Quiz.Questions.Count} questions to answer (Ctrl+4)"
+            : item.Kind == ItemKind.Assess ? "What this module check covers, and where you are (Ctrl+4)"
+            : "This item has no exercise: it is complete when you have read it (Ctrl+4)");
 
         // Reference
         ReferenceView.Markdown = ReferenceMarkdown(item);
 
         // Laboratory
-        LabView.Markdown = LabMarkdown(item);
-        LabTab.Header = item.Labs.Count == 0 ? "Lab_oratory (none)" : "Lab_oratory";
-        LabTab.ToolTip = item.Labs.Count == 0 ? "No lab exercise for this item yet; the tab says how one can be added (Ctrl+4)" : "The lab exercise you do live, on the real equipment in the lab (Ctrl+4)";
+        _labBase = LabMarkdown(item);
+        _hasOwnLab = item.Labs.Count > 0;
+        LabTab.Header = item.Labs.Count == 0 ? "Lab_oratory –" : "Lab_oratory";
+        SetTabTip(LabTab, item.Labs.Count == 0 ? "No lab exercise for this item yet; an instructor may contribute one from the Feedback tab (Ctrl+3)" : "The lab exercise you do live, on the real equipment in the lab (Ctrl+3)");
 
         // Review, and In this item at the top of Learn (Learning Core plan 3.11–3.12)
-        ReviewView.Markdown = ReviewMarkdown(item);
-        ReviewTab.Header = item.Takeaways.Count == 0 && item.Terms.Count == 0 && item.SelfTest is null ? "Revie_w (none)" : "Revie_w";
+        _reviewBase = ReviewMarkdown(item);
+        _hasReview = !(item.Takeaways.Count == 0 && item.Terms.Count == 0 && item.SelfTest is null);
+        ReviewTab.Header = _hasReview ? "Revie_w" : "Revie_w –";
+        ApplyContributions(item);   // W.22: Learn, Laboratory and Review with their contributions; the strips under Example and Exercise
         ShowInThisItem(item);
 
         // My notes: the ✎ after noted paragraphs, the My notes tab.
@@ -976,6 +981,8 @@ public partial class MainWindow : Window
         ItemTabs.SelectedItem = tabBefore == ResourcesTab ? ResourcesTab : tabBefore == NotesTab ? NotesTab : tabBefore == AiTab ? AiTab : tabBefore == PrintTab ? PrintTab : tabBefore == FeedbackTab ? FeedbackTab : LearnTab;
         if (ItemTabs.SelectedItem == PrintTab) ShowPrint();
         else if (ItemTabs.SelectedItem == FeedbackTab) RefreshFeedback();
+        // a new item starts its flow at Learn unless a learning tab is shown; Next and Previous say where they go (W.21)
+        _flow.TopicOpened();
         ShowScreenHelp();
         SetStatus((keptNote is null ? "" : keptNote + " ") + $"{item}: {LearnFooterText.Text}" + (missing.Count > 0
             ? $" (Recommended first: {string.Join(" and ", missing.Select(m => $"module {m.Number}"))}. You can work on this now; PLC+ notes that you started early.)"
@@ -1063,14 +1070,16 @@ public partial class MainWindow : Window
         ItemStatusText.Text = string.Join(" · ", parts);
 
         LearnFooterText.Text = item.Kind == ItemKind.Assess
-            ? item.Quiz is null ? "The Exercise tab lists what this check covers and where you are." : "The questions are on the Exercise tab (Ctrl+3), under what this check covers."
+            ? item.Quiz is null ? "The Exercise tab lists what this check covers and where you are." : "The questions are on the Exercise tab (Ctrl+4), under what this check covers."
             : item.Quiz is not null && item.Exercise is null
-                ? state == ItemState.Complete ? "Complete. Next ▸ (top right) goes on to the next item." : "When you have read the page, answer the questions on the Exercise tab (Ctrl+3)."
+                ? state == ItemState.Complete ? "Complete. Next ▸ (top right) goes on through this item's tabs to the next item." : "When you have read the page, answer the questions on the Exercise tab (Ctrl+4)."
             : item.Exercise is not null
-                ? "Next: run the working program on the Example tab (Ctrl+2), then write your own on the Exercise tab (Ctrl+3)."
+                ? item.Labs.Count > 0
+                    ? "Next ▸ (top right) takes you through the Example (Ctrl+2), the Laboratory (Ctrl+3) and then the Exercise (Ctrl+4), where you write your own program."
+                    : "Next ▸ (top right) takes you to the Example (Ctrl+2), where the working program runs, then the Exercise (Ctrl+4), where you write your own."
                 : state == ItemState.Complete
-                    ? "Complete. Next ▸ (top right) goes on to the next item."
-                    : HasExamples(item) ? "Try the Example tab (Ctrl+2) too. When you have read the page, press I have read this." : "When you have read the page, press I have read this.";
+                    ? "Complete. Next ▸ (top right) goes on through this item's tabs to the next item."
+                    : HasExamples(item) ? "Try the Example tab (Ctrl+2) too. When you have read the page, press I have read this before Next ▸: it completes this item." : "When you have read the page, press I have read this before Next ▸: it completes this item.";
         var unwritten = item.Learn.Trim().Length == 0;
         ReadButton.IsEnabled = state != ItemState.Complete && !unwritten;
         ReadButton.ToolTip = state == ItemState.Complete ? "This item is already complete"
@@ -1104,10 +1113,10 @@ public partial class MainWindow : Window
     {
         var labs = item.Labs.Select(l => _package.Labs.TryGetValue(l, out var lab) ? lab : null).OfType<LabPage>().ToList();
         if (labs.Count == 0)
-            return "# Laboratory\n\n*No lab exercise here yet.*\n\nLaboratory exercises can be added here: by the book's author, as a lab " +
-                   "page in the book, or by your instructor for your class, in the course materials they send (a course pack, made in PLC+ or " +
-                   "in CourseBuilder+). A lab exercise is one you do live, on the real PLC and equipment in the lab: what to bring, what to do " +
-                   "and what to show your lab instructor. Items 5.2 and 6.1 have an example.";
+            return "# Laboratory\n\nNo laboratory exercise for this item. A lab exercise is one you do live, on the real PLC and equipment in " +
+                   "the lab: what to bring, what to do and what to show your lab instructor (items 5.2 and 6.1 have one to look at). Your " +
+                   "instructor may add one for your class, in the course materials they send (a course pack, made in PLC+ or in CourseBuilder+).\n\n" +
+                   "*Instructors who teach with the book:* You can contribute laboratory or other exercises from the Feedback tab (Contribute…).";
         var md = new StringBuilder();
         foreach (var lab in labs)
         {
@@ -1215,7 +1224,7 @@ public partial class MainWindow : Window
         var next = _progress.NextAfter(_package, _item);
         SetStatus(what +
             (p.State == ModuleState.Complete ? $" That completes module {module.Number}." : $" Module {module.Number}: {p.Complete} of {p.Total} complete.") +
-            (next is null ? " Every item in the path is complete." : $" Next: {next}{(next == _vm.NextInOrder(_item) ? " (Next ▸, top right)" : " (Go ▸ Continue where I left off)")}.") +
+            (next is null ? " Every item in the path is complete." : $" Next: {next}{(next == _vm.NextInOrder(_item) ? " (Ctrl+Shift+Page Down, or Next ▸ through this item's tabs)" : " (Go ▸ Continue where I left off)")}.") +
             (_item.Exercise is not null ? " To keep your program or hand it in: File ▸ Save My program as…" : ""));
         // A module check complete is a submission point: the time to make sure there is a backup (plan 6.10).
         var check = module.Items.FirstOrDefault(i => i.Kind == ItemKind.Assess);
@@ -1263,6 +1272,17 @@ public partial class MainWindow : Window
             RefreshFeedback();
             SetStatus($"Feedback about {_item.Number} {_item.Title}: send a note to Dr. Ron Eaglin or view what reader feedback has changed.");
         }
+        else if (ItemTabs.SelectedItem == LabTab && _item is not null)
+            SetStatus(_item.Labs.Count > 0 ? $"Laboratory for {_item.Number}: what you do live on the real PLC in the lab. Read it before your lab session."
+                : $"{_item.Number} has no lab exercise; the page says how one can be added. Next ▸ goes on to the Exercise.");
+        else if (ItemTabs.SelectedItem == ReviewTab && _item is not null)
+            SetStatus($"Review of {_item.Number}: the key takeaways, key terms, flashcards and a self-test that counts for nothing.");
+        else if (ItemTabs.SelectedItem == ReferenceTab && _item is not null)
+            SetStatus($"Reference for {_item.Number}: the symbols and rules it uses, to look up while you work.");
+        else if (ItemTabs.SelectedItem == ResourcesTab && _item is not null)
+            SetStatus($"Resources outside the book for {_item.Number}: a link opens in your web browser. Nothing here counts toward your progress.");
+        else if (ItemTabs.SelectedItem == LearnTab && _item is not null)
+            SetStatus($"{_item.Number} {_item.Title}: {LearnFooterText.Text}");
         else if (ItemTabs.SelectedItem == AiTab && _item is not null)
             SetStatus(PlcAi.Shared.IsReady ? $"Ask the AI about {_item.Number}: type your question and press Enter. You choose whether to keep the answer."
                 : "Ask the AI is optional and not set up: AI settings… on this tab adds a key. Everything else in PLC+ works without it.");
@@ -1420,6 +1440,7 @@ public partial class MainWindow : Window
     private static string TabName(TabItem tab)
     {
         var text = (tab.Header as string ?? "").Replace("_", "");
+        if (text.EndsWith(" –", StringComparison.Ordinal)) text = text[..^2];   // 3.5.0: "Example –" has nothing on it
         var paren = text.IndexOf(" (", StringComparison.Ordinal);
         return paren > 0 ? text[..paren] : text;
     }
@@ -1539,8 +1560,9 @@ public partial class MainWindow : Window
 
     private void ShowTab_Executed(object sender, ExecutedRoutedEventArgs e)
     {
-        if (e.Parameter is string s && int.TryParse(s, System.Globalization.CultureInfo.InvariantCulture, out var i) && i < ItemTabs.Items.Count)
-            ItemTabs.SelectedIndex = i;
+        // the tab by its name (3.5.0: the tabs are in flow order, so Ctrl+3 is Laboratory and Ctrl+4 Exercise)
+        if (e.Parameter is string s && FindName(s) is TabItem tab && ItemTabs.Items.Contains(tab) && tab.Visibility == Visibility.Visible)
+            ItemTabs.SelectedItem = tab;
     }
 
     private void ItemShown_CanExecute(object sender, CanExecuteRoutedEventArgs e) => e.CanExecute = _item is not null;
@@ -1608,12 +1630,16 @@ public partial class MainWindow : Window
                 ? ("This screen: Example", "A working program, on a machine like the exercise's (not the same one). Work the machine and watch power flow along the rungs. Choose A common mistake in the Program list to see it go wrong; Check this program runs the task's tests on it. Pop out gives it a window of its own. Examples do not count toward your progress.")
             : ItemTabs.SelectedItem == ExerciseTab && ExerciseWorkspace.Visibility == Visibility.Visible
                 ? ("This screen: Exercise", "Write your own program. Click a part and type its tag in the Tag box, then press Enter. The tools above the rungs add contacts (key O), coils (Q), branches (B) and boxes (I). Check my program runs the tests: when they all pass, the item is complete. In a find-and-fix exercise My program starts with a fault: work the machine, find it, fix it; Start again ▾ gives the program back. Pop out gives it a window of its own.")
+            : ItemTabs.SelectedItem == ResourcesTab
+                ? ("This screen: Resources", "Websites, videos, books and equipment outside the book on this item's topics. Show chooses this item, its module or the whole book; Kind and Free only narrow the list; Filter finds a word. A link opens in your web browser; a book is listed by title, author, publisher and ISBN to find in a library or shop. Nothing here counts toward your progress. ◂ Back to returns to the learning tab you were on.")
+            : ItemTabs.SelectedItem == ClassTab
+                ? ("This screen: Class", "Your instructor's course pack for this item: the schedule, due dates, announcements and notes they added. It shows only after you load a course pack (Learner ▸ Load a course pack…). ◂ Back to returns to the learning tab you were on.")
             : ItemTabs.SelectedItem == ReferenceTab
                 ? ("This screen: Reference", "The symbols and rules this item uses, with the Allen-Bradley names, to look up while you work. Right-click a paragraph to keep a note on it.")
             : ItemTabs.SelectedItem == ReviewTab
                 ? ("This screen: Review", "What to remember from this item, like the end of a textbook chapter: the key takeaways, the key terms and what they mean, flashcards to practise the terms (click a card to turn it over), and a self-test. The self-test counts for nothing: each answer shows whether it is right and why. Read it before a module check. 🔊 Read aloud reads it to you.")
             : ItemTabs.SelectedItem == LabTab
-                ? ("This screen: Laboratory", "The lab exercise for this item: what you do live, on the real PLC and equipment in the lab, what to bring and what to show your lab instructor. Read it before the lab session. Not every item has one; your instructor may add more for your class. Right-click a paragraph to keep a note on it.")
+                ? ("This screen: Laboratory", "The lab exercise for this item: what you do live, on the real PLC and equipment in the lab, what to bring and what to show your lab instructor. Read it before the lab session. Not every item has one; your instructor may add more for your class, and instructors who teach with the book can contribute one from the Feedback tab (Contribute…). Right-click a paragraph to keep a note on it.")
             : ItemTabs.SelectedItem == NotesTab
                 ? ("This screen: My notes", "Your own notes on this item. Write a note on the item as a whole in Write a note. To note one paragraph, right-click it in the lesson: a ✎ after the paragraph shows it, and clicking the ✎ brings you here. Answers you kept from the Ask the AI tab are listed here too, marked as the AI's. Only you see your notes; they never go in a report. Go ▸ My notes lists every note, with a search. To send feedback about this page, use the Feedback tab.")
             : ItemTabs.SelectedItem == AiTab
@@ -1621,12 +1647,12 @@ public partial class MainWindow : Window
             : ItemTabs.SelectedItem == PrintTab
                 ? ("This screen: Print", "The whole module as text, for paper: its outcomes and the courses they meet, every lesson, its written examples, each exercise as it is set (never its answer), its lab pages and the Reference pages it uses. The module check and its answers are left out. Print this module… opens Windows' print dialog (Microsoft Print to PDF makes a PDF); Save as text… keeps it as a file. A module still in development has nothing to print yet.")
             : ItemTabs.SelectedItem == FeedbackTab
-                ? ("This screen: Feedback", "Send feedback about this page directly to Dr. Ron Eaglin on softwareplus.ai, or see the list of changes made in PLC+ from reader feedback. By default only the page number, item ID and tab are included when About this page is checked; technical details (version, exercise ID and screen size) are off by default and shown in full before opening your browser. Nothing personal or from your progress file is ever sent.")
+                ? ("This screen: Feedback", "Send feedback about this page directly to Dr. Ron Eaglin on softwareplus.ai, or see the list of changes made in PLC+ from reader feedback. Instructors who teach with the book can Contribute… an example, an exercise or a laboratory for this page; accepted contributions appear on its tabs, credited. By default only the page number, item ID and tab are included when About this page is checked; technical details (version, exercise ID and screen size) are off by default and shown in full before opening your browser. Nothing personal or from your progress file is ever sent.")
             : ItemTabs.SelectedItem == ExerciseTab
                 ? QuizScroll.Visibility == Visibility.Visible
                     ? ("This screen: Questions", "Answer every question, then press Check my answers at the bottom. Each answer is marked ✓ or ✗. In practice questions every answer says why, and a wrong one shows the right answer. In a module check, a wrong one says where to read again. Change the wrong ones and check again; your answers stay while PLC+ is open. For a machine with a fault, work its buttons and watch which contact or device never changes; right-click a contact or coil to force it.")
                     : ("This screen: Exercise", "What this item asks you to do. A reading has no exercise; a module check lists the items it covers.")
-                : ("This screen: Learn", "The lesson. Read it, then try the Example and Exercise tabs if the item has them. A reading is complete when you press I have read this. To keep a note on a paragraph, right-click it and choose Add a note to this paragraph: a ✎ after it shows the note. The My notes tab has your notes on this item; Ask the AI (optional) has its own tab; Print has the whole module as text. In this item, at the top, says what you will be able to do and lists the key terms; a key term in the lesson has a dotted underline (point at it for its meaning). 🔊 Read aloud reads the page to you, or right-click a paragraph ▸ Read aloud from here.");
+                : ("This screen: Learn", "The lesson. Read it, then Next ▸ (top right) takes you through the item's Example, Laboratory, Exercise and Review tabs, skipping one with nothing on it, and on to the next item. A reading is complete when you press I have read this. To keep a note on a paragraph, right-click it and choose Add a note to this paragraph: a ✎ after it shows the note. The My notes tab has your notes on this item; Ask the AI (optional) has its own tab; Print has the whole module as text. In this item, at the top, says what you will be able to do and lists the key terms; a key term in the lesson has a dotted underline (point at it for its meaning). 🔊 Read aloud reads the page to you, or right-click a paragraph ▸ Read aloud from here.");
     }
 
     // ---- The rest --------------------------------------------------------------------------------------
