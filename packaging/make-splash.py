@@ -3,7 +3,8 @@ until the main window has drawn its first frame.
 
     python packaging/make-splash.py
 
-Writes src/Learning.Shell/Images/splash.png (560 x 320, built in as a WPF Resource and shown by App via Learning.Wpf.Splash).
+Writes src/Learning.Shell/Images/splash.png (from 3.5.0 Neon's 960 x 540 painting copied from ../Neon_Images, Ron 2026-12-16;
+the 560 x 320 drawing below only when that file is missing; built in as a WPF Resource and shown by App via Learning.Wpf.Splash).
 Uses PLC+'s steel-blue palette (#14324A) and ladder-rung icon from packaging/Assets, plus the candidate-B PlusBook white lockup.
 """
 from pathlib import Path
@@ -28,7 +29,18 @@ def font(name: str, size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(str(FONTS / name), size)
 
 
+# Ron, 2026-12-16: Neon's painting is the splash from 3.5.0 (960 x 540, title, "Loading the book..." and the "a PlusBook"
+# logo drawn in; installed by docs/plusbook35-tools/neon_splash.py in the portfolio repo). When it is there it is copied in
+# and nothing is drawn over it; the drawing below is kept only as the fallback when Neon's file is missing.
+NEON_SPLASH = ROOT.parent / "Neon_Images" / "PLCPlus-splash.png"
+
+
 def main() -> None:
+    if NEON_SPLASH.exists():
+        OUT.parent.mkdir(parents=True, exist_ok=True)
+        OUT.write_bytes(NEON_SPLASH.read_bytes())
+        print(f"{OUT} {OUT.stat().st_size} bytes (Neon's splash, kept as it is)")
+        return
     img = Image.new("RGB", (W, H), GROUND)
     draw = ImageDraw.Draw(img)
 

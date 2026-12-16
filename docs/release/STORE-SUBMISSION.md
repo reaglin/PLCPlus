@@ -214,7 +214,7 @@ Paste the copy in §11. Upload the screenshots (§8) and the images:
 | Box art 1:1 | `store\images\BoxArt-1080x1080.png` |
 | Poster art 2:3 | `store\images\PosterArt-720x1080.png` |
 | Super hero art | **leave empty** (the Store says it must not show the product's title, and ours does) |
-| Hero 16:9 | `store\images\HeroImage-1920x1080.png` |
+| Hero 16:9 | `store\images\HeroImage-1920x1080.png`: from 3.5.0 Neon's painting, no words in it (Ron, 2026-12-16) |
 
 Do not upload `asset-contact-sheet.png`; it is the proof sheet.
 
@@ -226,7 +226,7 @@ Upload `artifacts\store\PLCPlus_3.0.0.0_x64_bundle.msixupload` (80.9 MB, built w
 
 **None.** PLC+ is free, the whole book (twelve modules); nothing is sold inside it. Tick Windows 10/11 Desktop only.
 
-The Super hero art slot is left empty: the Store says it must not show the product's title, and both hero images do.
+The Super hero art slot is left empty: the Store says it must not show the product's title, and the drawn super hero art does (from 3.5.0 the 16:9 hero is Neon's painting, without the title).
 The notes for the testers (§10) now go on Partner Center's **Additional Testing Information** page, not Submission options.
 
 ### Additional Testing Information, then Submit

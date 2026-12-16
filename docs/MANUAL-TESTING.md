@@ -33,6 +33,7 @@ Open `manual-test\PLCPlus.exe` (already built: version 3.5.0, Learning Core 3.6.
 7. The machines and the Tools work exactly as before: on 5.2's Example run the working program and choose A common mistake; on its
    Exercise write a rung, Check my program, Pop out and Close; open Go ▸ Tools ▸ the free ladder editor.
 8. **Resources** (blue): the item's websites, videos and books; Scope ▸ Whole book lists all 30.
+9. The new splash, Neon's painting, shows at start and goes when the window has drawn (W.15, Ron 2026-12-16).
 
 ---
 

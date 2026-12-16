@@ -250,7 +250,11 @@ Write-Plain $titled 300  300  (Join-Path $storeDir 'StoreLogo-300x300.png')
 Write-Plain $titled 1080 1080 (Join-Path $storeDir 'BoxArt-1080x1080.png')
 Write-Plain $titled 720  1080 (Join-Path $storeDir 'PosterArt-720x1080.png') 'Pad'
 Write-Hero 2400 1200 (Join-Path $storeDir 'SuperHeroArt-2400x1200.png')
-Write-Hero 1920 1080 (Join-Path $storeDir 'HeroImage-1920x1080.png')
+# Ron, 2026-12-16: from 3.5.0 the 16:9 hero image is Neon's painting (no words in it), copied from ..\Neon_Images when it is
+# there (docs/plusbook35-tools/neon_splash.py in the portfolio repo installs it); the drawn hero only when that file is missing.
+$neonHero = Join-Path (Split-Path $repoRoot -Parent) 'Neon_Images/PLCPlus-splash-art.png'
+if (Test-Path $neonHero) { Copy-Item $neonHero (Join-Path $storeDir 'HeroImage-1920x1080.png') -Force }
+else { Write-Hero 1920 1080 (Join-Path $storeDir 'HeroImage-1920x1080.png') }
 
 # --- the .exe icon ------------------------------------------------------------------------------
 if (-not $SkipIco) {
