@@ -24,7 +24,7 @@
       "objective": "plc.m11.o1",
       "prompt": "On the rungs, the Motor coil is TRUE, but **What every part is doing** says the motor is stopped. Where is the fault?",
       "options": [
-        "On the output side: between the PLC's output and the motor (wiring, contactor, overload, motor)",
+        "On the output side: in the wiring, contactor, overload or motor after the PLC's output",
         "On the input side: in the Start button's wiring, so the PLC never saw Start being pressed at all",
         "In the program: the Motor rung is wrong, so it turns on the coil at the wrong moment",
         "In the scan: the PLC is too slow, so the output is turned on too late for the motor"

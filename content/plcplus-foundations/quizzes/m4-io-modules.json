@@ -50,7 +50,7 @@
       "objective": "plc.m4.o2",
       "prompt": "The LED for output point 3 is lit, but the pilot light wired to point 3 is off. What does that tell you?",
       "options": [
-        "The program turned the point on: look beyond the module (fuse, wire, lamp)",
+        "The program turned the point on, so look beyond the module at the fuse, wire and lamp",
         "The program has not turned the point on, so look again at the light's rung",
         "The input module is faulty, so the PLC never saw the switch for the light",
         "The PLC is not in Run mode, so the outputs are held off while the LED is lit"

@@ -11,9 +11,9 @@
       "prompt": "Which part of a PLC runs the program?",
       "options": [
         "The processor (CPU)",
-        "The power supply",
-        "The input module",
-        "The rack"
+        "The power supply (PSU)",
+        "The input module (input card)",
+        "The rack (chassis)"
       ],
       "correct": [
         0

@@ -110,7 +110,7 @@
       "objective": "plc.m9.o2",
       "prompt": "On a trend, a temperature swings above and below its set point and keeps swinging. Which change is most likely to settle it?",
       "options": [
-        "Lower KP (and lengthen TI if the swings are slow and large)",
+        "Lower KP so the controller reacts more gently and the swings die down",
         "Raise KP so the controller reacts harder and pushes the temperature back toward the set point faster",
         "Shorten TI so the integral action builds up faster and cancels the swings on each half-cycle",
         "Turn on a large TD so the derivative term dominates the output whenever the trend changes direction"
@@ -118,7 +118,7 @@
       "correct": [
         0
       ],
-      "explanation": "A loop that oscillates has too much gain, or an integral that acts too fast. Less gain first, one change at a time."
+      "explanation": "A loop that oscillates has too much gain, or an integral that acts too fast. Less gain first, one change at a time; if the swings are slow and large, lengthen TI as well."
     },
     {
       "id": "q9",
