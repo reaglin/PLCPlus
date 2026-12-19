@@ -12,7 +12,7 @@ namespace Plc.Grading;
 public static class PackageChecks
 {
     /// <summary>The widgets a PLC+ lesson can use.</summary>
-    public static readonly IReadOnlyList<string> WidgetNames = ["ladder", "truth-table", "try-ladder", "try-logic", "try-number", "try-circuit", "example", "see-example"];
+    public static readonly IReadOnlyList<string> WidgetNames = ["ladder", "truth-table", "try-ladder", "try-logic", "try-number", "try-circuit", "example", "see-example", "illustration"];
 
     /// <summary>The kinds of <c>try-number</c> and <c>try-circuit</c> (the shell's TryWidgets draws them).</summary>
     public static readonly IReadOnlyList<string> TryNumbers = ["8 bits", "16 bits", "bcd"];
@@ -142,6 +142,14 @@ public static class PackageChecks
             case "example":
             case "see-example":
                 return null; // checked with their item (CheckExamples)
+            case "illustration":
+                // [[illustration: name; says words]]: images/name.png in the package, and words for a reader who cannot see it.
+                var stem = w.Argument.Split(';')[0].Trim();
+                if (stem.Length is 0 or > 60 || !stem.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'))
+                    return $"the illustration \"{stem}\" is not a plain picture name (letters, digits and dashes, no folder). Write it as [[illustration: name; says what it shows]].";
+                if (ModulePrint.Says(w.Argument) is not { Length: > 0 })
+                    return $"the illustration {stem} has no words for a reader who cannot see it. Add \"; says what it shows\".";
+                return File.Exists(Path.Combine(folder, "images", stem + ".png")) ? null : $"the illustration's picture images/{stem}.png is not in the package.";
             case "try-logic":
             case "truth-table":
                 try

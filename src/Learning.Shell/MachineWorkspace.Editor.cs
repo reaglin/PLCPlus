@@ -259,21 +259,21 @@ public partial class MachineWorkspace
         {
             case ContactElement c:
                 PropertiesHost.Children.Add(Caption("Contact — tag:"));
-                PropertiesHost.Children.Add(TagBox(c.Tag));
+                PropertiesHost.Children.Add(TagBox(c.Tag, $"the contact on rung {sel.Rung + 1}"));
                 PropertiesHost.Children.Add(Caption("kind:"));
                 PropertiesHost.Children.Add(KindBox(
                     [(ContactKind.NormallyOpen, "Normally open -| |- (TRUE passes)"), (ContactKind.NormallyClosed, "Normally closed -|/|- (FALSE passes)"),
                      (ContactKind.PositiveEdge, "Rising edge -|P|- (one scan on TRUE)"), (ContactKind.NegativeEdge, "Falling edge -|N|- (one scan on FALSE)")],
-                    c.Contact, k => _editor.SetContactKind(k)));
+                    c.Contact, k => _editor.SetContactKind(k), $"the contact on rung {sel.Rung + 1}"));
                 break;
             case CoilElement coil:
                 PropertiesHost.Children.Add(Caption("Coil — tag:"));
-                PropertiesHost.Children.Add(TagBox(coil.Tag));
+                PropertiesHost.Children.Add(TagBox(coil.Tag, $"the coil on rung {sel.Rung + 1}"));
                 PropertiesHost.Children.Add(Caption("kind:"));
                 PropertiesHost.Children.Add(KindBox(
                     [(CoilKind.Normal, "Normal -( )- (follows the power)"), (CoilKind.Negated, "Negated -(/)- (the opposite)"),
                      (CoilKind.Set, "Set -(S)- (latch on)"), (CoilKind.Reset, "Reset -(R)- (unlatch)")],
-                    coil.Coil, k => _editor.SetCoilKind(k)));
+                    coil.Coil, k => _editor.SetCoilKind(k), $"the coil on rung {sel.Rung + 1}"));
                 break;
             case BoxElement box:
                 var instruction = _editor.Dialect.Find(box.Instruction);
@@ -306,7 +306,7 @@ public partial class MachineWorkspace
     private static TextBlock Note(string text) =>
         new() { Text = text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 2, 6, 2), TextWrapping = TextWrapping.Wrap, MaxWidth = 420, Foreground = Brushes.DimGray };
 
-    private ComboBox TagBox(string tag)
+    private ComboBox TagBox(string tag, string element)
     {
         var box = new ComboBox
         {
@@ -314,7 +314,8 @@ public partial class MachineWorkspace
             ItemsSource = _editor!.BoolTagNames(),
             ToolTip = "The tag this element uses. Choose one, or type a new name and press Enter: a new name is declared as a BOOL tag.",
         };
-        System.Windows.Automation.AutomationProperties.SetName(box, "Tag");
+        // Astra's review (PLCPlus-UX-001, 2026-12-19): a screen reader hears which element and rung this Tag belongs to, not just "Tag".
+        System.Windows.Automation.AutomationProperties.SetName(box, "Tag of " + element);
         var target = _editor.Selection;
         void Commit()
         {
@@ -332,10 +333,10 @@ public partial class MachineWorkspace
         return box;
     }
 
-    private static ComboBox KindBox<T>(IReadOnlyList<(T Kind, string Words)> kinds, T current, Func<T, EditResult> set) where T : struct
+    private static ComboBox KindBox<T>(IReadOnlyList<(T Kind, string Words)> kinds, T current, Func<T, EditResult> set, string element) where T : struct
     {
         var box = new ComboBox { Width = 250, Margin = new Thickness(0, 2, 10, 2), ToolTip = "What kind of element this is" };
-        System.Windows.Automation.AutomationProperties.SetName(box, "Kind");
+        System.Windows.Automation.AutomationProperties.SetName(box, "Kind of " + element);
         foreach (var k in kinds) box.Items.Add(k.Words);
         box.SelectedIndex = kinds.Select((k, i) => (k, i)).First(x => EqualityComparer<T>.Default.Equals(x.k.Kind, current)).i;
         box.SelectionChanged += (_, _) => { if (box.SelectedIndex >= 0) set(kinds[box.SelectedIndex].Kind); };

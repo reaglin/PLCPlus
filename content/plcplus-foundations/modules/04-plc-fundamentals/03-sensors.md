@@ -15,6 +15,12 @@ A program can only act on what it is told. **Sensors** tell it where things are:
 
 ## The common sensors
 
+[[illustration: contact-gap; says Two side views of the same metal block on a conveyor rail. On the left, the block touches the roller on the end of a limit switch's lever and pushes it. On the right, a round threaded proximity sensor on a bracket points at the block, and a narrow gap of air separates its blue face from the metal: nothing touches.]]
+
+*Touch or no touch? Look at where the block meets each sensor.*
+
+Left: a mechanical limit switch. The block presses the roller on its lever. Right: an inductive proximity sensor. Its blue face is close to the block, but there is a gap of air between them.
+
 - A **limit switch** has a lever or plunger. A moving part pushes it, and its contacts change over. It tells the program that something has reached a place: the garage door at the top or the bottom of its travel.
 - A **float switch** floats on a liquid. When the level rises to it, it lifts and its contacts change over. The tank in PLC+ has two: a low float at 20 % and a high float at 80 %.
 - A **proximity sensor** (a *prox*) senses an object near its face without touching it. An **inductive** prox senses only **metal**, which is how the conveyor sorter tells metal parts from plastic. A **capacitive** prox senses almost anything, including plastic, wood and liquid, even through the wall of a plastic tank.

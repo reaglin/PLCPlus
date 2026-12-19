@@ -478,6 +478,27 @@ the books as we release new versions."* Built and tested first in WebDevelopment
 
 [Review and open findings](COLLEGE-REVIEW.md) · [Resources](RESOURCES.md). 30 resources cover 69 listed items. Recheck the tab and release diagnostics after Claude integrates LearningCore 3.5.x.x.
 
+## Astra review + Neon images (2026-12-19)
+
+Astra's review (`..\CODEX_REVIEW\VISUALIZATION\PLCPlus.md`, `..\CODEX_REVIEW\UI_UX\PLCPlus.md`, written at `e8fc014`) and Neon's picture
+`..\Neon_Images\PLCPlus-contact-gap.png`. For the next version; no version change.
+
+| ID | What | State |
+|---|---|---|
+| PLCPlus-VIS-001 | Neon's picture (limit-switch roller touching a block; inductive prox with an air gap) on Module 4 › Sensors, under "The common sensors", with a caption and the two labels in words. New lesson tag `[[illustration: name; says words]]` (`src/Learning.Shell/LessonWidgets.cs`): `images/<name>.png` from the content package, screen-reader name and Read aloud = the says words, words in its place if the file cannot be read; `PackageChecks` knows the tag and reports a missing picture or missing words (`IllustrationTests`). The print copy prints "Figure: …" (Learning Core default). | ⚠️ Ron: hand test A |
+| PLCPlus-UX-001 | The ladder editor's property boxes were all named "Tag" / "Kind" for a screen reader. Now "Tag of the contact on rung 2", "Kind of the coil on rung 1" (`src/Learning.Shell/MachineWorkspace.Editor.cs`). Enter still commits to the element the box was made for (unchanged: `target` captured at creation). Spoken output with Narrator is not tested here. | ⚠️ Ron: hand test B |
+| Quiz | `m10-check.json` q7 (WHILE loop): the right answer was 166 characters against 20–39; options now 68 / 63 / 60 / 54, the lost detail moved to the explanation; answer key unchanged. Edited in `tools/make-advanced-modules.py` and the JSON alike (the script was not rerun, so other hand edits stay). The screening found the right answer uniquely longest in 49 of 98 choice questions (about 22 expected by chance): a later pass, question by question, if Ron wants it. No case-only option pairs reported. | ⚠️ Ron: decide on the wider pass |
+
+**Hand test A (the picture).** 1. Open `manual-test\PLCPlus.exe` (rebuild it first: `docs/MANUAL-TESTING.md`). 2. Module 4 › Sensors ›
+Learn. 3. Under "The common sensors" you see the picture: left a black limit switch whose roller presses a metal block, right a round
+sensor with a blue face and a gap of air before the block; under it the italic line "Touch or no touch? …" and the two labels. 4. Make
+the window narrow and set a dark reading theme: the picture shrinks with the column and stays readable. 5. 🔊 Read: the picture's
+description is read in its turn.
+
+**Hand test B (the editor's names).** 1. Go ▸ Tools ▸ the free ladder editor. 2. Add a contact, then a coil, on rung 1. 3. Select the
+contact, Tab to its tag box: with Narrator on it says "Tag of the contact on rung 1". 4. Type a name, press Enter: the contact (not the
+coil) gets it. 5. Select the coil: its box says "Tag of the coil on rung 1".
+
 ## References
 
 - `docs/SPECIFICATION.pdf` — Ron's technical specification, the source of every requirement

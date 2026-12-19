@@ -32,6 +32,8 @@ internal static class LessonWidgets
                 "try-logic" => TryWidgets.Logic(BooleanExpression.Parse(w.Argument)),
                 "try-number" => TryWidgets.Number(w.Argument),
                 "try-circuit" => TryWidgets.Circuit(w.Argument),
+                // A picture from the package's images folder (Astra's review, 2026-12-19).
+                "illustration" => Illustration(content.Folder, w.Argument),
                 _ => null,
             };
         }
@@ -39,6 +41,42 @@ internal static class LessonWidgets
         {
             return null; // shown as "this page asks for … that PLC+ cannot show"
         }
+    }
+
+    /// <summary>
+    /// <c>[[illustration: contact-gap; says A block presses …]]</c>: <c>images/contact-gap.png</c> from the content package, never larger
+    /// than it was drawn; its "says" words are its name for a screen reader and what Read aloud speaks. If the file cannot be read, the
+    /// words show in its place. The name is a plain file stem (letters, digits, dashes), never a path.
+    /// </summary>
+    internal static UIElement? Illustration(string contentFolder, string argument)
+    {
+        var name = IllustrationName(argument);
+        var says = ModulePrint.Says(argument);
+        if (name is null || says is null) return null;
+        try
+        {
+            using var stream = File.OpenRead(Path.Combine(contentFolder, "images", name + ".png"));
+            var bitmap = System.Windows.Media.Imaging.BitmapFrame.Create(stream, System.Windows.Media.Imaging.BitmapCreateOptions.None,
+                System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
+            var image = new Image
+            {
+                Source = bitmap, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, MaxWidth = 960,
+                HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 6), Tag = new ReaderTitle(says),
+            };
+            AutomationProperties.SetName(image, says);
+            return image;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FileFormatException or NotSupportedException)
+        {
+            return new TextBlock { Text = says, TextWrapping = TextWrapping.Wrap, Tag = new ReaderTitle(says) };
+        }
+    }
+
+    /// <summary>The picture's file stem (the argument's first part), or null when it is not a plain name.</summary>
+    internal static string? IllustrationName(string argument)
+    {
+        var name = argument.Split(';')[0].Trim();
+        return name.Length is > 0 and <= 60 && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_') ? name : null;
     }
 
     private static Brush Line => (Brush)Application.Current.FindResource("LineBrush");

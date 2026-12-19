@@ -99,15 +99,15 @@
       "objective": "plc.m10.o1",
       "prompt": "Why must a PLC program never wait for an input inside a WHILE loop (`WHILE NOT Eye DO END_WHILE;`)?",
       "options": [
-        "While the loop runs, the rest of the program does not: no other rung or line runs and no other output changes, and a long wait trips the watchdog, which stops the PLC",
-        "WHILE is not allowed in Structured Text",
-        "It works, but slowly",
-        "Eye would be read as FALSE"
+        "Nothing else runs while it loops, and a long wait trips the watchdog",
+        "WHILE is not allowed in Structured Text, so it will not compile",
+        "It works, but each scan takes a little longer while it waits",
+        "Eye can be read only in ladder, not in Structured Text"
       ],
       "correct": [
         0
       ],
-      "explanation": "A loop runs inside one scan. In PLC+ (as in PLCs that copy their inputs once a scan) Eye never even changes inside it; on ControlLogix inputs update on their own, but the task is still stuck. To wait, let scans go by: use a step or a timer."
+      "explanation": "A loop runs inside one scan: while it loops, no other rung or line runs and no output changes, and a long wait trips the watchdog, which stops the PLC. In PLC+ (as in PLCs that copy their inputs once a scan) Eye never even changes inside it; on ControlLogix inputs update on their own, but the task is still stuck. To wait, let scans go by: use a step or a timer."
     },
     {
       "id": "q8",
