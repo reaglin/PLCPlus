@@ -24,10 +24,10 @@
       "objective": "plc.m4.o2",
       "prompt": "Why does a PLC output drive a **contactor coil** rather than the motor itself?",
       "options": [
-        "An output point can carry only a small current; the contactor's heavy contacts switch the motor",
-        "PLC outputs can only switch DC",
-        "A motor needs a normally closed contact",
-        "The contactor makes the program run faster"
+        "An output point carries only a small current; the contactor switches the motor",
+        "PLC outputs can switch only DC, and a motor needs AC, so a coil converts it",
+        "A motor needs a normally closed contact, and PLC outputs are normally open",
+        "The contactor makes the program run faster, because the output has less to do"
       ],
       "correct": [0],
       "explanation": "An output point is rated for an amp or so at most. The contactor's coil needs little current, and its main contacts carry the motor's large current, away from the PLC."
@@ -50,10 +50,10 @@
       "objective": "plc.m4.o2",
       "prompt": "The LED for output point 3 is lit, but the pilot light wired to point 3 is off. What does that tell you?",
       "options": [
-        "The program has turned the point on, so look beyond the module: the fuse, the wire, the lamp",
-        "The program has not turned the point on",
-        "The input module is faulty",
-        "The PLC is not in Run mode"
+        "The program turned the point on: look beyond the module (fuse, wire, lamp)",
+        "The program has not turned the point on, so look again at the light's rung",
+        "The input module is faulty, so the PLC never saw the switch for the light",
+        "The PLC is not in Run mode, so the outputs are held off while the LED is lit"
       ],
       "correct": [0],
       "explanation": "An output LED shows what the PLC has told the point to do. It does not prove the device got power."

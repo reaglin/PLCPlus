@@ -101,10 +101,10 @@
       "objective": "plc.m1.o3",
       "prompt": "A PLC input card is labeled **24 V DC**. A technician wants to wire a 120 V AC button circuit to it. What is right?",
       "options": [
-        "Don't: a 24 V DC input card must not be wired to 120 V AC; it can be destroyed",
-        "It is fine: the card will read it as TRUE",
-        "It is fine if the button is normally closed",
-        "It is fine at 60 Hz but not at 50 Hz"
+        "Don't: 120 V AC can destroy a 24 V DC input card",
+        "It is fine: the card will simply read the 120 V AC as TRUE",
+        "It is fine as long as the button is wired normally closed",
+        "It is fine on a 60 Hz supply, but not on a 50 Hz supply"
       ],
       "correct": [
         0
@@ -117,10 +117,10 @@
       "objective": "plc.m1.o4",
       "prompt": "You have opened the disconnect, put your lock and tag on it, and bled the air pressure. What comes next, before you start work?",
       "options": [
-        "Verify zero energy: try the Start with everyone clear, and test for voltage with a meter, live-dead-live",
-        "Press the emergency stop to be sure",
-        "Start work: the lock makes it safe",
-        "Hand the key to the operator"
+        "Verify zero energy: try Start with all clear, and test live-dead-live",
+        "Press the emergency stop as well, to be sure the machine cannot run",
+        "Start work: the lock on the disconnect has already made it safe",
+        "Hand your key to the operator so the machine can be restarted later"
       ],
       "correct": [
         0

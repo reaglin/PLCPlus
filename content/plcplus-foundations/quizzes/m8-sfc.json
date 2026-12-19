@@ -65,7 +65,7 @@
       "objective": "plc.m8.o2",
       "prompt": "A chart splits on a **double** line into two paths: one fills a tank while the other heats an oven. What does that mean?",
       "options": [
-        "Both paths run at the same time, and the chart goes on only when both are done and meet again at a double line",
+        "Both paths run at the same time; the chart goes on when both are done and meet again",
         "Only one path is taken, the first whose transition comes true, and the other is skipped",
         "Both paths run, one after the other: the left path first, then the right when it is done",
         "It is a drawing mistake: a chart cannot split, so the tool refuses to run it"

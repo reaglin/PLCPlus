@@ -34,10 +34,10 @@
       "objective": "plc.m4.o4",
       "prompt": "Rung 1 is Start → Motor. Rung 5 is Jog → Motor. Start is pressed and Jog is not. What does the motor do?",
       "options": [
-        "It stays off: rung 5 runs later and turns Motor off again in the same scan",
-        "It runs: rung 1 turned it on",
-        "It flickers on and off every scan",
-        "The PLC stops with a fault"
+        "It stays off: rung 5 runs later and turns Motor off in the same scan",
+        "It runs: rung 1 turned Motor on, and a coil that is on stays on",
+        "It flickers on and off, because the two rungs take turns every scan",
+        "The PLC stops with a fault, because a tag may have only one coil"
       ],
       "correct": [0],
       "explanation": "Two coils of one tag is the double coil mistake: the later rung overwrites the earlier one, and only the last value is written out."
@@ -49,9 +49,9 @@
       "prompt": "The scan is 10 ms. A sensor turns on for 3 ms between two reads of the inputs. What does the program see?",
       "options": [
         "Nothing: the pulse came and went between two reads",
-        "The pulse, for one scan",
-        "The pulse, for 3 ms",
-        "The pulse, for three scans"
+        "The pulse, for exactly one scan of the program",
+        "The pulse, for 3 ms, while the sensor was on",
+        "The pulse, for three scans, to be sure it is seen"
       ],
       "correct": [0],
       "explanation": "Inputs are read once per scan. A pulse shorter than a scan can fall between two reads and be missed."
@@ -63,9 +63,9 @@
       "prompt": "A button is pressed while the processor is working on rung 10 of 20. When does rung 3 see it?",
       "options": [
         "In the next scan, after the inputs are read again",
-        "At once, in this scan",
-        "Only after a power cycle",
-        "When the outputs are written"
+        "At once, in this scan, as soon as it is pressed",
+        "Only after the PLC has been switched off and on",
+        "When the outputs are written at the end of this scan"
       ],
       "correct": [0],
       "explanation": "The inputs are copied once, at the start of each scan. Every rung in one scan sees the same snapshot."

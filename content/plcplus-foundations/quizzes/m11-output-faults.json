@@ -112,7 +112,7 @@
       "objective": "plc.m11.o1",
       "prompt": "A pump does not run. Its coil is TRUE. You force the pump's output ON, and it still does not run. What have you learned?",
       "options": [
-        "The program and the inputs are not the cause: look at the output circuit (module light, fuse, contactor, overload) and the pump",
+        "Not the program or the inputs: check the output circuit (module light, fuse, contactor, overload) and the pump",
         "The program is the cause: forcing did not help, so look again at the pump's rung, its contacts and its coil",
         "The inputs are the cause: the Start button or its wire is broken, so check them with a meter before anything else",
         "Nothing yet: forcing an output only tells you something once you have forced every input on its rung too"

@@ -67,10 +67,10 @@
       "objective": "plc.m10.o1",
       "prompt": "A TOF is called only inside `IF Hands THEN RunOn(IN := Hands, PT := T#3s); END_IF;`. What happens when the hands leave?",
       "options": [
-        "RunOn.Q stays TRUE for ever: the timer is no longer called, so it never sees IN go FALSE",
-        "The fan runs on for 3 s as it should",
-        "RunOn.Q goes FALSE at once",
-        "The PLC faults"
+        "RunOn.Q stays TRUE for ever: the timer never sees IN go FALSE",
+        "The fan runs on for 3 s, as it should, then RunOn.Q goes FALSE",
+        "RunOn.Q goes FALSE at once, because IF skips the timer's call",
+        "The PLC faults, because a timer may not be called inside an IF"
       ],
       "correct": [
         0
@@ -131,10 +131,10 @@
       "objective": "plc.m10.o2",
       "prompt": "Inside a function block, why should the code use only the block's own inputs, outputs and VAR variables?",
       "options": [
-        "So the block works for any machine: everything it needs comes in through its inputs",
-        "Because the PLC cannot read other tags",
-        "To make it run faster",
-        "Because outputs cannot be written"
+        "So the block works for any machine: all it needs comes in as inputs",
+        "Because the PLC cannot read other tags from inside a function block",
+        "To make it run faster: reading a global tag takes a whole extra scan",
+        "Because a function block's outputs cannot be written from inside it"
       ],
       "correct": [
         0

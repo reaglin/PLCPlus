@@ -24,8 +24,8 @@
       "objective": "plc.m11.o1",
       "prompt": "On the rungs, the Motor coil is TRUE, but **What every part is doing** says the motor is stopped. Where is the fault?",
       "options": [
-        "On the output side: between the PLC's output and the motor (wiring, contactor, overload, the motor itself)",
-        "On the input side: in the Start button's wiring, so the PLC never saw Start pressed",
+        "On the output side: between the PLC's output and the motor (wiring, contactor, overload, motor)",
+        "On the input side: in the Start button's wiring, so the PLC never saw Start being pressed at all",
         "In the program: the Motor rung is wrong, so it turns on the coil at the wrong moment",
         "In the scan: the PLC is too slow, so the output is turned on too late for the motor"
       ],
@@ -83,7 +83,7 @@
       "objective": "plc.m11.o1",
       "prompt": "A program has two coils of Horn on different rungs, and the **Problems** list is empty. Why does the Problems list not catch it?",
       "options": [
-        "It lists only what stops the PLC running the program (a missing tag, a wrong type); a program that runs but does the wrong thing is found by testing",
+        "It lists only what stops the PLC running the program (a missing tag, a wrong type); wrong behavior is found by testing",
         "It checks only the Example tab's program (a missing tag, a wrong type); My program is checked only when you press Check my program",
         "Two coils of one tag are always correct: the PLC runs both rungs, each sets the tag in turn, and the program does what it was written to do",
         "It is brought up to date only when you press Reset (a missing tag, a wrong type), so until then it still shows the last check's problems"

@@ -51,10 +51,10 @@
       "objective": "plc.m4.o3",
       "prompt": "The garage door's safety eye is wired so that EyeClear is TRUE while the doorway is clear. What happens if its wire breaks?",
       "options": [
-        "EyeClear reads FALSE, as if something were in the doorway, so the door will not come down: it fails safe",
-        "EyeClear reads TRUE, so the door comes down on whatever is there",
-        "The PLC stops with a fault",
-        "Nothing changes"
+        "EyeClear reads FALSE, as if something were there, so the door stays up",
+        "EyeClear reads TRUE, so the door comes down on whatever is in the way",
+        "The PLC stops with a fault, because a broken wire is not allowed",
+        "Nothing changes: the PLC keeps the last value the eye sent it"
       ],
       "correct": [0],
       "explanation": "A broken wire always reads FALSE. Wiring a safety signal so that FALSE means stop makes a broken wire stop the machine."

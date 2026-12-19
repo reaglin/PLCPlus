@@ -139,7 +139,7 @@
       "objective": "plc.m6.o4",
       "prompt": "In the alarm beacon of 6.5, T1 (a TON, 0.5 s) times the beacon's on part, and T2 (a TON, 0.5 s, started by T1.Q) times the off part. What makes T1 start timing again after the off part?",
       "options": [
-        "A normally closed contact of T2.Q on T1's rung: when T2 is done it breaks the rung, T1 resets, and T2 resets in turn",
+        "A normally closed T2.Q contact on T1's rung: when T2 is done, T1 resets, then T2",
         "Nothing on the rungs: a TON resets itself when its ET reaches PT, and T1 starts again from 0",
         "A normally closed contact of the Beacon on T1's rung: when the beacon goes off, T1 resets",
         "The flash counter's Q in T1's R input: each counted flash clears T1, and it starts again"

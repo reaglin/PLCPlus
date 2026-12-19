@@ -1,0 +1,31 @@
+{
+  "book": "PLC+",
+  "folder": "plcplus",
+  "color": "#1E7B34",
+  "icon": "../../images/icons/plcplus.png",
+  "updated": "2026-12-19",
+  "about": "PLC+ is a textbook you work in for learning PLC programming at home: electrical safety and AC/DC basics, number systems and logic, PLC hardware and the scan, ladder logic with timers, counters and sequences, Structured Text, analog signals and PID, troubleshooting and industrial networks, with simulated machines to program and test. Instructors and industry reviewers are checking it as it grows.",
+  "questions": [
+    {
+      "n": 1,
+      "title": "Is the picture in 4.3 accurate?",
+      "since": "2026-12-19",
+      "where": "4.3 Sensors, Learn tab",
+      "page": "4.3",
+      "question": "This AI-generated picture shows the same metal block on a conveyor rail twice: on the left it pushes the roller of a limit switch's lever, on the right an inductive proximity sensor on a bracket points at it across a small air gap. Is it accurate for teaching the difference between a contact sensor and a non-contact sensor, and is anything in it misleading?",
+      "background": [
+        "It is drawn without labels; the book names the parts in the text under it: the mechanical limit switch with its lever and roller (left), the inductive proximity sensor with its blue face, and the air gap between the sensor and the block (right). AI-made pictures are marked as AI-generated in the book and are checked by reviewers."
+      ],
+      "choices": [
+        { "text": "Accurate as drawn: keep it.", "now": true },
+        { "text": "Mostly right, but change something (say what)." },
+        { "text": "Misleading: replace or remove it (say why)." }
+      ],
+      "image": {
+        "file": "../content/plcplus-foundations/images/contact-gap.png",
+        "alt": "Two side views of the same metal block on a conveyor rail. On the left, the block touches the roller on the end of a limit switch's lever and pushes it. On the right, a round threaded proximity sensor on a bracket points at the block, and a narrow gap of air separates its blue face from the metal: nothing touches.",
+        "note": "AI-generated illustration"
+      }
+    }
+  ]
+}

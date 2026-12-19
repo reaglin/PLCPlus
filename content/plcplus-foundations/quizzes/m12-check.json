@@ -51,10 +51,10 @@
       "objective": "plc.m12.o1",
       "prompt": "Why does a heartbeat watchdog look for a **change** of the heartbeat bit, not for the bit being TRUE?",
       "options": [
-        "A lost link can leave the bit stuck TRUE or stuck FALSE; only its changing shows the link is alive",
-        "Because the bit is always TRUE",
-        "Because edges are faster",
-        "It makes no difference"
+        "A lost link can leave the bit stuck TRUE or FALSE; only a change shows it is alive",
+        "Because the heartbeat bit is TRUE all the time, so checking for TRUE tells you nothing",
+        "Because an edge is read faster than a level, so the watchdog trips a little sooner",
+        "It makes no difference: checking for TRUE works as well, and it is just a habit"
       ],
       "correct": [
         0
@@ -83,10 +83,10 @@
       "objective": "plc.m12.o2",
       "prompt": "A guard switch's channel A opens but channel B stays closed. What should the safety relay do?",
       "options": [
-        "Stop the machine and lock out: it will not reset until the fault is fixed and both channels have been seen to open",
-        "Ignore it: channel A is enough",
-        "Reset itself after 0.5 s",
-        "Stop only if channel B also opens"
+        "Stop the machine and lock out until the fault is fixed and both channels open",
+        "Ignore it: one channel is enough, and the second is there only as a spare",
+        "Stop the machine, then reset itself after 0.5 s so production is not held up",
+        "Keep the machine running, and stop it only if channel B also opens later on"
       ],
       "correct": [
         0
@@ -125,10 +125,10 @@
       "objective": "plc.m12.o3",
       "prompt": "A conveyor's drive trips on overload. Why should the PLC drop the drive's Run command when it sees the fault?",
       "options": [
-        "So that resetting the fault does not start the conveyor by itself: the operator starts it again",
-        "Because the drive cannot be reset otherwise",
-        "To save energy",
-        "So the motor coasts faster"
+        "So resetting the fault does not restart the conveyor by itself",
+        "Because the drive cannot be reset while its Run command is still on",
+        "To save energy while the drive waits for someone to reset the fault",
+        "So the motor coasts to a stop faster once the overload has tripped"
       ],
       "correct": [
         0

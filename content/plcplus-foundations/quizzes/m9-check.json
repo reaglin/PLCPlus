@@ -78,10 +78,10 @@
       "objective": "plc.m9.o2",
       "prompt": "A PID loop drives a **cooling** valve on a chiller: more valve makes the temperature fall. How is it set up?",
       "options": [
-        "DIRECT on: the error is PV − SP, so a temperature above the set point opens the valve",
-        "DIRECT off: the error is SP − PV",
-        "Either: the integral sorts it out",
-        "With TI at T#0s"
+        "DIRECT on: the error is PV − SP, so a high temperature opens the valve",
+        "DIRECT off: the error is SP − PV, so a high temperature opens the valve",
+        "Either way: the integral works out the direction once the loop is running",
+        "With TI at T#0s, so the integral cannot drive the valve the wrong way"
       ],
       "correct": [
         0
@@ -94,10 +94,10 @@
       "objective": "plc.m9.o2",
       "prompt": "A tank's level loop has **P only** (no integral). With the outlet open, the level settles 4 % below the set point. Why?",
       "options": [
-        "To hold the fill valve open, P needs an error: with no integral, some error must remain (the offset)",
-        "The gain is too high",
-        "The transmitter is badly scaled",
-        "The derivative is fighting the proportional"
+        "P needs an error to hold the valve open; with no integral, an offset remains",
+        "The gain is too high, so the level overshoots and settles below the set point",
+        "The transmitter is badly scaled, so the level reads 4 % lower than it really is",
+        "The derivative is fighting the proportional and holding the valve partly shut"
       ],
       "correct": [
         0

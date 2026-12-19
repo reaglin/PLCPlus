@@ -25,10 +25,10 @@
       "objective": "plc.m1.o4",
       "prompt": "Why is an emergency stop **not** a lockout?",
       "options": [
-        "It is a control: a reset, a fault or another person can start the machine again",
-        "It takes too long to press",
-        "It only works on DC machines",
-        "It turns off the lights as well"
+        "It is a control: a reset, a fault or a person can restart the machine",
+        "It takes too long to reach and press when someone is already in danger",
+        "It works only on DC machines, and most machines run on AC",
+        "It turns off the lights as well, so you cannot see to work"
       ],
       "correct": [0],
       "explanation": "An e-stop stops the machine but does not isolate it from its energy. Only a lock on the isolating device, with your key, keeps it from starting."
@@ -39,10 +39,10 @@
       "objective": "plc.m1.o4",
       "prompt": "When you check for voltage with a meter, why do you test the meter on a known live source **again after** testing the circuit?",
       "options": [
-        "To prove the meter did not fail during the check, so its \"dead\" reading can be trusted",
-        "To discharge the meter",
-        "Because the first test is only for AC",
-        "To reset the circuit breaker"
+        "To prove the meter did not fail during the check",
+        "To discharge the meter before it is used on the next circuit",
+        "Because the first test on the live source checks only AC",
+        "To reset the circuit breaker that the meter test tripped open"
       ],
       "correct": [0],
       "explanation": "Live-dead-live: if the meter fails, it reads \"dead\" on a live circuit. Testing it on a live source before and after proves it was working."
@@ -68,9 +68,9 @@
       "prompt": "Which OSHA regulation requires lockout/tagout when servicing machines?",
       "options": [
         "29 CFR 1910.147, the control of hazardous energy",
-        "NFPA 70E",
-        "IEC 61131-3",
-        "The motor's nameplate"
+        "NFPA 70E, the standard for electrical safety at work",
+        "IEC 61131-3, the standard for PLC programming languages",
+        "NEMA MG 1, the standard for motor nameplates"
       ],
       "correct": [0],
       "explanation": "OSHA 29 CFR 1910.147 is the lockout/tagout regulation. NFPA 70E is the electrical safety standard (a standard, not an OSHA regulation), and IEC 61131-3 is the PLC programming standard."

@@ -107,10 +107,10 @@
       "objective": "plc.m8.o2",
       "prompt": "The gate stopped half open, and the State display shows 9 (Stopped). Stop is let go and the air pressure is OK. Someone presses **Reset**. Which state comes next, and why?",
       "options": [
-        "Closing (3): the gate could be anywhere, so it closes before the machine is idle",
+        "Closing (3): the gate could be anywhere, so it closes first",
         "Closed (0): Reset always takes a state machine straight back to idle",
         "Opening (1): the gate was half open, so it finishes opening first",
-        "Stopped (9): Reset only clears the light; the state waits for Open"
+        "Stopped (9): Reset only clears the light; the state waits for Open to be pressed"
       ],
       "correct": [0],
       "explanation": "Closed (0) assumes the gate is closed. Going there straight from a half-open gate would leave the program believing something untrue, and nothing would close it."

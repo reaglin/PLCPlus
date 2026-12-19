@@ -9,9 +9,9 @@
       "kind": "choice",
       "prompt": "What keeps the motor running after Start is released?",
       "options": [
-        "The Stop contact",
-        "The Motor's own contact, in parallel with Start",
-        "A timer"
+        "The Stop contact, wired normally closed",
+        "Motor's own contact, parallel to Start",
+        "A timer that holds the motor on for a while"
       ],
       "correct": [
         1
@@ -23,9 +23,9 @@
       "kind": "choice",
       "prompt": "Where does the Stop contact go, so that Stop wins when both buttons are pressed?",
       "options": [
-        "In parallel with Start",
+        "In parallel with Start, on the same branch",
         "In series, after the Start/Motor branch",
-        "On a rung of its own"
+        "On a rung of its own, below the Motor rung"
       ],
       "correct": [
         1

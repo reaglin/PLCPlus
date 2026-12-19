@@ -96,10 +96,10 @@
       "objective": "plc.m5.o4",
       "prompt": "Halfway up the tank, why can the valves not simply follow the floats?",
       "options": [
-        "The floats read the same while filling and while draining, so the program must remember which it is doing",
-        "The floats are too slow for the PLC",
-        "A valve cannot be driven by a contact",
-        "The PLC scans too fast"
+        "The floats read the same while filling and draining, so it must remember",
+        "The floats are too slow for the PLC, so the valves would chatter open and shut",
+        "A valve cannot be driven by a contact: it needs a coil of its own on the rung",
+        "The PLC scans too fast, so the valves would switch before the floats settle"
       ],
       "correct": [
         0

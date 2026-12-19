@@ -32,10 +32,10 @@
       "objective": "plc.m1.o3",
       "prompt": "What does a **control transformer** in a panel do?",
       "options": [
-        "Steps the high supply voltage down to 120 V AC for the control circuit",
-        "Turns AC into 24 V DC",
-        "Starts and stops the motor",
-        "Changes 60 Hz into 50 Hz"
+        "Steps the 480 V supply down to 120 V AC for the control circuit",
+        "Turns the 480 V AC supply into 24 V DC for the PLC's input cards",
+        "Starts and stops the motor by switching its full current",
+        "Changes the 60 Hz supply into 50 Hz for imported machines"
       ],
       "correct": [0],
       "explanation": "A transformer changes AC voltage: here, 480 V down to 120 V for coils and lights. Turning AC into DC is the job of a DC power supply."
@@ -60,10 +60,10 @@
       "objective": "plc.m1.o3",
       "prompt": "Why does the control circuit run at 24 V DC or 120 V AC rather than the motor's 480 V?",
       "options": [
-        "It is much less likely to give a dangerous shock, and the parts are smaller and cheaper",
-        "A PLC cannot count above 120",
-        "Low voltage is completely safe to touch",
-        "Motors need low voltage to start"
+        "It is less likely to give a dangerous shock, and its parts are smaller",
+        "A PLC cannot count above 120, so it cannot handle a 480 V signal",
+        "Low voltage is completely safe to touch, so no lockout is needed",
+        "Motors need a low voltage to start, so the control circuit shares it"
       ],
       "correct": [0],
       "explanation": "Lower control voltage reduces the shock risk and lets buttons, sensors and wiring be small. It is less dangerous, not harmless."

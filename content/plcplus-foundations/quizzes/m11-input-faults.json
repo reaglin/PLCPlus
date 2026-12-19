@@ -112,7 +112,7 @@
       "objective": "plc.m11.o2",
       "prompt": "A photo-eye's input reads TRUE all the time, with nothing in front of it. From the PLC alone, can you tell a shorted wire from a sensor stuck ON?",
       "options": [
-        "No: both make the input TRUE. Look at the sensor's own light, or test the wire with a meter with the power safely isolated",
+        "No: both make the input TRUE. Check the sensor's own light, or meter the wire with the power isolated",
         "Yes: a shorted wire always makes the PLC stop with a fault and show it, and a stuck sensor does not",
         "Yes: a stuck sensor reads TRUE only every other scan, and a shorted wire reads TRUE in every scan",
         "No, and it does not matter: both are fixed the same way, by changing the program to ignore it"

@@ -120,7 +120,7 @@
       "objective": "plc.m11.o3",
       "prompt": "Press Start: the horn sounds, rung 2's TON box T1 has power, and its ET stays at 0 for ever. Rung 5, further down, also has a TON box called T1, and it has no power. What is wrong, and what is the fix?",
       "options": [
-        "Rung 5 resets T1 in every scan. Give rung 5's box a timer of its own (T2), and make the contacts that read its time read T2.Q",
+        "Rung 5 resets T1 in every scan. Give rung 5's box its own timer (T2), and read T2.Q where its time is used",
         "T1's preset is too long for the warning. Type a shorter PT in rung 2's box, such as T#3s, and test it again",
         "The horn is a double coil, and the lower rung wins. Delete rung 2 and put the horn's conditions on one rung",
         "The PLC scans too fast for the timer to count. Slow the scan down so that T1 has time to add to its ET"
@@ -148,7 +148,7 @@
       "objective": "plc.m11.o1",
       "prompt": "You have found and fixed a broken wire to a limit switch, and the door now opens. What should you do **before** you hand the machine back?",
       "options": [
-        "Test everything it should do (open, close, stop, the safety eye), remove any forces, and record what you found and fixed",
+        "Test everything it should do (open, close, stop, the safety eye), remove any forces, and record the fix",
         "Nothing more: the door opens, so the fault is fixed; leave any forces on for the next technician to remove",
         "Leave the force on the limit switch, in case the wire breaks again, and record what you fixed",
         "Test only the door's opening, since that is what failed, remove any forces, and hand it back"

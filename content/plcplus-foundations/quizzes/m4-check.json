@@ -26,10 +26,10 @@
       "objective": "plc.m4.o1",
       "prompt": "A small machine needs 8 inputs and 6 outputs, and will never grow. Which kind of PLC fits best?",
       "options": [
-        "A compact PLC: power supply, processor, inputs and outputs in one box",
-        "A modular PLC with a large rack",
-        "Two PLCs, one for inputs and one for outputs",
-        "No PLC: only relays can do this"
+        "A compact PLC, with power supply, processor and I/O in one box",
+        "A modular PLC with a large rack, so there is room for more modules",
+        "Two PLCs, one to read the inputs and one to drive the outputs",
+        "No PLC: a machine this small can only be controlled by relays"
       ],
       "correct": [
         0

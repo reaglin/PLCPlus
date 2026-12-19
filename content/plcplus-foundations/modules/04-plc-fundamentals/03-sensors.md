@@ -17,7 +17,7 @@ A program can only act on what it is told. **Sensors** tell it where things are:
 
 [[illustration: contact-gap; says Two side views of the same metal block on a conveyor rail. On the left, the block touches the roller on the end of a limit switch's lever and pushes it. On the right, a round threaded proximity sensor on a bracket points at the block, and a narrow gap of air separates its blue face from the metal: nothing touches.]]
 
-*Touch or no touch? Look at where the block meets each sensor.*
+*AI-generated illustration. Touch or no touch? Look at where the block meets each sensor.*
 
 Left: a mechanical limit switch. The block presses the roller on its lever. Right: an inductive proximity sensor. Its blue face is close to the block, but there is a gap of air between them.
 

@@ -60,10 +60,10 @@
       "objective": "plc.m2.o2",
       "prompt": "In plain binary, 16 bits hold 0 to 65,535. Why do the same 16 bits in BCD hold only 0 to 9,999?",
       "options": [
-        "Each group of four bits holds only one digit, 0 to 9; the codes 1010 to 1111 are never used",
-        "BCD uses one of the 16 bits for the sign",
-        "BCD needs 8 bits for each digit",
-        "A PLC cannot count past 9,999"
+        "Each group of four bits holds one digit, 0 to 9; codes 1010 to 1111 are unused",
+        "BCD uses one of the 16 bits for the sign, so the largest number is halved",
+        "BCD needs 8 bits for each digit, so 16 bits hold only two digits of the four",
+        "A PLC cannot count past 9,999 in any format, so the top codes are cut off"
       ],
       "correct": [
         0

@@ -24,10 +24,10 @@
       "objective": "plc.m4.o1",
       "prompt": "What is the main reason PLCs replaced relay panels?",
       "options": [
-        "The logic is a program: to change what the machine does, you edit the program, not the wiring",
-        "A PLC needs no wiring at all",
-        "A PLC can switch a motor's full current directly",
-        "Relay panels cannot use push buttons"
+        "The logic is a program: to change the machine, edit the program, not the wiring",
+        "A PLC needs no wiring at all, because the buttons talk to it over the air",
+        "A PLC can switch a motor's full current directly, so contactors are not needed",
+        "Relay panels cannot use push buttons, so every machine needed a new design"
       ],
       "correct": [0],
       "explanation": "The buttons, sensors and contactors are still wired to the PLC, but only once. The logic between them is a program, which is quick to change and easy to watch running."
