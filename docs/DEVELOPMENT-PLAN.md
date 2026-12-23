@@ -73,6 +73,21 @@ repeated prerequisite material are approved. The brief is `..\PLUSBOOK-READINESS
 | RR.13 | **Both reviews, fixed**: UX (walkthrough + heuristics, 0 critical, 6 major, 16 minor: all major fixed, 2 minor left as recorded; `docs/ux-reviews/2026-12-01-modules-9-10-12.md`) and a PLC instructor's accuracy review (3 errors, 12 misleading, 13 improvements: all fixed; `docs/PLC-REVIEW-MODULES-9-10-12.md`; among them a new outcome **plc.m12.o4** for the dialects, Reset acting on release in the safety item, *On Studio 5000* sections in module 10, `**` above the minus sign, partial mappings marked) | ⚠️ Fixed 2026-12-01; Ron: hand-test 20 |
 | RR.14 | **The outcomes and ETS1540**: `tools/make_outcomes.py` rerun — 44 outcomes, every one taught and tested; **ETS1540**'s guide (published at the book's request 2026-12-01) saved in `docs/sources/guides/ets1540.txt` and mapped as a fifth course on every module's page; `plc.m12.o3` (drives) meets ETS1542C's VFD outcome; gaps left to the course: robots, vision, supply chain, SCADA, servo motion, IIoT, OT security. Learning Core **1.40.1**. Tests: engine 530, editor 16, window 17 (563). softwareplus.ai/plcplus, help, testing guide and review site updated | ⚠️ Ron: the mapping (REVIEW-LIST 2) |
 
+## 3.6.0 on Learning Core 3.6.6 (2026-12-22)
+
+Ron, 2026-12-22: *"Go through and bring all the completed books to the 3.6.6 Learning Core. Create a manual-test for them, but wait
+for my review before creating the msixupload for each."* 3.5.0 was never packaged or submitted, so this release is **3.6.0** (book
+major.minor = core; no 3.6.x of PLC+ submitted). It carries everything of 3.5.0 (Resources, the 3.5 parts) and the Astra/Neon round below.
+
+| # | What | State |
+|---|---|---|
+| 3.6.1 | **Learning Core 3.6.1 → 3.6.6** (`Directory.Build.props` `LearningCoreVersion`); book **3.6.0** (`PlcPlusVersion`, `content/plcplus-foundations/manifest.json` `version` and `minimumAppVersion`) | ⚠️ done 2026-12-22 |
+| 3.6.2 | **The core draws `[[illustration: …]]`** (LearningCore `docs/MIGRATING-TO-NEXT-CORE.md`): PLC+'s own copy deleted (`LessonWidgets.Illustration`/`IllustrationName`, the `illustration` case and widget name in `Plc.Grading/PackageChecks.cs`) and its old tests; `MarkdownView.DefaultContentFolder` and `QuizPanel.ContentFolder` set to the package after loading (`MainWindow.LearningCore3.cs`); 4.3 Sensors' caption no longer starts "*AI-generated illustration.*" (the core prints the note under the picture). `IllustrationTests` rewritten: the page names a picture the package has, the book no longer draws or checks the tag, the core draws it with its AI note | ⚠️ done 2026-12-22 |
+| 3.6.3 | **What 3.6.5/3.6.6 bring without code**: flashcard faces in the theme's ink (Dark, High Contrast), report totals labelled ("required items", "Score on what you tried") in the PDF; the strict gate's optional-outcome rule. PLC+'s Learn footer is its own and already names I have read this only on items completed by reading (no change) | ⚠️ Ron: hand-test round "3.6.0" |
+| 3.6.4 | **Gates**: strict gate `0 problems`; `quiz_fairness.py` fair (102 questions, longest 27/21.8, shortest 26/20.8, glaring 0); `ContentValidator` no problems; build 0 warnings; tests 583 (530 engine, 16 editor, 37 shell, a class at a time) | ⚠️ done 2026-12-22 |
+| 3.6.5 | **Hand-test copy** `manual-test\PLCPlus.exe` 3.6.0 (2026-12-22 19:38) | ⚠️ Ron: review the hand-test copy; the msixupload waits for his review (and Neon's artwork) |
+| 3.6.6 | The 3.6.0.0 package, screenshots, listing, site (the `plusbook-release` skill), after Ron's review. Not the AI Manager move (rule R.1): not part of this core move; check it at release | after 3.6.5 |
+
 ## The 3.5.0 package (was 3.1.0): the Resources tab and Learning Core 3.5 (Ron, 2026-12-11; renumbered 2026-12-16)
 
 **This release is now 3.5.0** (Ron, 2026-12-16): the college PlusBooks' next releases are 3.5.0 on Learning Core 3.6.1 or later, in

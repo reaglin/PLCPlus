@@ -1,5 +1,5 @@
 using System.IO;
-using System.Windows.Automation;
+using System.Windows;
 using System.Windows.Controls;
 using Learning.Core.Content;
 using Learning.Wpf.Controls;
@@ -8,46 +8,45 @@ using Plc.Grading;
 namespace Learning.Shell.Tests;
 
 /// <summary>
-/// Astra's review (PLCPlus-VIS-001, 2026-12-19): <c>[[illustration: name; says words]]</c> draws images/name.png from the content package,
-/// named for a screen reader by its words, and the validator knows the tag and reports a missing picture.
+/// <c>[[illustration: name; says words]]</c> (Astra's review, PLCPlus-VIS-001, 2026-12-19). Since Learning Core 3.6.4 the core draws,
+/// speaks, prints and checks the tag (its own tests cover that); PLC+ keeps the picture in <c>images/</c>, no longer draws or checks
+/// the tag itself, and lets the core's note say "AI-generated illustration".
 /// </summary>
 public class IllustrationTests
 {
-    private const string Argument = "contact-gap; says A block touches a roller on the left, a gap of air on the right.";
+    private static string SensorsPage =>
+        File.ReadAllText(Path.Combine(PlcContent.DefaultFolder, "modules", "04-plc-fundamentals", "03-sensors.md"));
 
     [Fact]
-    public void An_illustration_draws_its_picture_named_by_its_words()
+    public void Sensors_names_the_contact_gap_picture_the_package_has_and_no_longer_writes_the_ai_note_itself()
     {
-        WpfHost.Run(() =>
-        {
-            var image = Assert.IsType<Image>(LessonWidgets.Illustration(PlcContent.DefaultFolder, Argument));
-            Assert.Equal("A block touches a roller on the left, a gap of air on the right.", AutomationProperties.GetName(image));
-            Assert.Equal(StretchDirection.DownOnly, image.StretchDirection);
-            Assert.IsType<ReaderTitle>(image.Tag);
-            Assert.NotNull(image.Source);
-        });
+        var tag = Widgets.In(SensorsPage).Single(w => w.Name == "illustration");
+        Assert.StartsWith("contact-gap;", tag.Argument);
+        Assert.Contains("says ", tag.Argument);
+        Assert.True(File.Exists(Path.Combine(PlcContent.DefaultFolder, "images", "contact-gap.png")));
+        Assert.DoesNotContain("*AI-generated illustration.", SensorsPage);
     }
 
     [Fact]
-    public void A_missing_picture_shows_its_words_and_a_path_is_never_a_name()
+    public void The_book_no_longer_draws_or_checks_the_tag_itself()
     {
-        WpfHost.Run(() =>
-        {
-            var words = Assert.IsType<TextBlock>(LessonWidgets.Illustration(PlcContent.DefaultFolder, "no-such-picture; says Words in its place."));
-            Assert.Equal("Words in its place.", words.Text);
-            Assert.Null(LessonWidgets.Illustration(PlcContent.DefaultFolder, @"..\secret; says Words."));
-            Assert.Null(LessonWidgets.IllustrationName("images/contact-gap"));
-        });
+        var tag = new WidgetTag("illustration", "contact-gap; says A block.", 1);
+        WpfHost.Run(() => Assert.Null(LessonWidgets.Create(new PlcContent(PlcContent.DefaultFolder), tag)));
+        Assert.DoesNotContain("illustration", PackageChecks.WidgetNames);
     }
 
     [Fact]
-    public void The_validator_knows_the_tag_and_reports_a_missing_picture_or_missing_words()
+    public void The_core_draws_the_picture_with_its_ai_note()
     {
-        var folder = PlcContent.DefaultFolder;
-        Assert.Null(PackageChecks.CheckWidget(folder, new WidgetTag("illustration", Argument, 1)));
-        Assert.Contains("is not in the package", PackageChecks.CheckWidget(folder, new WidgetTag("illustration", "no-such-picture; says Words.", 1)));
-        Assert.Contains("no words", PackageChecks.CheckWidget(folder, new WidgetTag("illustration", "contact-gap", 1)));
-        Assert.Contains("not a plain picture name", PackageChecks.CheckWidget(folder, new WidgetTag("illustration", "../x; says Words.", 1)));
-        Assert.True(File.Exists(Path.Combine(folder, "images", "contact-gap.png")));
+        var tag = Widgets.In(SensorsPage).Single(w => w.Name == "illustration");
+        WpfHost.Run(() =>
+        {
+            var part = IllustrationView.Build(Illustration.Parse(tag.Argument), PlcContent.DefaultFolder);
+            var panel = Assert.IsType<StackPanel>(part);
+            Assert.IsType<Image>(panel.Children[0]);
+            var spoken = Assert.IsType<ReaderTitle>(part.Tag).Text;
+            Assert.Contains("limit switch", spoken);
+            Assert.Contains("AI-generated illustration", spoken);
+        });
     }
 }

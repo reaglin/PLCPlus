@@ -67,6 +67,10 @@ public partial class MainWindow
         }
         ModuleView.ContentFolder = _package.Folder;
         DashboardView.ContentFolder = _package.Folder;
+        // Learning Core 3.6.4+ draws [[illustration: …]] itself: every page view (the Example pages made later, the quizzes) finds
+        // the pictures in this package's images folder.
+        MarkdownView.DefaultContentFolder = _package.Folder;
+        QuizPanel.ContentFolder = _package.Folder;
 
         // Phase E.3: Structured zero-PII AI Tutor panel + Quiz "Explain this error" jump-in
         ItemAi.Session = () => _session;

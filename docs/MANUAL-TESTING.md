@@ -14,6 +14,26 @@ Record each step as ✅ / ❌ with a note. A ❌ or a note goes back into `docs/
 
 ---
 
+## Round — 3.6.0 (Learning Core 3.6.6), 2026-12-22
+
+Open `manual-test\PLCPlus.exe` (already built 2026-12-22 19:38: version 3.6.0, Learning Core 3.6.6). The round "3.5.0" below still
+applies (3.5.0 was never released); these are the new things to look at.
+
+1. Help ▸ About and the window title say **3.6.0**.
+2. **The picture, drawn by the core:** Module 4 › 4.3 Sensors › Learn. Under "The common sensors": the limit-switch and proximity picture,
+   and right under it a small grey line **"AI-generated illustration"**, then the italic caption starting "Touch or no touch?" (the
+   caption no longer repeats the AI note). Make the window narrow: the picture shrinks with the column.
+3. 🔊 Read aloud on that page: it says "Picture: Two side views … AI-generated illustration." in its turn.
+4. **Flashcards in Dark:** View ▸ reading theme **Dark**; open any item's **Review** tab and turn a flashcard (click or Space): both
+   faces' words are readable (light ink), the card has a thin border, no light-blue button on hover. Repeat in High Contrast if you like.
+5. **The Learn footer:** on an item with an Exercise (e.g. 5.2) the line under Learn points to the Exercise and there is no I have read
+   this button; on a reading-only item it says to press **I have read this**.
+6. **Report totals:** PlusBook Tools ▸ Hand in a report ▸ everything: the preview and the PDF label the totals ("… required items",
+   "Overall score: …", "Score on what you tried: …").
+7. The machines, the ladder editor and the Tools work as before (step 7 of round 3.5.0).
+
+---
+
 ## Round — 3.5.0 on Learning Core 3.5 (2026-12-16)
 
 Open `manual-test\PLCPlus.exe` (already built: version 3.5.0, Learning Core 3.6.1), sign in, open item 1.1 (PLC+ has no Parts).

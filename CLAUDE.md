@@ -87,6 +87,11 @@ upgraded to **Learning Core 3.1.2** (shared shell controls, splash screen, dedic
 
 **3.5.0 on Learning Core 3.6.1 (2026-12-16; Ron: the release once planned as 3.1.0.0 is now 3.5.0)**: Astra's college review added the Resources tab (W.19, 30 resources); the 3.5 parts in PLC+'s own window (`src/Learning.Shell/MainWindow.Flow.cs`; LearningCore `docs/OWN-WINDOW-3.5.md`): W.21 the tabs in flow order in three colored groups, Next ▸ / ◂ Previous through Learn → Example → Laboratory → Exercise → Review → the next item (Alt+PgDn/PgUp a step, Ctrl+Shift+PgDn/PgUp an item), Ctrl+3 Laboratory and Ctrl+4 Exercise; W.22 Contribute… on the Feedback tab and instructors' contributions (bundled `content/plcplus-foundations/contributions.json`, live from `softwareplus.ai/plcplus/contributions.json`). The simulator, the editor and the Tools are unchanged. Free in full: no promotional-code button. 578 tests (530 engine, 16 editor, 32 shell, `FlowTests` new); strict gate 0. ⚠️ Ron: hand-test round "3.5.0" in `docs/MANUAL-TESTING.md` (`manual-test\PLCPlus.exe`); then the 3.5.0.0 package (plan 3.1.3–3.1.4).
 
+**3.6.0 on Learning Core 3.6.6 (2026-12-22; 3.5.0 never packaged, so it becomes 3.6.0)**: the core draws `[[illustration: …]]` (PLC+'s copy
+and its validator case deleted; `MarkdownView.DefaultContentFolder` set), flashcards in theme ink, labelled report totals; strict gate 0, fair
+quizzes, 0 warnings, 583 tests. ⚠️ Ron: hand-test round "3.6.0" in `docs/MANUAL-TESTING.md` (`manual-test\PLCPlus.exe` 3.6.0); the
+3.6.0.0 msixupload waits for his review (plan "3.6.0 on Learning Core 3.6.6").
+
 **The goal now (Ron, 2026-11-05, D24): the instructors' release.** PLC+ 1.0 on the Microsoft Store, hidden (direct link only), for
 the PLC instructors who give feedback; modules 1–8 and 11 written; a testing guide at softwareplus.ai/plcplus/testing/. Plan phases
 10 (content for 6, 7, 8, 11), 11 (the release gate) and 12 (Store, testing guide, site).
